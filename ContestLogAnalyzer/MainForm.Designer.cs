@@ -113,7 +113,7 @@
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(21, 68);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(97, 15);
+            this.label1.Size = new System.Drawing.Size(198, 32);
             this.label1.TabIndex = 0;
             this.label1.Text = "Select Log Folder";
             // 
@@ -121,7 +121,7 @@
             // 
             this.TextBoxLogFolder.Location = new System.Drawing.Point(24, 86);
             this.TextBoxLogFolder.Name = "TextBoxLogFolder";
-            this.TextBoxLogFolder.Size = new System.Drawing.Size(460, 23);
+            this.TextBoxLogFolder.Size = new System.Drawing.Size(460, 39);
             this.TextBoxLogFolder.TabIndex = 4;
             // 
             // ButtonSelectFolder
@@ -157,7 +157,7 @@
             this.ListViewLoad.HideSelection = false;
             this.ListViewLoad.Location = new System.Drawing.Point(3, 3);
             this.ListViewLoad.Name = "ListViewLoad";
-            this.ListViewLoad.Size = new System.Drawing.Size(949, 520);
+            this.ListViewLoad.Size = new System.Drawing.Size(941, 1194);
             this.ListViewLoad.TabIndex = 5;
             this.ListViewLoad.UseCompatibleStateImageBehavior = false;
             this.ListViewLoad.View = System.Windows.Forms.View.Details;
@@ -179,7 +179,7 @@
             this.ComboBoxSelectContest.FormattingEnabled = true;
             this.ComboBoxSelectContest.Location = new System.Drawing.Point(24, 36);
             this.ComboBoxSelectContest.Name = "ComboBoxSelectContest";
-            this.ComboBoxSelectContest.Size = new System.Drawing.Size(131, 23);
+            this.ComboBoxSelectContest.Size = new System.Drawing.Size(131, 40);
             this.ComboBoxSelectContest.TabIndex = 1;
             this.ComboBoxSelectContest.SelectedIndexChanged += new System.EventHandler(this.ComboBoxSelectContest_SelectedIndexChanged);
             // 
@@ -188,7 +188,7 @@
             this.label3.AutoSize = true;
             this.label3.Location = new System.Drawing.Point(21, 18);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(82, 15);
+            this.label3.Size = new System.Drawing.Size(167, 32);
             this.label3.TabIndex = 8;
             this.label3.Text = "Select Contest";
             // 
@@ -244,7 +244,7 @@
             this.ListViewAnalysis.HideSelection = false;
             this.ListViewAnalysis.Location = new System.Drawing.Point(3, 3);
             this.ListViewAnalysis.Name = "ListViewAnalysis";
-            this.ListViewAnalysis.Size = new System.Drawing.Size(949, 520);
+            this.ListViewAnalysis.Size = new System.Drawing.Size(941, 494);
             this.ListViewAnalysis.TabIndex = 11;
             this.ListViewAnalysis.UseCompatibleStateImageBehavior = false;
             this.ListViewAnalysis.View = System.Windows.Forms.View.Details;
@@ -284,7 +284,7 @@
             this.ListViewScore.Location = new System.Drawing.Point(0, 0);
             this.ListViewScore.MultiSelect = false;
             this.ListViewScore.Name = "ListViewScore";
-            this.ListViewScore.Size = new System.Drawing.Size(955, 526);
+            this.ListViewScore.Size = new System.Drawing.Size(947, 500);
             this.ListViewScore.TabIndex = 12;
             this.ListViewScore.UseCompatibleStateImageBehavior = false;
             this.ListViewScore.View = System.Windows.Forms.View.Details;
@@ -345,7 +345,7 @@
             this.LabelProgress.AutoSize = true;
             this.LabelProgress.Location = new System.Drawing.Point(673, 117);
             this.LabelProgress.Name = "LabelProgress";
-            this.LabelProgress.Size = new System.Drawing.Size(38, 15);
+            this.LabelProgress.Size = new System.Drawing.Size(78, 32);
             this.LabelProgress.TabIndex = 14;
             this.LabelProgress.Text = "label2";
             // 
@@ -361,16 +361,16 @@
             this.TabControlMain.Location = new System.Drawing.Point(24, 163);
             this.TabControlMain.Name = "TabControlMain";
             this.TabControlMain.SelectedIndex = 0;
-            this.TabControlMain.Size = new System.Drawing.Size(963, 554);
+            this.TabControlMain.Size = new System.Drawing.Size(963, 1254);
             this.TabControlMain.TabIndex = 15;
             // 
             // TabPageLogStatus
             // 
             this.TabPageLogStatus.Controls.Add(this.ListViewLoad);
-            this.TabPageLogStatus.Location = new System.Drawing.Point(4, 24);
+            this.TabPageLogStatus.Location = new System.Drawing.Point(8, 46);
             this.TabPageLogStatus.Name = "TabPageLogStatus";
             this.TabPageLogStatus.Padding = new System.Windows.Forms.Padding(3);
-            this.TabPageLogStatus.Size = new System.Drawing.Size(955, 526);
+            this.TabPageLogStatus.Size = new System.Drawing.Size(947, 1200);
             this.TabPageLogStatus.TabIndex = 0;
             this.TabPageLogStatus.Text = "Log Status";
             this.TabPageLogStatus.UseVisualStyleBackColor = true;
@@ -378,10 +378,10 @@
             // TabPageAnalysis
             // 
             this.TabPageAnalysis.Controls.Add(this.ListViewAnalysis);
-            this.TabPageAnalysis.Location = new System.Drawing.Point(4, 24);
+            this.TabPageAnalysis.Location = new System.Drawing.Point(8, 46);
             this.TabPageAnalysis.Name = "TabPageAnalysis";
             this.TabPageAnalysis.Padding = new System.Windows.Forms.Padding(3);
-            this.TabPageAnalysis.Size = new System.Drawing.Size(955, 526);
+            this.TabPageAnalysis.Size = new System.Drawing.Size(947, 500);
             this.TabPageAnalysis.TabIndex = 1;
             this.TabPageAnalysis.Text = "Analysis";
             this.TabPageAnalysis.UseVisualStyleBackColor = true;
@@ -389,9 +389,9 @@
             // TabPageScoring
             // 
             this.TabPageScoring.Controls.Add(this.ListViewScore);
-            this.TabPageScoring.Location = new System.Drawing.Point(4, 24);
+            this.TabPageScoring.Location = new System.Drawing.Point(8, 46);
             this.TabPageScoring.Name = "TabPageScoring";
-            this.TabPageScoring.Size = new System.Drawing.Size(955, 526);
+            this.TabPageScoring.Size = new System.Drawing.Size(947, 500);
             this.TabPageScoring.TabIndex = 2;
             this.TabPageScoring.Text = "Scoring";
             this.TabPageScoring.UseVisualStyleBackColor = true;
@@ -399,9 +399,9 @@
             // TabPageCompare
             // 
             this.TabPageCompare.Controls.Add(this.ListViewCompare);
-            this.TabPageCompare.Location = new System.Drawing.Point(4, 24);
+            this.TabPageCompare.Location = new System.Drawing.Point(8, 46);
             this.TabPageCompare.Name = "TabPageCompare";
-            this.TabPageCompare.Size = new System.Drawing.Size(955, 526);
+            this.TabPageCompare.Size = new System.Drawing.Size(947, 500);
             this.TabPageCompare.TabIndex = 3;
             this.TabPageCompare.Text = "Compare";
             this.TabPageCompare.UseVisualStyleBackColor = true;
@@ -424,7 +424,7 @@
             this.ListViewCompare.HideSelection = false;
             this.ListViewCompare.Location = new System.Drawing.Point(0, 0);
             this.ListViewCompare.Name = "ListViewCompare";
-            this.ListViewCompare.Size = new System.Drawing.Size(955, 526);
+            this.ListViewCompare.Size = new System.Drawing.Size(947, 500);
             this.ListViewCompare.TabIndex = 0;
             this.ListViewCompare.UseCompatibleStateImageBehavior = false;
             this.ListViewCompare.View = System.Windows.Forms.View.Details;
@@ -472,9 +472,9 @@
             // TabPageSearchLogs
             // 
             this.TabPageSearchLogs.Controls.Add(this.ListViewLogSearch);
-            this.TabPageSearchLogs.Location = new System.Drawing.Point(4, 24);
+            this.TabPageSearchLogs.Location = new System.Drawing.Point(8, 46);
             this.TabPageSearchLogs.Name = "TabPageSearchLogs";
-            this.TabPageSearchLogs.Size = new System.Drawing.Size(955, 526);
+            this.TabPageSearchLogs.Size = new System.Drawing.Size(947, 500);
             this.TabPageSearchLogs.TabIndex = 6;
             this.TabPageSearchLogs.Text = "Log Search";
             this.TabPageSearchLogs.UseVisualStyleBackColor = true;
@@ -494,7 +494,7 @@
             this.ListViewLogSearch.HideSelection = false;
             this.ListViewLogSearch.Location = new System.Drawing.Point(0, 0);
             this.ListViewLogSearch.Name = "ListViewLogSearch";
-            this.ListViewLogSearch.Size = new System.Drawing.Size(955, 526);
+            this.ListViewLogSearch.Size = new System.Drawing.Size(947, 500);
             this.ListViewLogSearch.TabIndex = 0;
             this.ListViewLogSearch.UseCompatibleStateImageBehavior = false;
             this.ListViewLogSearch.View = System.Windows.Forms.View.Details;
@@ -540,7 +540,7 @@
             "Session 3"});
             this.ComboBoxSelectSession.Location = new System.Drawing.Point(162, 36);
             this.ComboBoxSelectSession.Name = "ComboBoxSelectSession";
-            this.ComboBoxSelectSession.Size = new System.Drawing.Size(90, 23);
+            this.ComboBoxSelectSession.Size = new System.Drawing.Size(90, 40);
             this.ComboBoxSelectSession.TabIndex = 2;
             this.ComboBoxSelectSession.SelectedIndexChanged += new System.EventHandler(this.ComboBoxSelectSession_SelectedIndexChanged);
             // 
@@ -549,7 +549,7 @@
             this.label2.AutoSize = true;
             this.label2.Location = new System.Drawing.Point(159, 18);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(80, 15);
+            this.label2.Size = new System.Drawing.Size(165, 32);
             this.label2.TabIndex = 17;
             this.label2.Text = "Select Session";
             // 
@@ -604,7 +604,7 @@
             this.TextBoxLog1.Location = new System.Drawing.Point(794, 35);
             this.TextBoxLog1.MaxLength = 15;
             this.TextBoxLog1.Name = "TextBoxLog1";
-            this.TextBoxLog1.Size = new System.Drawing.Size(90, 23);
+            this.TextBoxLog1.Size = new System.Drawing.Size(90, 39);
             this.TextBoxLog1.TabIndex = 9;
             // 
             // TextBoxLog2
@@ -613,7 +613,7 @@
             this.TextBoxLog2.Location = new System.Drawing.Point(890, 35);
             this.TextBoxLog2.MaxLength = 15;
             this.TextBoxLog2.Name = "TextBoxLog2";
-            this.TextBoxLog2.Size = new System.Drawing.Size(90, 23);
+            this.TextBoxLog2.Size = new System.Drawing.Size(90, 39);
             this.TextBoxLog2.TabIndex = 10;
             // 
             // SessionDateTimePicker
@@ -623,7 +623,7 @@
             this.SessionDateTimePicker.Location = new System.Drawing.Point(258, 35);
             this.SessionDateTimePicker.Name = "SessionDateTimePicker";
             this.SessionDateTimePicker.ShowUpDown = true;
-            this.SessionDateTimePicker.Size = new System.Drawing.Size(57, 23);
+            this.SessionDateTimePicker.Size = new System.Drawing.Size(57, 39);
             this.SessionDateTimePicker.TabIndex = 1400;
             // 
             // buttonLogSearch
@@ -643,7 +643,7 @@
             this.textBoxLogSearch.Location = new System.Drawing.Point(794, 68);
             this.textBoxLogSearch.MaxLength = 15;
             this.textBoxLogSearch.Name = "textBoxLogSearch";
-            this.textBoxLogSearch.Size = new System.Drawing.Size(90, 23);
+            this.textBoxLogSearch.Size = new System.Drawing.Size(90, 39);
             this.textBoxLogSearch.TabIndex = 1402;
             // 
             // OpenHawaiiCallFileDialog
@@ -653,10 +653,10 @@
             // 
             // MainForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 32F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.Honeydew;
-            this.ClientSize = new System.Drawing.Size(1008, 729);
+            this.ClientSize = new System.Drawing.Size(998, 1429);
             this.Controls.Add(this.textBoxLogSearch);
             this.Controls.Add(this.buttonLogSearch);
             this.Controls.Add(this.SessionDateTimePicker);

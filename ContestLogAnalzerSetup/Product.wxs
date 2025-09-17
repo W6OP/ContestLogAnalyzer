@@ -52,29 +52,29 @@
 		</Directory>
 	</Fragment>
 
-	<Fragment>
+	<Fragment> 
 		<ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
 			<!-- TODO: Remove the comments around this Component element and the ComponentRef below in order to add resources to this installer. -->
 		 <Component Id="ProductComponent" Guid="9e3766f5-495f-4390-b295-16f88beda9e1">         
-       <File Id='ContestLogAnalyzer' Name='ContestLogAnalyzer.exe' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\ContestLogAnalyzer.exe' KeyPath='yes'></File>
-       <File Id='ContestLogAnalyzer.config' Name='ContestLogAnalyzer.exe.config' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\ContestLogAnalyzer.exe.config' KeyPath='no'></File>
-       <File Id='LogAnalyzerCommon' Name='LogAnalyzerCommon.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\LogAnalyzerCommon.dll' KeyPath='no'></File>
-       <File Id='AnalysisEngine' Name='AnalysisEngine.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\AnalysisEngine.dll' KeyPath='no'></File>
-       <File Id='Cabrillo' Name='Cabrillo.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\Cabrillo.dll' KeyPath='no'></File>
-       <File Id='ScoreEngine' Name='ScoreEngine.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\ScoreEngine.dll' KeyPath='no'></File>
+       <File Id='ContestLogAnalyzer' Name='ContestLogAnalyzer.exe' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\ContestLogAnalyzer.exe' KeyPath='yes'></File>
+       <File Id='ContestLogAnalyzer.config' Name='ContestLogAnalyzer.exe.config' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\ContestLogAnalyzer.exe.config' KeyPath='no'></File>
+       <File Id='LogAnalyzerCommon' Name='LogAnalyzerCommon.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\LogAnalyzerCommon.dll' KeyPath='no'></File>
+       <File Id='AnalysisEngine' Name='AnalysisEngine.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\AnalysisEngine.dll' KeyPath='no'></File>
+       <File Id='Cabrillo' Name='Cabrillo.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Cabrillo.dll' KeyPath='no'></File>
+       <File Id='ScoreEngine' Name='ScoreEngine.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\ScoreEngine.dll' KeyPath='no'></File>
        <!--<File Id='NetworkLookup' Name='NetworkLookup.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\NetworkLookup.dll' KeyPath='no'></File>-->
-       <File Id='PrintEngine' Name='PrintEngine.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\PrintEngine.dll' KeyPath='no'></File>
-       <File Id='itext.io' Name='itext.io.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\itext.io.dll' KeyPath='no'></File>
-       <File Id='itext.kernel' Name='itext.kernel.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\itext.kernel.dll' KeyPath='no'></File>
-       <File Id='itext.layout' Name='itext.layout.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\itext.layout.dll' KeyPath='no'></File>
-       <File Id='BouncyCastle.Crypto' Name='BouncyCastle.Crypto.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\BouncyCastle.Crypto.dll' KeyPath='no'></File>
-       <File Id='Common.Logging' Name='Common.Logging.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\Common.Logging.dll' KeyPath='no'></File>
-       <File Id='Common.Logging.Core' Name='Common.Logging.Core.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\Common.Logging.Core.dll' KeyPath='no'></File>
-       <File Id='csvhelper' Name='csvhelper.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\csvhelper.dll' KeyPath='no'></File>
-       <File Id='Microsoft.Bcl.AsyncInterfaces' Name='Microsoft.Bcl.AsyncInterfaces.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\Microsoft.Bcl.AsyncInterfaces.dll' KeyPath='no'></File>
-       <File Id='System.Threading.Tasks.Extensions' Name='System.Threading.Tasks.Extensions.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\System.Threading.Tasks.Extensions.dll' KeyPath='no'></File>
-       <File Id='DocumentFormat.OpenXml' Name='DocumentFormat.OpenXml.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\DocumentFormat.OpenXml.dll' KeyPath='no'></File>
-       <File Id='CallParser' Name='CallParser.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\CallParser.dll' KeyPath='no'></File>
+       <File Id='PrintEngine' Name='PrintEngine.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\PrintEngine.dll' KeyPath='no'></File>
+       <File Id='itext.io' Name='itext.io.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\itext.io.dll' KeyPath='no'></File>
+       <File Id='itext.kernel' Name='itext.kernel.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\itext.kernel.dll' KeyPath='no'></File>
+       <File Id='itext.layout' Name='itext.layout.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\itext.layout.dll' KeyPath='no'></File>
+       <File Id='BouncyCastle.Crypto' Name='BouncyCastle.Crypto.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\BouncyCastle.Crypto.dll' KeyPath='no'></File>
+       <File Id='Common.Logging' Name='Common.Logging.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Common.Logging.dll' KeyPath='no'></File>
+       <File Id='Common.Logging.Core' Name='Common.Logging.Core.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Common.Logging.Core.dll' KeyPath='no'></File>
+       <File Id='csvhelper' Name='csvhelper.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\csvhelper.dll' KeyPath='no'></File>
+       <File Id='Microsoft.Bcl.AsyncInterfaces' Name='Microsoft.Bcl.AsyncInterfaces.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Microsoft.Bcl.AsyncInterfaces.dll' KeyPath='no'></File>
+       <File Id='System.Threading.Tasks.Extensions' Name='System.Threading.Tasks.Extensions.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\System.Threading.Tasks.Extensions.dll' KeyPath='no'></File>
+       <File Id='DocumentFormat.OpenXml' Name='DocumentFormat.OpenXml.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\DocumentFormat.OpenXml.dll' KeyPath='no'></File>
+       <File Id='CallParser' Name='CallParser.dll' DiskId='1' Source='C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\CallParser.dll' KeyPath='no'></File>
        <File Id='Licensertf' Name='License.rtf' DiskId='1' Source='$(var.ContestLogAnalyzer.ProjectDir)License.rtf'/>
        <!--<File Id='Prefixlst' Name='Prefix.lst' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\DXACollector\Support\Prefix.lst'/>-->
      </Component> 

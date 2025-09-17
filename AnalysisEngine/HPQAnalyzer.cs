@@ -67,6 +67,146 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// Examines a single QSO (contact) and marks it as having an incorrect
+        /// DX entity if the contact's logged entity appears inconsistent when
+        /// compared with other QSOs using the same callsign.
+        /// </summary>
+        /// <param name="qso">
+        /// The QSO record to validate. If null, the method returns immediately.
+        /// </param>
+        internal void MarkIncorrectContactEntities(QSO qso)
+        {
+            // ======== QUICK SAFETY CHECKS ========
+
+            // If the passed-in QSO is null, there is nothing to validate.
+            if (qso is null) return;
+
+            // Look up all contest logs that contain the same contact callsign.
+            // TryGetValue avoids a KeyNotFoundException and returns false if
+            // the callsign is not present in the dictionary.
+            if (!logAnalyzer.CallDictionary.TryGetValue(qso.ContactCall, out var tempLog)) return;
+
+            // ======== GATHER MATCHING QSO LISTS ========
+
+            // Flatten the QSO collections from all matching logs into a single list
+            // for easier filtering and enumeration.
+            var allQsosForCall = tempLog.SelectMany(z => z.QSOCollection).ToList();
+
+            // Collect only those QSOs that share BOTH the same callsign
+            // AND the same ContactEntity as the QSO under inspection.
+            var matchingQSOSpecific = allQsosForCall
+                .Where(q => q.ContactCall == qso.ContactCall && q.ContactEntity == qso.ContactEntity)
+                .ToList();
+
+            // Collect all QSOs that share the same callsign,
+            // regardless of what ContactEntity is recorded.
+            var matchingQSOsGeneral = allQsosForCall
+                .Where(q => q.ContactCall == qso.ContactCall)
+                .ToList();
+
+            // If the counts are identical, then every QSO with this call agrees
+            // on the entity name. No further checks are needed.
+            if (matchingQSOsGeneral.Count == matchingQSOSpecific.Count) return;
+
+            // ======== 1) FIND ALL EXACT MATCHED PAIRS ========
+
+            // Create a list of all pairs of QSOs where both share the same ContactEntity.
+            // Each element of 'matchedPairs' is a tuple: (First, Second).
+            // This can be used later if a complete set of matching combinations is needed
+            // for statistical analysis or auditing.
+            var matchedPairs = (
+                from s in matchingQSOSpecific
+                join g in matchingQSOsGeneral
+                    on s.ContactEntity equals g.ContactEntity
+                select (First: s, Second: g)
+            ).ToList();
+
+            // (The matchedPairs list itself is not used later in this routine,
+            // but it is retained for potential reporting or debugging.)
+
+            // ======== 2) DETERMINE THE "MAJORITY" ENTITY ========
+
+            // Group all QSOs for the call (ignoring any marked invalid) by ContactEntity,
+            // then order the groups by descending count so that the most common entity
+            // appears first.  If there's a tie, sort alphabetically to keep the ordering stable.
+            var winnerGroup = matchingQSOsGeneral
+                .Where(q => !q.IsInvalidEntity)
+                .GroupBy(q => q.ContactEntity)
+                .OrderByDescending(g => g.Count())
+                .ThenBy(g => g.Key)
+                .FirstOrDefault();
+
+            // Extract the leading ContactEntity name from the winning group.
+            // May be null if no valid groups exist.
+            string entity = winnerGroup?.Key;
+
+            // If there is no clear winner (either no groups or only a single item
+            // in the winning group), fall back to an external callsign lookup service
+            // to try to infer the correct entity.
+            if (winnerGroup == null || winnerGroup.Count() <= 1)
+            {
+                // Use the call lookup to retrieve potential country/province information.
+                var hitList = logAnalyzer.CallLookUp.LookUpCall(qso.ContactCall)?.ToList() ?? new List<Hit>();
+
+                if (hitList.Count != 0)
+                {
+                    // Default to the country returned from the lookup.
+                    entity = hitList[0].Country;
+
+                    switch (entity)
+                    {
+                        case "United States of America":
+                            // If the logged entity is longer than two characters
+                            // (or is a known province), treat the province as the entity.
+                            if (qso.ContactEntity.Length > 2 || Provinces.Contains(qso.ContactEntity))
+                            {
+                                entity = hitList[0].Province;
+                            }
+                            // If the logged entity is a known US state abbreviation, accept it.
+                            else if (States.Contains(qso.ContactEntity))
+                            {
+                                return;
+                            }
+                            break;
+
+                        case "Canada":
+                            // Apply similar logic for Canadian provinces.
+                            if (qso.ContactEntity.Length > 2 || Provinces.Contains(qso.ContactEntity))
+                            {
+                                entity = hitList[0].Admin1;
+                            }
+                            else
+                            {
+                                return; // The current entity is already a valid province.
+                            }
+                            break;
+
+                        case "Hawaii":
+                            // Hawaii is a special case—no changes needed.
+                            return;
+
+                        default:
+                            // If this is an HQP (headquarters) contact, treat it as DX (foreign).
+                            if (qso.IsHQPEntity) entity = "DX";
+                            break;
+                    }
+                }
+            }
+
+            // ======== 3) FLAG QSO IF ENTITY IS INCONSISTENT ========
+
+            // If the best-guess entity name does not contain the currently recorded
+            // entity (case-insensitive), mark the QSO as invalid and store a message
+            // indicating the suggested correction.
+            if (!string.IsNullOrEmpty(entity) &&
+                entity.IndexOf(qso.ContactEntity, StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> {entity}";
+                qso.IsInvalidEntity = true;
+            }
+        }
+
+        /// <summary>
         /// HQP only
         /// Is this a Hawai'in station then, state, province or DX are valid.
         /// Non Hawaiin station then
@@ -76,7 +216,7 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="qso"></param>
         /// <param name="contestLogList"></param>
         /// <returns></returns>
-        internal void MarkIncorrectContactEntities(QSO qso)
+        internal void MarkIncorrectContactEntitiesOriginal(QSO qso)
         {
             int matchCount = 0;
             List<QSO> matchingQSOSpecific = null;
