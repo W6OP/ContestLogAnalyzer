@@ -9,6 +9,10 @@
     <DefineConstants>Debug</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="7.0.1" />
+    <PackageReference Include="WixToolset.Netfx.wixext" Version="7.0.1" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ContestLogAnalyzer\ContestLogAnalyzer.csproj">
       <Name>ContestLogAnalyzer</Name>
       <Project>{471524a9-aa7e-488b-ae71-e2371c578c75}</Project>

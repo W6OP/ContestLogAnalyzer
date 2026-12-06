@@ -33,7 +33,7 @@
 	</Package>
 
 	<Fragment>
-			<StandardDirectory Id="ProgramFilesFolder">
+			<StandardDirectory Id="ProgramFiles6432Folder">
          <Directory Id="W6OP" Name="W6OP">
 			      <Directory Id="INSTALLFOLDER" Name="Contest Log Analzer" />
             <!--<Directory Id="W6OPCommonFolder" Name="W6OP Common" />-->
@@ -77,7 +77,7 @@
   <Fragment Id="ShortcutLocation">
     <DirectoryRef Id="ApplicationProgramsFolder">
       <Component Id="ApplicationShortcut" Guid="C9568446-1E62-462B-99CC-BE016D3C29D1">
-        <Shortcut Id="ApplicationStartMenuShortcut" Name="Contest Log Analyzer" Description="Contest Log Analyzer" Target="[#ContestLogAnalyzer]" WorkingDirectory="APPLICATIONROOTDIRECTORY" />
+        <Shortcut Id="ApplicationStartMenuShortcut" Name="Contest Log Analyzer" Description="Contest Log Analyzer" Target="[#ContestLogAnalyzer]" WorkingDirectory="INSTALLFOLDER" />
         <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
         <RegistryValue Root="HKCU" Key="Software\[Manufacturer]\[ProductName]" Name="installed" Type="integer" Value="1" KeyPath="yes" />
       </Component>
