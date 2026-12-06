@@ -115,7 +115,7 @@ namespace W6OP.PrintEngine
             }
 
             using (var writer = new StreamWriter(reportFileName))
-            using (var csv = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            using (var csv = CsvWriter.Create(writer))
             {
                 csv.WriteRecords(scores);
             }
@@ -199,7 +199,7 @@ namespace W6OP.PrintEngine
             }
 
             using (var writer = new StreamWriter(reportFileName))
-            using (var csv = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            using (var csv = CsvWriter.Create(writer))
             {
                 csv.WriteRecords(scores);
             }

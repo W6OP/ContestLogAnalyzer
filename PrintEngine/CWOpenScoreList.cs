@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CsvHelper;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +11,8 @@ namespace W6OP.PrintEngine
     /// <summary>
     /// Helper class for printing CSV files.
     /// </summary>
-    public class CWOpenScoreList
+    [CsvRecord]
+    public partial class CWOpenScoreList
     {
         public CWOpenScoreList()
         {
@@ -31,7 +33,8 @@ namespace W6OP.PrintEngine
     /// Helper class for printing CSV files.
     /// Call QTH PH CW  DG QSOs    HI mults    Score
     /// </summary>
-    public class HQPScoreList
+    [CsvRecord]
+    public partial class HQPScoreList
     {
         public HQPScoreList()
         {
