@@ -183,30 +183,30 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>copy "$(TargetDir)$(TargetName).exe" ..\..\..\Deploy
-copy "$(TargetDir)$(TargetName).exe.config" ..\..\..\Deploy
-copy "$(TargetDir)$(TargetName).pdb" ..\..\..\Deploy
-copy "$(TargetDir)/Cabrillo.dll" ..\..\..\Deploy
-copy "$(TargetDir)/Cabrillo.pdb" ..\..\..\Deploy
-copy "$(TargetDir)/LogAnalyzerCommon.dll" ..\..\..\Deploy
-copy "$(TargetDir)/LogAnalyzerCommon.pdb" ..\..\..\Deploy
-copy "$(TargetDir)/ScoreEngine.dll" ..\..\..\Deploy
-copy "$(TargetDir)/ScoreEngine.pdb" ..\..\..\Deploy
-copy "$(TargetDir)/NetworkLookup.dll" ..\..\..\Deploy
-copy "$(TargetDir)/NetworkLookup.pdb" ..\..\..\Deploy
-copy "$(TargetDir)/AnalysisEngine.dll" ..\..\..\Deploy
-copy "$(TargetDir)/AnalysisEngine.pdb" ..\..\..\Deploy
-copy "$(TargetDir)/PrintEngine.dll" ..\..\..\Deploy
-copy "$(TargetDir)/CallParser.dll" ..\..\..\Deploy
-copy "$(TargetDir)/PrintEngine.pdb" ..\..\..\Deploy
-copy "$(TargetDir)/itext.io.dll" ..\..\..\Deploy
-copy "$(TargetDir)/itext.kernel.dll" ..\..\..\Deploy
-copy "$(TargetDir)/itext.layout.dll" ..\..\..\Deploy
-copy "$(TargetDir)/BouncyCastle.Crypto.dll" ..\..\..\Deploy
-copy "$(TargetDir)/Common.Logging.dll" ..\..\..\Deploy
-copy "$(TargetDir)/Common.Logging.Core.dll" ..\..\..\Deploy
-copy "$(TargetDir)/csvhelper.dll" ..\..\..\Deploy
-copy "$(TargetDir)/DocumentFormat.OpenXml.dll" ..\..\..\Deploy</PostBuildEvent>
+    <PostBuildEvent>copy "$(TargetDir)$(TargetName).exe" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)$(TargetName).exe.config" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)$(TargetName).pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/Cabrillo.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/Cabrillo.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/LogAnalyzerCommon.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/LogAnalyzerCommon.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/ScoreEngine.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/ScoreEngine.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/NetworkLookup.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/NetworkLookup.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/AnalysisEngine.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/AnalysisEngine.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/PrintEngine.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/CallParser.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/PrintEngine.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/itext.io.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/itext.kernel.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/itext.layout.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/BouncyCastle.Crypto.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/Common.Logging.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/Common.Logging.Core.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/csvhelper.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+copy "$(TargetDir)/DocumentFormat.OpenXml.dll" "$(MSBuildProjectDirectory)\..\Deploy\"</PostBuildEvent>
   </PropertyGroup>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
