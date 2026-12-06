@@ -1,4 +1,5 @@
 ﻿<?define ProductVersion = "2.3.001"?>
+<?define DeployDir = "$(sys.SOURCEFILEDIR)..\Deploy\"?>
 <?define ProductUpgradeCode = "e7d24a3a-1258-402f-8cbc-8a4a603f6542"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 	<Package Name="Contest Log Analzer" Language="1033" Version="$(var.ProductVersion)" Manufacturer="W6OP" UpgradeCode="$(var.ProductUpgradeCode)" InstallerVersion="200">
@@ -48,26 +49,37 @@
 		<ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
 			<!-- TODO: Remove the comments around this Component element and the ComponentRef below in order to add resources to this installer. -->
 		 <Component Id="ProductComponent" Guid="9e3766f5-495f-4390-b295-16f88beda9e1">         
-       <File Id="ContestLogAnalyzer" Name="ContestLogAnalyzer.exe" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\ContestLogAnalyzer.exe" KeyPath="yes"></File>
-       <File Id="ContestLogAnalyzer.config" Name="ContestLogAnalyzer.exe.config" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\ContestLogAnalyzer.exe.config" KeyPath="no"></File>
-       <File Id="LogAnalyzerCommon" Name="LogAnalyzerCommon.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\LogAnalyzerCommon.dll" KeyPath="no"></File>
-       <File Id="AnalysisEngine" Name="AnalysisEngine.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\AnalysisEngine.dll" KeyPath="no"></File>
-       <File Id="Cabrillo" Name="Cabrillo.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Cabrillo.dll" KeyPath="no"></File>
-       <File Id="ScoreEngine" Name="ScoreEngine.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\ScoreEngine.dll" KeyPath="no"></File>
-       <!--<File Id='NetworkLookup' Name='NetworkLookup.dll' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\ContestLogAnalyzer\Deploy\NetworkLookup.dll' KeyPath='no'></File>-->
-       <File Id="PrintEngine" Name="PrintEngine.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\PrintEngine.dll" KeyPath="no"></File>
-       <File Id="itext.io" Name="itext.io.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\itext.io.dll" KeyPath="no"></File>
-       <File Id="itext.kernel" Name="itext.kernel.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\itext.kernel.dll" KeyPath="no"></File>
-       <File Id="itext.layout" Name="itext.layout.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\itext.layout.dll" KeyPath="no"></File>
-       <File Id="BouncyCastle.Crypto" Name="BouncyCastle.Crypto.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\BouncyCastle.Crypto.dll" KeyPath="no"></File>
-       <File Id="Common.Logging" Name="Common.Logging.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Common.Logging.dll" KeyPath="no"></File>
-       <File Id="Common.Logging.Core" Name="Common.Logging.Core.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Common.Logging.Core.dll" KeyPath="no"></File>
-       <File Id="csvhelper" Name="csvhelper.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\csvhelper.dll" KeyPath="no"></File>
-       <File Id="Microsoft.Bcl.AsyncInterfaces" Name="Microsoft.Bcl.AsyncInterfaces.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\Microsoft.Bcl.AsyncInterfaces.dll" KeyPath="no"></File>
-       <File Id="System.Threading.Tasks.Extensions" Name="System.Threading.Tasks.Extensions.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\System.Threading.Tasks.Extensions.dll" KeyPath="no"></File>
-       <File Id="DocumentFormat.OpenXml" Name="DocumentFormat.OpenXml.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\DocumentFormat.OpenXml.dll" KeyPath="no"></File>
-       <File Id="CallParser" Name="CallParser.dll" DiskId="1" Source="C:\Users\pbourget\source\repos\ContestLogAnalyzer\Deploy\CallParser.dll" KeyPath="no"></File>
-       <File Id="Licensertf" Name="License.rtf" DiskId="1" Source="$(var.ContestLogAnalyzer.ProjectDir)License.rtf" />
+       <File Id="ContestLogAnalyzer" Name="ContestLogAnalyzer.exe" Source="$(var.DeployDir)ContestLogAnalyzer.exe" KeyPath="yes" />
+       <File Id="ContestLogAnalyzer.config" Name="ContestLogAnalyzer.exe.config" Source="$(var.DeployDir)ContestLogAnalyzer.exe.config" />
+       <File Id="LogAnalyzerCommon" Name="LogAnalyzerCommon.dll" Source="$(var.DeployDir)LogAnalyzerCommon.dll" />
+       <File Id="AnalysisEngine" Name="AnalysisEngine.dll" Source="$(var.DeployDir)AnalysisEngine.dll" />
+       <File Id="Cabrillo" Name="Cabrillo.dll" Source="$(var.DeployDir)Cabrillo.dll" />
+       <File Id="ScoreEngine" Name="ScoreEngine.dll" Source="$(var.DeployDir)ScoreEngine.dll" />
+       <File Id="PrintEngine" Name="PrintEngine.dll" Source="$(var.DeployDir)PrintEngine.dll" />
+       <File Id="CallParser" Name="CallParser.dll" Source="$(var.DeployDir)CallParser.dll" />
+       <File Id="CsvHelper" Name="CsvHelper.dll" Source="$(var.DeployDir)CsvHelper.dll" />
+       <File Id="DocumentFormat.OpenXml" Name="DocumentFormat.OpenXml.dll" Source="$(var.DeployDir)DocumentFormat.OpenXml.dll" />
+       <File Id="DocumentFormat.OpenXml.Framework" Name="DocumentFormat.OpenXml.Framework.dll" Source="$(var.DeployDir)DocumentFormat.OpenXml.Framework.dll" />
+       <File Id="itext.bouncy_castle_connector" Name="itext.bouncy-castle-connector.dll" Source="$(var.DeployDir)itext.bouncy-castle-connector.dll" />
+       <File Id="itext.commons" Name="itext.commons.dll" Source="$(var.DeployDir)itext.commons.dll" />
+       <File Id="itext.io" Name="itext.io.dll" Source="$(var.DeployDir)itext.io.dll" />
+       <File Id="itext.kernel" Name="itext.kernel.dll" Source="$(var.DeployDir)itext.kernel.dll" />
+       <File Id="itext.layout" Name="itext.layout.dll" Source="$(var.DeployDir)itext.layout.dll" />
+       <File Id="Microsoft.Bcl.AsyncInterfaces" Name="Microsoft.Bcl.AsyncInterfaces.dll" Source="$(var.DeployDir)Microsoft.Bcl.AsyncInterfaces.dll" />
+       <File Id="Microsoft.Extensions.DependencyInjection" Name="Microsoft.Extensions.DependencyInjection.dll" Source="$(var.DeployDir)Microsoft.Extensions.DependencyInjection.dll" />
+       <File Id="Microsoft.Extensions.DependencyInjection.Abstractions" Name="Microsoft.Extensions.DependencyInjection.Abstractions.dll" Source="$(var.DeployDir)Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
+       <File Id="Microsoft.Extensions.Logging" Name="Microsoft.Extensions.Logging.dll" Source="$(var.DeployDir)Microsoft.Extensions.Logging.dll" />
+       <File Id="Microsoft.Extensions.Logging.Abstractions" Name="Microsoft.Extensions.Logging.Abstractions.dll" Source="$(var.DeployDir)Microsoft.Extensions.Logging.Abstractions.dll" />
+       <File Id="Microsoft.Extensions.Options" Name="Microsoft.Extensions.Options.dll" Source="$(var.DeployDir)Microsoft.Extensions.Options.dll" />
+       <File Id="Microsoft.Extensions.Primitives" Name="Microsoft.Extensions.Primitives.dll" Source="$(var.DeployDir)Microsoft.Extensions.Primitives.dll" />
+       <File Id="Newtonsoft.Json" Name="Newtonsoft.Json.dll" Source="$(var.DeployDir)Newtonsoft.Json.dll" />
+       <File Id="System.Buffers" Name="System.Buffers.dll" Source="$(var.DeployDir)System.Buffers.dll" />
+       <File Id="System.Diagnostics.DiagnosticSource" Name="System.Diagnostics.DiagnosticSource.dll" Source="$(var.DeployDir)System.Diagnostics.DiagnosticSource.dll" />
+       <File Id="System.Memory" Name="System.Memory.dll" Source="$(var.DeployDir)System.Memory.dll" />
+       <File Id="System.Numerics.Vectors" Name="System.Numerics.Vectors.dll" Source="$(var.DeployDir)System.Numerics.Vectors.dll" />
+       <File Id="System.Runtime.CompilerServices.Unsafe" Name="System.Runtime.CompilerServices.Unsafe.dll" Source="$(var.DeployDir)System.Runtime.CompilerServices.Unsafe.dll" />
+       <File Id="System.Threading.Tasks.Extensions" Name="System.Threading.Tasks.Extensions.dll" Source="$(var.DeployDir)System.Threading.Tasks.Extensions.dll" />
+       <File Id="Licensertf" Name="License.rtf" Source="$(var.ContestLogAnalyzer.ProjectDir)License.rtf" />
        <!--<File Id='Prefixlst' Name='Prefix.lst' DiskId='1' Source='C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\DXACollector\Support\Prefix.lst'/>-->
      </Component> 
 		</ComponentGroup>

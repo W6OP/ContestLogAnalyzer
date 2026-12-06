@@ -183,30 +183,10 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>copy "$(TargetDir)$(TargetName).exe" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)$(TargetName).exe.config" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)$(TargetName).pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/Cabrillo.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/Cabrillo.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/LogAnalyzerCommon.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/LogAnalyzerCommon.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/ScoreEngine.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/ScoreEngine.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/NetworkLookup.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/NetworkLookup.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/AnalysisEngine.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/AnalysisEngine.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/PrintEngine.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/CallParser.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/PrintEngine.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/itext.io.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/itext.kernel.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/itext.layout.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/BouncyCastle.Crypto.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/Common.Logging.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/Common.Logging.Core.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/csvhelper.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
-copy "$(TargetDir)/DocumentFormat.OpenXml.dll" "$(MSBuildProjectDirectory)\..\Deploy\"</PostBuildEvent>
+    <PostBuildEvent>xcopy /Y /I /Q "$(TargetDir)*.exe" "$(MSBuildProjectDirectory)\..\Deploy\"
+xcopy /Y /I /Q "$(TargetDir)*.exe.config" "$(MSBuildProjectDirectory)\..\Deploy\"
+xcopy /Y /I /Q "$(TargetDir)*.dll" "$(MSBuildProjectDirectory)\..\Deploy\"
+xcopy /Y /I /Q "$(TargetDir)*.pdb" "$(MSBuildProjectDirectory)\..\Deploy\"</PostBuildEvent>
   </PropertyGroup>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

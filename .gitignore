@@ -38,3 +38,6 @@ Cabrillo/obj/Debug/DesignTimeResolveAssemblyReferencesInput.cache
 
 # Visual Studio cache/options directories
 .vs/
+
+# Build output copied by ContestLogAnalyzer post-build (recreated on every build)
+/Deploy/
