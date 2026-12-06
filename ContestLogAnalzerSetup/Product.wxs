@@ -2,7 +2,7 @@
 <?define DeployDir = "$(sys.SOURCEFILEDIR)..\Deploy\"?>
 <?define ProductUpgradeCode = "e7d24a3a-1258-402f-8cbc-8a4a603f6542"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-	<Package Name="Contest Log Analzer" Language="1033" Version="$(var.ProductVersion)" Manufacturer="W6OP" UpgradeCode="$(var.ProductUpgradeCode)" InstallerVersion="200">
+	<Package Name="Contest Log Analyzer" Language="1033" Version="$(var.ProductVersion)" Manufacturer="W6OP" UpgradeCode="$(var.ProductUpgradeCode)" InstallerVersion="200">
 		
 
     <!-- http://zumalifeguard.wikia.com/wiki/WiX_Examples -->
@@ -26,7 +26,7 @@
     <Launch Condition="Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" Message="This application requires .NET Framework 4.8. Please install the .NET Framework then run this installer again." />
     
     
-		<Feature Id="ProductFeature" Title="ContestLogAnalzer" Level="1" Description="Setup program for the W6OP Contest Log Analyzer." ConfigurableDirectory="INSTALLFOLDER">
+		<Feature Id="ProductFeature" Title="ContestLogAnalyzer" Level="1" Description="Setup program for the W6OP Contest Log Analyzer." ConfigurableDirectory="INSTALLFOLDER">
 			<ComponentGroupRef Id="ProductComponents" />
       <ComponentRef Id="ApplicationShortcut" />
       <!--<ComponentRef Id="CommonComponents" />-->
@@ -36,7 +36,7 @@
 	<Fragment>
 			<StandardDirectory Id="ProgramFiles6432Folder">
          <Directory Id="W6OP" Name="W6OP">
-			      <Directory Id="INSTALLFOLDER" Name="Contest Log Analzer" />
+			      <Directory Id="INSTALLFOLDER" Name="Contest Log Analyzer" />
             <!--<Directory Id="W6OPCommonFolder" Name="W6OP Common" />-->
         </Directory>
 			</StandardDirectory>
