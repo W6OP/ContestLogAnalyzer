@@ -3,6 +3,7 @@
     <ProductVersion>3.8</ProductVersion>
     <OutputName>ContestLogAnalzerSetup</OutputName>
     <Name>ContestLogAnalyzerSetup</Name>
+    <AcceptEula>wix7</AcceptEula>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
     <DefineConstants>Debug</DefineConstants>
