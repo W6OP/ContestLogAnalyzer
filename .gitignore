@@ -35,3 +35,6 @@ LogAnalyzerCommon/obj/Debug/LogAnalyzerCommon.csproj.FileListAbsolute.txt
 ContestLogAnalyzer/obj/Debug/ContestLogAnalyzer.csproj.GenerateResource.Cache
 Cabrillo/obj/Debug/DesignTimeResolveAssemblyReferencesInput.cache
 *.lock
+
+# Visual Studio cache/options directories
+.vs/
