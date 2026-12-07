@@ -6,9 +6,8 @@
 		
 
     <!-- http://zumalifeguard.wikia.com/wiki/WiX_Examples -->
-		<MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+		<MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <Launch Condition="Privileged" Message="You need to be an administrator to install this product." />
-    <Launch Condition="NOT NEWERVERSIONDETECTED" Message="A newer version of this software is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <!--<Icon Id="ProductIcon" SourceFile="C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\DXAConsole\DXAConsole\Images\DXAConsole.ico"/>-->
@@ -17,11 +16,6 @@
     <ui:WixUI Id="WixUI_Mondo" />
     <UIRef Id="WixUI_ErrorProgressText" />
      <WixVariable Id="WixUILicenseRtf" Value="$(var.ContestLogAnalyzer.ProjectDir)License.rtf" />
-    <Upgrade Id="$(var.ProductUpgradeCode)">
-      <UpgradeVersion Minimum="$(var.ProductVersion)" OnlyDetect="yes" Property="NEWERVERSIONDETECTED" />
-      <UpgradeVersion Minimum="0.0.0" Maximum="$(var.ProductVersion)" IncludeMinimum="yes" IncludeMaximum="no" Property="OLDERVERSIONBEINGUPGRADED" />
-    </Upgrade>
-
     <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" />
     <Launch Condition="Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" Message="This application requires .NET Framework 4.8. Please install the .NET Framework then run this installer again." />
     

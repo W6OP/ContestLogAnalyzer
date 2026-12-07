@@ -1,6 +1,5 @@
 <Project Sdk="WixToolset.Sdk/7.0.1">
   <PropertyGroup>
-    <ProductVersion>3.8</ProductVersion>
     <OutputName>ContestLogAnalyzerSetup</OutputName>
     <Name>ContestLogAnalyzerSetup</Name>
     <AcceptEula>wix7</AcceptEula>
