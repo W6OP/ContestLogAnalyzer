@@ -70,6 +70,51 @@ namespace W6OP.ContestLogAnalyzer
         public MainForm()
         {
             InitializeComponent();
+
+            RestoreWindowBounds();
+            FormClosing += MainForm_FormClosing;
+        }
+
+        /// <summary>
+        /// Put the window back where it was when the app was last closed.
+        /// The first time (nothing saved) the designer size and position are used.
+        /// The saved position is skipped if its title bar would not be on any
+        /// connected screen, e.g. after a monitor was unplugged.
+        /// </summary>
+        private void RestoreWindowBounds()
+        {
+            System.Drawing.Rectangle bounds = Properties.Settings.Default.WindowBounds;
+
+            if (bounds.Width <= 0 || bounds.Height <= 0)
+            {
+                return;
+            }
+
+            System.Drawing.Rectangle titleBar = new System.Drawing.Rectangle(bounds.X, bounds.Y, bounds.Width, SystemInformation.CaptionHeight);
+
+            if (!Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(titleBar)))
+            {
+                return;
+            }
+
+            StartPosition = FormStartPosition.Manual;
+            Bounds = bounds;
+
+            if (Properties.Settings.Default.WindowMaximized)
+            {
+                WindowState = FormWindowState.Maximized;
+            }
+        }
+
+        /// <summary>
+        /// Save the window size and position for the next run.
+        /// If the window is maximized or minimized, save its normal size.
+        /// </summary>
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            Properties.Settings.Default.WindowMaximized = WindowState == FormWindowState.Maximized;
+            Properties.Settings.Default.WindowBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            Properties.Settings.Default.Save();
         }
 
         /// <summary>
