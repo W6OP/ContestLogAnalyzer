@@ -715,7 +715,7 @@ namespace W6OP.ContestLogAnalyzer
             ReviewFolder = Path.Combine(BaseFolder, BaseReviewFolder);
             ScoreFolder = Path.Combine(BaseFolder, BaseScoreFolder);
 
-            PrintManager = new PrintManager(ActiveContest);
+            PrintManager = new PrintManager(ActiveContest, ContestYear);
             LogProcessor._PrintManager = PrintManager;
             LogProcessor.ActiveContest = ActiveContest;
             LogAnalyser.ActiveContest = ActiveContest;
@@ -1991,7 +1991,7 @@ namespace W6OP.ContestLogAnalyzer
         /// </summary>
         private void PrintFinalScoreReport()
         {
-            PDFGenerator pdfGenerator = new PDFGenerator(ActiveContest)
+            PDFGenerator pdfGenerator = new PDFGenerator(ActiveContest, ContestYear)
             {
                 ScoreFolder = ScoreFolder
             };

@@ -22,10 +22,12 @@ namespace W6OP.PrintEngine
         private string Message { get; set; }
 
         private ContestName ActiveContest { get; set; }
+        private int ContestYear { get; set; }
 
-        public PDFGenerator(ContestName contestName)
+        public PDFGenerator(ContestName contestName, int contestYear)
         {
             ActiveContest = contestName;
+            ContestYear = contestYear;
 
             switch (ActiveContest)
             {
@@ -49,7 +51,7 @@ namespace W6OP.PrintEngine
             string reportFileName = null;
             string fileName = null;
             string session = null;
-            string year = DateTime.Now.ToString("yyyy");
+            string year = ContestYear.ToString();
             string message = null;
             ContestLog contestlog;
             string assisted = null;
@@ -130,7 +132,7 @@ namespace W6OP.PrintEngine
             string reportFileName = null;
             string fileName = null;
             string session = null;
-            string year = DateTime.Now.ToString("yyyy");
+            string year = ContestYear.ToString();
             string message = null;
             int columnFontSize = 9;
             ContestLog contestlog;

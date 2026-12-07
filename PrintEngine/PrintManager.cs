@@ -24,15 +24,17 @@ namespace W6OP.PrintEngine
         public string ReviewFolder { get; set; }
         private string ContestDescription { get; set; }
         private ContestName ActiveContest { get; set; }
+        private int ContestYear { get; set; }
 
         private List<Tuple<string, int, string, int>> CallNameCountList;
 
         /// <summary>
         /// Constructor
         /// </summary>
-        public PrintManager(ContestName contestName)
+        public PrintManager(ContestName contestName, int contestYear)
         {
             ActiveContest = contestName;
+            ContestYear = contestYear;
 
             switch (ActiveContest)
             {
@@ -61,7 +63,7 @@ namespace W6OP.PrintEngine
             string reportFileName = null;
             string fileName = null;
             string session = null;
-            string year = DateTime.Now.ToString("yyyy");
+            string year = ContestYear.ToString();
 
             if (contestLogs[0].Session == 0)
             {
@@ -139,7 +141,7 @@ namespace W6OP.PrintEngine
             List<QSO> validQsoList;
             string reportFileName = null;
             string fileName = null;
-            string year = DateTime.Now.ToString("yyyy");
+            string year = ContestYear.ToString();
 
             string qth;
 
