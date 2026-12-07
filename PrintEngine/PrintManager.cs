@@ -259,6 +259,17 @@ namespace W6OP.PrintEngine
                         sw.WriteLine("");
                     }
 
+                    if (contestLog.OutOfSessionQSOs.Count > 0)
+                    {
+                        sw.WriteLine("QSOs outside session " + session.ToString() + " get no credit:");
+                        foreach (QSO qso in contestLog.OutOfSessionQSOs)
+                        {
+                            sw.WriteLine(qso.RawQSO);
+                            sw.WriteLine(EnumHelper.GetDescription(RejectReason.InvalidSession));
+                        }
+                        sw.WriteLine("");
+                    }
+
                     if (inValidQsoList.Count > 0)
                     {
                         foreach (QSO qso in inValidQsoList)

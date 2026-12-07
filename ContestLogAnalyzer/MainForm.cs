@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -13,14 +14,12 @@ using W6OP.PrintEngine;
 namespace W6OP.ContestLogAnalyzer
 {
     /// <summary>
-    /// Select folder.
-    /// Enumerate folders with extension of .log
-    /// Load first file. 
-    /// Look for header and footer.
-    /// Validate header.
-    /// Load QSOs. Actually I will have to compare all logs so probably just validate headers and footers on all logs first.
-    /// Validate QSOs.
-    /// Calculate score.
+    /// Drop or browse for a folder of logs.
+    /// Work out the contest, session and year from the logs.
+    /// Load the logs that belong to that contest and list the ones that need fixing.
+    /// The user can leave logs out with the Include check box.
+    /// Analyze the included logs.
+    /// Calculate scores.
     /// </summary>
     public partial class MainForm : Form
     {
@@ -54,22 +53,87 @@ namespace W6OP.ContestLogAnalyzer
         private PrintManager PrintManager;
         private PrefixFileParser PrefixFileParser;
         private CallLookUp CallLookUp;
+        private Task PrefixListTask;
 
-        private List<ContestLog> ContestLogs;
-        private IEnumerable<FileInfo> ContestLogFileList;
+        /// <summary>
+        /// The logs being analyzed and scored: the loaded logs the user left included.
+        /// </summary>
+        private List<ContestLog> ContestLogs = new List<ContestLog>();
+
+        /// <summary>
+        /// Every log that loaded, in load order, included or not.
+        /// </summary>
+        private List<ContestLog> LoadedLogs = new List<ContestLog>();
+
         private Session Session = Session.Session_0;
         private ContestName ActiveContest;
+        private int ContestYear = DateTime.UtcNow.Year;
 
-        private bool Initialized = false;
+        // what was worked out from the logs in the folder
+        private DetectionResult Detection;
+        private readonly List<LogEntry> LogEntries = new List<LogEntry>();
+
+        // 0 = nothing loaded, 1 = loaded, 2 = analyzed, 3 = scored
+        private int WorkflowStage = 0;
+        private bool Busy = false;
+        private bool AnalysisStarted = false;
+        private bool PopulatingLogList = false;
+        private readonly string StartupFolder;
+
+        /// <summary>
+        /// How a log in the folder was handled.
+        /// </summary>
+        private enum LogEntryKind
+        {
+            /// <summary>Waiting to be loaded.</summary>
+            Pending,
+            /// <summary>Loaded and can be analyzed.</summary>
+            Loaded,
+            /// <summary>Missing or different CONTEST: header. Must be corrected or excluded.</summary>
+            ImportProblem,
+            /// <summary>Could not be used; a copy is in the Inspect folder.</summary>
+            AutoExcluded,
+            /// <summary>Not loaded because the contest or session could not be determined.</summary>
+            NotLoaded
+        }
+
+        /// <summary>
+        /// One row of the Log status list.
+        /// </summary>
+        private class LogEntry
+        {
+            public FileInfo File;
+            public LogEntryKind Kind;
+            public string Message;
+            public ContestLog Log;
+            public bool Included;
+            public bool HasWarning;
+
+            public string FileName => File.Name;
+
+            /// <summary>
+            /// The user can change Include only for logs that loaded or that have import problems.
+            /// </summary>
+            public bool CanToggle => Kind == LogEntryKind.Loaded || Kind == LogEntryKind.ImportProblem;
+        }
 
         #region Load and Initialize
 
         /// <summary>
         /// Constructor.
         /// </summary>
-        public MainForm()
+        public MainForm() : this(null)
+        {
+        }
+
+        /// <summary>
+        /// Constructor. A folder given on the command line is loaded when the window opens.
+        /// </summary>
+        public MainForm(string startupFolder)
         {
             InitializeComponent();
+
+            StartupFolder = startupFolder;
 
             UpgradeSettings();
             RestoreWindowBounds();
@@ -100,14 +164,14 @@ namespace W6OP.ContestLogAnalyzer
         /// </summary>
         private void RestoreWindowBounds()
         {
-            System.Drawing.Rectangle bounds = Properties.Settings.Default.WindowBounds;
+            Rectangle bounds = Properties.Settings.Default.WindowBounds;
 
             if (bounds.Width <= 0 || bounds.Height <= 0)
             {
                 return;
             }
 
-            System.Drawing.Rectangle titleBar = new System.Drawing.Rectangle(bounds.X, bounds.Y, bounds.Width, SystemInformation.CaptionHeight);
+            Rectangle titleBar = new Rectangle(bounds.X, bounds.Y, bounds.Width, SystemInformation.CaptionHeight);
 
             if (!Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(titleBar)))
             {
@@ -147,9 +211,6 @@ namespace W6OP.ContestLogAnalyzer
             string version = an.Version.Major + "." + an.Version.Minor + "." + an.Version.Build + "." + an.Version.Revision;
             Text = "W6OP Contest Log Analyzer (" + version + ")";
 
-            UpdateLabel("");
-            SessionDateTimePicker.Value = DateTime.Now;
-
             if (LogProcessor == null)
             {
                 LogProcessor = new LogProcessor();
@@ -162,33 +223,64 @@ namespace W6OP.ContestLogAnalyzer
                 LogAnalyser.OnProgressUpdate += LogAnalyser_OnProgressUpdate;
             }
 
-            ComboBoxSelectContest.DataSource = Enum.GetValues(typeof(ContestName))
-                .Cast<ContestName>()
-                .Select(p => new { Key = (int)p, Value = p.ToString() })
-                .ToList();
+            foreach (ListView listView in new ListView[] { ListViewLoad, ListViewAnalysis, ListViewScore, ListViewCompare, ListViewLogSearch })
+            {
+                Theme.UseExplorerStyle(listView);
+            }
 
-            ComboBoxSelectContest.DisplayMember = "Value";
-            ComboBoxSelectContest.ValueMember = "Key";
+            ListViewLoad.Resize += (s, args) => FillLastColumn(ListViewLoad);
+            FillLastColumn(ListViewLoad);
 
-            ComboBoxSelectSession.DataSource = Enum.GetValues(typeof(Session))
-                .Cast<Enum>()
-                .Select(value => new
-                {
-                    (Attribute.GetCustomAttribute(value.GetType().GetField(value.ToString()), typeof(DescriptionAttribute)) as DescriptionAttribute).Description,
-                    value
-                })
-                .OrderBy(item => item.value)
-                .ToList();
-
-            ComboBoxSelectSession.DisplayMember = "Description";
-            ComboBoxSelectSession.ValueMember = "value";
+            // the line under the contest details wraps to the width of the card
+            TableLayoutDetails.SizeChanged += (s, args) => FitRuleLabel();
+            FitRuleLabel();
 
             TabControlMain.SelectTab(TabPageLogStatus);
 
-            // should this only be for HQP?
             LoadResourceFiles();
 
-            Initialized = true;
+            UpdateDetails();
+            UpdateWorkflow();
+        }
+
+        /// <summary>
+        /// Load a folder passed on the command line.
+        /// </summary>
+        private void MainForm_Shown(object sender, EventArgs e)
+        {
+            if (!string.IsNullOrEmpty(StartupFolder) && Directory.Exists(StartupFolder))
+            {
+                OpenLogFolder(StartupFolder);
+            }
+        }
+
+        /// <summary>
+        /// Stretch the last column to the width of the list.
+        /// </summary>
+        private static void FillLastColumn(ListView listView)
+        {
+            if (listView.Columns.Count == 0)
+            {
+                return;
+            }
+
+            int others = 0;
+            for (int i = 0; i < listView.Columns.Count - 1; i++)
+            {
+                others += listView.Columns[i].Width;
+            }
+
+            // leave room for the vertical scroll bar so no horizontal one appears
+            listView.Columns[listView.Columns.Count - 1].Width = Math.Max(200, listView.ClientSize.Width - others - SystemInformation.VerticalScrollBarWidth - 4);
+        }
+
+        private void FitRuleLabel()
+        {
+            int width = TableLayoutDetails.ClientSize.Width - TableLayoutDetails.Padding.Horizontal;
+            if (width > 100 && LabelRule.MaximumSize.Width != width)
+            {
+                LabelRule.MaximumSize = new Size(width, 0);
+            }
         }
 
         private void LoadPrefixList()
@@ -204,27 +296,27 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Adding support for Kansas and Ohio QSO parties. This will also be
         /// useful for the HQP
-        /// 
+        ///
         /// Load embedded resorces with valid county abbreviations for Kansas
         /// and Ohio. Create a collection of the abbreviations and names.
-        /// 
+        ///
         /// If a call comes in, look at the suffix and if it matches one of
         /// these we know for sure where it is from.
-        /// 
+        ///
         /// Some call prefixes are one and some two letters and a number and some are
         /// two letters ie. M = England
-        /// 
+        ///
         /// some - KC6/E,East Caroline have / in them
-        /// 
+        ///
         /// VRA-VRZ  Now China
         /// VR(alpha) is China VR(int) is other
-        /// 
+        ///
         /// KG4,USA OR Guantanamo Bay
         /// Single letter suffixes KG4x and three letter suffixes KG4xxx can be
-        /// issued anywhere in the USA fourth call district, and used anywhere 
+        /// issued anywhere in the USA fourth call district, and used anywhere
         /// in the United States.
         /// Two letter suffixes KG4xx are issued for Guantanamo Bay.
-        /// 
+        ///
         /// May need to use something else for state prefixes - hashset can't have dupes
         /// </summary>
         private void LoadResourceFiles()
@@ -270,7 +362,6 @@ namespace W6OP.ContestLogAnalyzer
         private void LoadHQPGrids(Assembly assembly)
         {
             Dictionary<string, List<string>> GridSquares = new Dictionary<string, List<string>>(1000);
-            string[] ulsData = new string[2];
             string[] grids = new string[3];
             string line;
 
@@ -279,12 +370,11 @@ namespace W6OP.ContestLogAnalyzer
 
             using Stream stream = assembly.GetManifestResourceStream(resourceName);
             using StreamReader reader = new StreamReader(stream);
-            List<string> gridList; // = new List<string>();
+            List<string> gridList;
             string key;
 
             while ((line = reader.ReadLine()) != null)
             {
-                gridList = new List<string>();
                 grids = line.Split(',');
                 key = grids[0];
 
@@ -434,19 +524,39 @@ namespace W6OP.ContestLogAnalyzer
             });
         }
 
-
         #endregion
 
-        #region Select Log folder
+        #region Select Log Folder and Detect Contest
 
         /// <summary>
-        /// Handle the ButtonSelectFolder click event.
+        /// A folder (or a log file in it) was dropped on the drop zone.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void ButtonSelectFolder_Click(object sender, EventArgs e)
+        private void DropZoneFolder_FolderDropped(object sender, string folder)
+        {
+            OpenLogFolder(folder);
+        }
+
+        /// <summary>
+        /// The drop zone was clicked: browse for a folder.
+        /// </summary>
+        private void DropZoneFolder_BrowseRequested(object sender, EventArgs e)
         {
             SelectLogFileSourceFolder();
+        }
+
+        /// <summary>
+        /// Step 1. Reload the same folder, or browse when there is none yet.
+        /// </summary>
+        private void ButtonLoadLogs_Click(object sender, EventArgs e)
+        {
+            if (!string.IsNullOrEmpty(LogSourceFolder) && Directory.Exists(LogSourceFolder))
+            {
+                OpenLogFolder(LogSourceFolder);
+            }
+            else
+            {
+                SelectLogFileSourceFolder();
+            }
         }
 
         /// <summary>
@@ -454,52 +564,107 @@ namespace W6OP.ContestLogAnalyzer
         /// </summary>
         private void SelectLogFileSourceFolder()
         {
-            if (LogFolderBrowserDialog.ShowDialog() != DialogResult.Cancel)
+            if (Busy)
             {
-                if (!string.IsNullOrEmpty(LogFolderBrowserDialog.SelectedPath))
-                {
-                    LogSourceFolder = LogFolderBrowserDialog.SelectedPath;
-                    TextBoxLogFolder.Text = LogSourceFolder;
-                }
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(LogSourceFolder))
+            {
+                LogFolderBrowserDialog.SelectedPath = LogSourceFolder;
+            }
+
+            if (LogFolderBrowserDialog.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(LogFolderBrowserDialog.SelectedPath))
+            {
+                OpenLogFolder(LogFolderBrowserDialog.SelectedPath);
             }
         }
 
         /// <summary>
-        /// 
+        /// Read the logs in a folder, work out the contest, session and year,
+        /// then load the logs that belong to that contest.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void ComboBoxSelectSession_SelectedIndexChanged(object sender, EventArgs e)
+        /// <param name="folder"></param>
+        private void OpenLogFolder(string folder)
         {
-            if (!Initialized) return; // supress on form load
+            if (Busy)
+            {
+                UpdateLabel("Wait for the current step to finish before loading another folder.");
+                return;
+            }
 
-            // get the current session number - this is specific to CWOPEN
-            Enum.TryParse(ComboBoxSelectSession.SelectedValue.ToString(), out Session);
-            ButtonLoadLogs.Enabled = true;
+            ResetViewsAndControls();
+
+            LogSourceFolder = folder;
+            DropZoneFolder.HasFolder = true;
+            LogProcessor.LogSourceFolder = folder;
+
+            List<FileInfo> files;
+            try
+            {
+                LogProcessor.BuildFileList(out IEnumerable<FileInfo> fileList);
+                files = fileList.ToList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Unable to read the folder", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UpdateDetails();
+                UpdateWorkflow();
+                return;
+            }
+
+            if (files.Count == 0)
+            {
+                Detection = null;
+                UpdateDetails();
+                UpdateWorkflow();
+                ShowBanner("There are no .log files in " + folder + ". Choose the folder that holds the contest logs.");
+                UpdateLabel("No logs found.");
+                return;
+            }
+
+            UpdateLabel("Reading " + files.Count.ToString() + " logs");
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                Detection = ContestDetector.Detect(files);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+
+            ContestYear = Detection.Year;
+
+            if (!Detection.CanLoad)
+            {
+                // the folder still loads, but analysis is blocked until the logs are corrected
+                ListUndeterminedLogs();
+                UpdateDetails();
+                UpdateWorkflow();
+                UpdateLabel("Logs read. The " + (Detection.ContestDetermined ? "session" : "contest") + " could not be determined.");
+                return;
+            }
+
+            ActiveContest = Detection.Contest;
+            Session = Detection.Session;
 
             SetupContestProperties();
-        }
 
-        /// <summary>
-        /// Event handler
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void ComboBoxSelectContest_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (!Initialized) return; // supress on form load
-
-            Enum.TryParse(ComboBoxSelectContest.SelectedValue.ToString(), out ActiveContest);
-
-            if (ActiveContest == ContestName.HQP)
+            if (ActiveContest == ContestName.HQP && LogProcessor.HawaiiCallList == null)
             {
-                SetupContestProperties();
                 LoadHawaiiCallList();
+
+                if (LogProcessor.HawaiiCallList == null)
+                {
+                    ListLogsNotLoaded("Not loaded: the Hawaii call list is needed");
+                    UpdateDetails();
+                    UpdateWorkflow();
+                    return;
+                }
             }
-            else
-            {
-                ComboBoxSelectSession.SelectedIndex = 1;
-            }
+
+            LoadLogFiles();
         }
 
         /// <summary>
@@ -511,20 +676,12 @@ namespace W6OP.ContestLogAnalyzer
             string session = null;
             string contestName = null;
 
-            EnableControl(ButtonStartAnalysis, false);
-            EnableControl(ButtonScoreLogs, false);
-
-            ResetViewsAndControls();
-
             contestName = ActiveContest.ToString();
 
             PrintManager = null;
 
-            TabControlMain.SelectTab(TabPageLogStatus);
-            ContestLogFileList = null;
-
             BaseFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), LOG_ANALYSER_BASE_FOLDER_PATH);
-            BaseFolder = BaseFolder.Replace("Contest", contestName) + "_" + SessionDateTimePicker.Value.ToString("yyyy");
+            BaseFolder = BaseFolder.Replace("Contest", contestName) + "_" + ContestYear.ToString();
 
             switch (ActiveContest)
             {
@@ -536,8 +693,6 @@ namespace W6OP.ContestLogAnalyzer
                     }
                     session = EnumHelper.GetDescription(Session);
                     BaseFolder = Path.Combine(BaseFolder, session);
-                    TabControlMain.SelectTab(TabPageLogStatus);
-                    ComboBoxSelectSession.Enabled = true;
                     break;
                 case ContestName.HQP:
                     if (HQP == null)
@@ -545,12 +700,10 @@ namespace W6OP.ContestLogAnalyzer
                         HQP = new ScoreHQP();
                         HQP.OnProgressUpdate += HQP_OnProgressUpdate;
                     }
-                    ComboBoxSelectSession.SelectedIndex = 0;
-                    ComboBoxSelectSession.Enabled = false;
-                    Enum.TryParse(ComboBoxSelectSession.SelectedValue.ToString(), out Session);
-                    TabControlMain.SelectTab(TabPageLogStatus);
-                    EnableControl(ButtonLoadLogs, true);
-                    Task.Run(() => LoadPrefixList());
+                    if (CallLookUp == null && (PrefixListTask == null || PrefixListTask.IsFaulted))
+                    {
+                        PrefixListTask = Task.Run(() => LoadPrefixList());
+                    }
                     break;
                 default:
                     break;
@@ -568,175 +721,160 @@ namespace W6OP.ContestLogAnalyzer
             LogAnalyser.ActiveContest = ActiveContest;
         }
 
+        /// <summary>
+        /// The contest or session could not be determined. List every log with its CONTEST: value.
+        /// </summary>
+        private void ListUndeterminedLogs()
+        {
+            LogEntries.Clear();
+
+            foreach (LogScan scan in Detection.Logs)
+            {
+                string message;
+
+                if (scan.ContestHeader == null)
+                {
+                    message = "Missing CONTEST: header";
+                }
+                else if (scan.Contest == ContestName.Select)
+                {
+                    message = "Unknown contest: CONTEST: " + scan.ContestHeader;
+                }
+                else
+                {
+                    message = "Not loaded. CONTEST: " + scan.ContestHeader;
+                }
+
+                LogEntries.Add(new LogEntry
+                {
+                    File = scan.File,
+                    Kind = LogEntryKind.NotLoaded,
+                    Message = message,
+                    Included = false,
+                    HasWarning = scan.ContestHeader == null || scan.Contest == ContestName.Select
+                });
+            }
+
+            PopulateLogList();
+        }
+
+        /// <summary>
+        /// Nothing could be loaded. List every log with the reason.
+        /// </summary>
+        private void ListLogsNotLoaded(string message)
+        {
+            LogEntries.Clear();
+
+            foreach (LogScan scan in Detection.Logs)
+            {
+                LogEntries.Add(new LogEntry { File = scan.File, Kind = LogEntryKind.NotLoaded, Message = message });
+            }
+
+            PopulateLogList();
+        }
+
         #endregion
 
         #region Load Log Files
 
         /// <summary>
-        /// Handle the click event for the ButtonLoadLogs button.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void ButtonLoadLogs_Click(object sender, EventArgs e)
-        {
-            TabControlMain.SelectTab(TabPageLogStatus);
-            ContestLogFileList = null;
-
-            if (ActiveContest == ContestName.Select)
-            {
-                MessageBox.Show("You must select a Contest to score.", "Select Contest", MessageBoxButtons.OK, MessageBoxIcon.Hand);
-                return;
-            }
-
-            LoadLogFiles();
-        }
-
-        /// <summary>
-        /// Get a list and count of the files to be uploaded. Pass them off to another thread
-        /// to preprocess the logs.
+        /// Sort the logs into ones to load and ones with header problems, copy the
+        /// ones to load to the working folder and load them on another thread.
         /// </summary>
         private void LoadLogFiles()
         {
+            string contestName = ContestDetector.DescribeContest(ActiveContest);
+
+            LogEntries.Clear();
             ContestLogs = new List<ContestLog>(500);
+            LoadedLogs = new List<ContestLog>(500);
+
+            foreach (LogScan scan in Detection.Logs)
+            {
+                LogEntry entry = new LogEntry { File = scan.File, Included = true };
+
+                if (scan.ContestKey == null)
+                {
+                    entry.Kind = LogEntryKind.ImportProblem;
+                    entry.Message = "Missing CONTEST: header";
+                }
+                else if (scan.ContestKey != Detection.ContestKey)
+                {
+                    entry.Kind = LogEntryKind.ImportProblem;
+                    entry.Message = "Contest mismatch: CONTEST: " + scan.ContestHeader + " (folder is " + contestName + ")";
+                }
+                else
+                {
+                    entry.Kind = LogEntryKind.Pending;
+                    entry.Message = "Loading";
+                }
+
+                LogEntries.Add(entry);
+            }
+
+            List<LogEntry> toLoad = LogEntries.Where(l => l.Kind == LogEntryKind.Pending).ToList();
 
             try
             {
-                ProgressBarLoad.Visible = true;
-                UpdateLabel("Loading Contest Logs");
-                ProgressBarLoad.Maximum = 0;
-                UpdateListViewLoad("", "", true);
-                UpdateListViewAnalysis("", "", "", true);
-                UpdateListViewScore(new ContestLog(), true);
-                ButtonStartAnalysis.Enabled = false;
-
                 CreateFolders();
-
-                if (string.IsNullOrEmpty(LogSourceFolder))
-                {
-                    ButtonSelectFolder.PerformClick();
-                }
-
-                // because PerformClick may be cancelled
-                if (string.IsNullOrEmpty(LogSourceFolder))
-                {
-                    return;
-                }
-
-                // initialize other modules
-                if (LogSourceFolder != WorkingFolder)
-                {
-                    LogProcessor.LogSourceFolder = LogSourceFolder;
-                    // copy eveything to working folder so we don't modify originals
-                    CopyLogFilesToWorkingFolder();
-                }
-
-                PrintManager.InspectionFolder = InspectFolder;
-                PrintManager.WorkingFolder = WorkingFolder;
-                PrintManager.ReportFolder = ReportFolder;
-                PrintManager.ReviewFolder = ReviewFolder;
-                PrintManager.ScoreFolder = ScoreFolder;
-
-                LogProcessor.WorkingFolder = WorkingFolder;
-                LogProcessor.InspectionFolder = InspectFolder;
-
-                int fileCount = ContestLogFileList.Cast<object>().Count();
-                ResetProgressBar(true);
-                ProgressBarLoad.Maximum = fileCount;
-
-                UpdateListViewLoad(fileCount.ToString() + " logs total.", "", false);
-
-                Cursor = Cursors.WaitCursor;
-                BackgroundWorkerLoadLogs.RunWorkerAsync(fileCount);
+                CopyLogFilesToWorkingFolder(toLoad);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Load or Pre-process Log Error", "Load and Pre-process Logs \r\n" + ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                MessageBox.Show(ex.Message, "Unable to prepare the working folders", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
+
+            PrintManager.InspectionFolder = InspectFolder;
+            PrintManager.WorkingFolder = WorkingFolder;
+            PrintManager.ReportFolder = ReportFolder;
+            PrintManager.ReviewFolder = ReviewFolder;
+            PrintManager.ScoreFolder = ScoreFolder;
+
+            LogProcessor.WorkingFolder = WorkingFolder;
+            LogProcessor.InspectionFolder = InspectFolder;
+
+            UpdateListViewAnalysis("", "", "", true);
+            UpdateListViewScore(new ContestLog(), true);
+
+            ProgressBarLoad.Value = 0;
+            ProgressBarLoad.Maximum = Math.Max(1, toLoad.Count);
+            ProgressBarLoad.Visible = true;
+            UpdateLabel("Loading " + toLoad.Count.ToString() + " " + contestName + " logs");
+
+            Busy = true;
+            UpdateDetails();
+            UpdateWorkflow();
+            Cursor = Cursors.WaitCursor;
+
+            BackgroundWorkerLoadLogs.RunWorkerAsync(toLoad);
         }
 
         /// <summary>
         /// Create all the folders necessary to run program.
+        /// Always clean the old folders.
         /// </summary>
         private void CreateFolders()
         {
-            // create folders if necessary
-            // always clean the old folders
-            if (!Directory.Exists(WorkingFolder))
+            foreach (string folder in new[] { WorkingFolder, InspectFolder, ReportFolder, ReviewFolder, ScoreFolder })
             {
-                Directory.CreateDirectory(WorkingFolder);
-            }
-            else
-            {
-                Directory.Delete(WorkingFolder, true);
-                Directory.CreateDirectory(WorkingFolder);
-            }
+                if (Directory.Exists(folder))
+                {
+                    Directory.Delete(folder, true);
+                }
 
-            if (!Directory.Exists(InspectFolder))
-            {
-                Directory.CreateDirectory(InspectFolder);
-            }
-            else
-            {
-                Directory.Delete(InspectFolder, true);
-                Directory.CreateDirectory(InspectFolder);
-            }
-
-            if (!Directory.Exists(ReportFolder))
-            {
-                Directory.CreateDirectory(ReportFolder);
-            }
-            else
-            {
-                Directory.Delete(ReportFolder, true);
-                Directory.CreateDirectory(ReportFolder);
-            }
-
-            if (!Directory.Exists(ReviewFolder))
-            {
-                Directory.CreateDirectory(ReviewFolder);
-            }
-            else
-            {
-                Directory.Delete(ReviewFolder, true);
-                Directory.CreateDirectory(ReviewFolder);
-            }
-
-            if (!Directory.Exists(ScoreFolder))
-            {
-                Directory.CreateDirectory(ScoreFolder);
-            }
-            else
-            {
-                Directory.Delete(ScoreFolder, true);
-                Directory.CreateDirectory(ScoreFolder);
+                Directory.CreateDirectory(folder);
             }
         }
 
         /// <summary>
-        /// Copy all of the log files from the source folder to the working folder.
+        /// Copy the log files being loaded to the working folder so the originals are never changed.
         /// </summary>
-        private void CopyLogFilesToWorkingFolder()
+        private void CopyLogFilesToWorkingFolder(List<LogEntry> entries)
         {
-            string fileName;
-
-            try
+            foreach (LogEntry entry in entries)
             {
-                int fileCount = LogProcessor.BuildFileList(out ContestLogFileList);
-                if (fileCount > 0)
-                {
-                    foreach (FileInfo fileInfo in ContestLogFileList)
-                    {
-                        fileName = fileInfo.Name;
-                        if (fileName != null)
-                        {
-                            File.Copy(fileInfo.FullName, Path.Combine(WorkingFolder, fileName), true);
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "File Copy Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                File.Copy(entry.File.FullName, Path.Combine(WorkingFolder, entry.FileName), true);
             }
         }
 
@@ -751,30 +889,74 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="e"></param>
         private void BackgroundWorkerLoadLogs_DoWork(object sender, DoWorkEventArgs e)
         {
-            string fileName;
-
-            UpdateListViewAnalysis("", "", "", true);
+            List<LogEntry> entries = (List<LogEntry>)e.Argument;
 
             // cleanup for next run
             LogProcessor.CallDictionary = new Dictionary<string, List<ContestLog>>(2000);
             LogProcessor.NameDictionary = new Dictionary<string, List<Tuple<string, int>>>(2000);
 
-            ContestLogFileList = ContestLogFileList.OrderBy(x => x.FullName.ToUpper());
+            // the HQP prefix list is loaded on another thread and is needed now
+            PrefixListTask?.Wait();
 
-            foreach (FileInfo fileInfo in ContestLogFileList)
+            foreach (LogEntry entry in entries.OrderBy(x => x.File.FullName.ToUpper()))
             {
-                fileName = LogProcessor.BuildContestLog(fileInfo, ContestLogs, Session);
-                if (fileName != null)
+                int countBefore = ContestLogs.Count;
+                string failedFile = LogProcessor.BuildContestLog(entry.File, ContestLogs, Session);
+
+                if (failedFile != null || ContestLogs.Count == countBefore)
                 {
-                    UpdateListViewLoad(fileName, "Load failed." + " - " + LogProcessor.FailReason, false);
+                    entry.Kind = LogEntryKind.AutoExcluded;
+                    entry.Included = false;
+                    entry.HasWarning = true;
+                    entry.Message = "Excluded automatically: " + FailSummary(LogProcessor.FailReason) + ". Copy placed in Inspect";
+                    continue;
+                }
+
+                entry.Log = ContestLogs[ContestLogs.Count - 1];
+                entry.Kind = LogEntryKind.Loaded;
+                entry.Included = true;
+                entry.Message = "Loaded";
+
+                int outOfSession = entry.Log.OutOfSessionQSOs.Count;
+                if (outOfSession > 0)
+                {
+                    entry.HasWarning = true;
+                    entry.Message = "Loaded. " + outOfSession.ToString() + (outOfSession == 1 ? " QSO" : " QSOs")
+                        + " outside " + EnumHelper.GetDescription(Session) + " get no credit";
                 }
             }
         }
 
         /// <summary>
+        /// The first useful line of a load failure, for the Log status list.
+        /// </summary>
+        private static string FailSummary(string failReason)
+        {
+            const string inspectNote = "Check the Inspect folder for details.";
+
+            if (string.IsNullOrWhiteSpace(failReason))
+            {
+                return "the log could not be read";
+            }
+
+            string summary = failReason
+                .Replace(inspectNote, "")
+                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(l => l.Trim().TrimStart('-').Trim())
+                .FirstOrDefault(l => l.Length > 0);
+
+            if (string.IsNullOrEmpty(summary))
+            {
+                return "the log could not be read";
+            }
+
+            summary = summary.TrimEnd('.');
+            return char.ToLowerInvariant(summary[0]) + summary.Substring(1);
+        }
+
+        /// <summary>
         /// Update the progress bar.
         /// </summary>
-        /// <param name="value"></param>
         /// <param name="progress"></param>
         private void LogProcessor_OnProgressUpdate(int progress)
         {
@@ -782,29 +964,470 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// When the background worker has completed, update the status and progress.
+        /// When the background worker has completed, list the logs and their status.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void BackgroundWorkerLoadLogs_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
+            Busy = false;
+            Cursor = Cursors.Default;
+            ProgressBarLoad.Visible = false;
+
+            LoadedLogs = ContestLogs.ToList();
+
             if (e.Error != null)
             {
-                UpdateListViewLoad(e.Error.Message, "", false);
+                MessageBox.Show(e.Error.Message, "Unable to load the logs", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            foreach (LogEntry entry in LogEntries.Where(l => l.Kind == LogEntryKind.Pending))
+            {
+                entry.Kind = LogEntryKind.AutoExcluded;
+                entry.Included = false;
+                entry.HasWarning = true;
+                entry.Message = "Excluded automatically: the log could not be read";
+            }
+
+            WorkflowStage = 1;
+            PopulateLogList();
+
+            EnableControl(ButtonPreScoreReports, true);
+            EnableControl(buttonLogSearch, true);
+
+            UpdateDetails();
+            UpdateWorkflow();
+
+            UpdateLabel(BlockReason() == null
+                ? LoadedLogs.Count.ToString() + " logs loaded. Ready to analyze."
+                : "Logs loaded. Fix the problems on Log status before analysis.");
+        }
+
+        #endregion
+
+        #region Log Status List and Include
+
+        /// <summary>
+        /// Fill the Log status list from LogEntries.
+        /// </summary>
+        private void PopulateLogList()
+        {
+            PopulatingLogList = true;
+            ListViewLoad.BeginUpdate();
+
+            try
+            {
+                ListViewLoad.Items.Clear();
+
+                foreach (LogEntry entry in LogEntries.OrderBy(l => l.FileName, StringComparer.OrdinalIgnoreCase))
+                {
+                    ListViewItem item = new ListViewItem("")
+                    {
+                        Tag = entry,
+                        Checked = entry.Included,
+                        UseItemStyleForSubItems = true
+                    };
+                    item.SubItems.Add(entry.FileName);
+                    item.SubItems.Add("");
+                    StyleLogItem(item);
+                    ListViewLoad.Items.Add(item);
+                }
+            }
+            finally
+            {
+                ListViewLoad.EndUpdate();
+                PopulatingLogList = false;
+            }
+
+            LabelEmpty.Visible = ListViewLoad.Items.Count == 0;
+            TabControlMain.SelectTab(TabPageLogStatus);
+        }
+
+        /// <summary>
+        /// Colour a Log status row and set its message.
+        /// </summary>
+        private void StyleLogItem(ListViewItem item)
+        {
+            LogEntry entry = (LogEntry)item.Tag;
+            string message = entry.Message;
+            Color fore = Theme.Text;
+            Color back = Color.White;
+
+            switch (entry.Kind)
+            {
+                case LogEntryKind.ImportProblem:
+                    fore = Theme.Error;
+                    break;
+                case LogEntryKind.AutoExcluded:
+                    fore = Theme.Warning;
+                    break;
+                case LogEntryKind.NotLoaded:
+                    fore = entry.HasWarning ? Theme.Error : Theme.TextSecondary;
+                    break;
+                default:
+                    fore = entry.HasWarning ? Theme.Warning : Theme.Text;
+                    break;
+            }
+
+            if (entry.CanToggle && !entry.Included)
+            {
+                message += " (excluded by you)";
+                fore = Theme.TextSecondary;
+                back = Theme.ExcludedRowBack;
+            }
+
+            item.SubItems[2].Text = message;
+            item.ForeColor = fore;
+            item.BackColor = back;
+            item.ToolTipText = entry.FileName + ": " + message;
+        }
+
+        /// <summary>
+        /// Only logs that loaded or that have header problems can be included or
+        /// excluded, and only until analysis starts.
+        /// </summary>
+        private void ListViewLoad_ItemCheck(object sender, ItemCheckEventArgs e)
+        {
+            if (PopulatingLogList)
+            {
+                return;
+            }
+
+            LogEntry entry = ListViewLoad.Items[e.Index].Tag as LogEntry;
+
+            if (entry == null || !entry.CanToggle)
+            {
+                e.NewValue = e.CurrentValue;
+                return;
+            }
+
+            if (Busy || AnalysisStarted)
+            {
+                e.NewValue = e.CurrentValue;
+                UpdateLabel("Reload the folder to change which logs are included.");
+            }
+        }
+
+        /// <summary>
+        /// The user included or excluded a log.
+        /// Unchecking a log does not change the detected contest or session.
+        /// </summary>
+        private void ListViewLoad_ItemChecked(object sender, ItemCheckedEventArgs e)
+        {
+            if (PopulatingLogList || !(e.Item.Tag is LogEntry entry))
+            {
+                return;
+            }
+
+            bool wasBlocked = BlockReason() != null;
+
+            entry.Included = e.Item.Checked;
+            StyleLogItem(e.Item);
+
+            UpdateDetails();
+            UpdateWorkflow();
+
+            bool isBlocked = BlockReason() != null;
+            if (wasBlocked && !isBlocked)
+            {
+                UpdateLabel("Ready to analyze.");
+            }
+            else if (!wasBlocked && isBlocked)
+            {
+                UpdateLabel("Fix the problems on Log status before analysis.");
+            }
+        }
+
+        /// <summary>
+        /// The loaded logs the user left included, in load order.
+        /// </summary>
+        private List<ContestLog> IncludedLogs()
+        {
+            HashSet<ContestLog> excluded = new HashSet<ContestLog>(LogEntries
+                .Where(l => l.Kind == LogEntryKind.Loaded && !l.Included)
+                .Select(l => l.Log));
+
+            return LoadedLogs.Where(l => !excluded.Contains(l)).ToList();
+        }
+
+        #endregion
+
+        #region Contest Details, Banner and Workflow
+
+        /// <summary>
+        /// Why analysis can't start, or null when it can.
+        /// </summary>
+        private string BlockReason()
+        {
+            if (Detection == null)
+            {
+                return null;
+            }
+
+            if (!Detection.ContestDetermined)
+            {
+                if (Detection.MajorityKey != null)
+                {
+                    return "Most logs are for " + Detection.MajorityKey + ", which this app doesn’t score. Choose a CW Open or Hawaii QSO Party folder.";
+                }
+
+                return "No contest has more than half of the logs’ CONTEST: votes. Unchecking logs does not change this: correct the CONTEST: lines and reload.";
+            }
+
+            if (!Detection.SessionDetermined)
+            {
+                return "No CW Open session has more than half of the QSOs that fall in a session window. Correct the logs and reload.";
+            }
+
+            if (ActiveContest == ContestName.HQP && LogProcessor.HawaiiCallList == null)
+            {
+                return "The Hawaii call list is needed. Load it with the Hawaii call list button in Contest details; the folder then reloads.";
+            }
+
+            if (WorkflowStage < 1)
+            {
+                return null;
+            }
+
+            if (LogEntries.Any(l => l.Kind == LogEntryKind.ImportProblem && l.Included))
+            {
+                return "Correct the logs marked in red and reload, or uncheck Include on Log status to leave them out.";
+            }
+
+            if (!IncludedLogs().Any())
+            {
+                return "No logs are included. Check Include for at least one loaded log.";
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Draw the thin border around the Contest details card.
+        /// </summary>
+        private void CardBorder_Paint(object sender, PaintEventArgs e)
+        {
+            Control card = (Control)sender;
+            using (Pen pen = new Pen(Theme.CardBorder))
+            {
+                e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            }
+        }
+
+        private void ShowBanner(string text)
+        {
+            BannerBlocked.Text = text;
+            BannerBlocked.Visible = !string.IsNullOrEmpty(text);
+        }
+
+        /// <summary>
+        /// Fill in the Contest details panel and the blocking banner.
+        /// </summary>
+        private void UpdateDetails()
+        {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(UpdateDetails));
+                return;
+            }
+
+            if (string.IsNullOrEmpty(LogSourceFolder))
+            {
+                FactFolder.Set("Not selected", FactStyle.NotSet);
             }
             else
             {
-                UpdateListViewLoad(ContestLogs.Count.ToString() + " logs loaded.", "", false);
-                EnableControl(ButtonPreScoreReports, true);
-                Cursor = Cursors.Default;
+                FactFolder.Set(LogSourceFolder, FactStyle.Normal);
+                ToolTipMain.SetToolTip(FactFolder, LogSourceFolder);
             }
 
-            UpdateLabel("Load contest logs completed");
+            if (Detection == null)
+            {
+                FactContest.Set("Not determined", FactStyle.NotSet);
+                FactSession.Set("Not determined", FactStyle.NotSet);
+                FactYear.Set("Not determined", FactStyle.NotSet);
+                FactLogs.Set("—", FactStyle.NotSet);
+                FactQsos.Set("—", FactStyle.NotSet);
+                FactStatus.Set("Not loaded", FactStyle.NotSet);
+                LabelDetailsSubtitle.Visible = false;
+                LabelRule.Text = "";
+                LabelRule.Visible = false;
+                if (string.IsNullOrEmpty(LogSourceFolder))
+                {
+                    ShowBanner(null);
+                }
+                return;
+            }
 
-            EnableControl(ButtonStartAnalysis, true);
-            EnableControl(buttonLogSearch, true);
+            LabelDetailsSubtitle.Visible = true;
 
-            ResetProgressBar(true);
+            // contest
+            if (Detection.ContestDetermined)
+            {
+                FactContest.Set(ContestDetector.DescribeContest(Detection.Contest), FactStyle.Normal);
+            }
+            else if (Detection.MajorityKey != null)
+            {
+                FactContest.Set("Not supported: " + Detection.MajorityKey, FactStyle.Warning);
+            }
+            else
+            {
+                FactContest.Set("No majority", FactStyle.Warning);
+            }
+
+            // session
+            if (!Detection.ContestDetermined)
+            {
+                FactSession.Set("Not determined", FactStyle.Warning);
+            }
+            else if (Detection.Contest != ContestName.CW_OPEN)
+            {
+                FactSession.Set("None", FactStyle.Normal);
+            }
+            else if (Detection.SessionDetermined)
+            {
+                FactSession.Set(ContestDetector.DescribeSession(Detection.Session), FactStyle.Normal);
+            }
+            else
+            {
+                FactSession.Set("No majority", FactStyle.Warning);
+            }
+
+            FactYear.Set(Detection.Year.ToString(), FactStyle.Normal);
+
+            // counts
+            if (WorkflowStage >= 1)
+            {
+                List<ContestLog> included = IncludedLogs();
+                FactLogs.Set(included.Count.ToString() + " of " + LogEntries.Count.ToString() + " included", FactStyle.Normal);
+                FactQsos.Set(included.Sum(l => l.QSOCollection.Count).ToString("N0"), FactStyle.Normal);
+            }
+            else
+            {
+                FactLogs.Set(Detection.Logs.Count.ToString() + " in folder", FactStyle.Normal);
+                FactQsos.Set(Detection.Logs.Sum(l => l.QsoTimes.Count).ToString("N0"), FactStyle.Normal);
+            }
+
+            // status and banner
+            string blockReason = BlockReason();
+
+            if (Busy)
+            {
+                FactStatus.Set("Working…", FactStyle.Normal);
+            }
+            else if (!Detection.ContestDetermined)
+            {
+                FactStatus.Set("Contest not determined", FactStyle.Warning);
+            }
+            else if (!Detection.SessionDetermined)
+            {
+                FactStatus.Set("Session not determined", FactStyle.Warning);
+            }
+            else if (blockReason != null)
+            {
+                int toFix = LogEntries.Count(l => l.Kind == LogEntryKind.ImportProblem && l.Included);
+                FactStatus.Set(toFix > 0 ? toFix.ToString() + (toFix == 1 ? " log to fix" : " logs to fix") : "Can’t analyze yet", FactStyle.Warning);
+            }
+            else
+            {
+                switch (WorkflowStage)
+                {
+                    case 0:
+                        FactStatus.Set("Not loaded", FactStyle.NotSet);
+                        break;
+                    case 1:
+                        FactStatus.Set("Ready to analyze", FactStyle.Normal);
+                        break;
+                    case 2:
+                        FactStatus.Set("Ready to score", FactStyle.Normal);
+                        break;
+                    default:
+                        FactStatus.Set("Scored", FactStyle.Normal);
+                        break;
+                }
+            }
+
+            ShowBanner(Busy ? null : blockReason);
+
+            LabelRule.Text = RuleText();
+            LabelRule.Visible = LabelRule.Text.Length > 0;
+        }
+
+        /// <summary>
+        /// The line under the details that explains how the contest or session was chosen.
+        /// </summary>
+        private string RuleText()
+        {
+            if (!Detection.ContestDetermined)
+            {
+                string votes = string.Join(", ", Detection.ContestVotes
+                    .OrderByDescending(v => v.Value)
+                    .Select(v => (v.Key == ContestName.CW_OPEN.ToString() ? "CW Open" : v.Key == ContestName.HQP.ToString() ? "Hawaii QSO Party" : v.Key) + " " + v.Value.ToString()));
+                int missing = Detection.Logs.Count(l => l.ContestKey == null);
+
+                return "CONTEST: votes: " + (votes.Length > 0 ? votes : "none")
+                    + (missing > 0 ? "; " + missing.ToString() + " with no CONTEST: line" : "")
+                    + ". A contest needs more than half of the votes.";
+            }
+
+            if (Detection.Contest == ContestName.CW_OPEN)
+            {
+                string counts = "Session 1 " + Detection.SessionVotes[Session.Session_1].ToString("N0")
+                    + ", Session 2 " + Detection.SessionVotes[Session.Session_2].ToString("N0")
+                    + ", Session 3 " + Detection.SessionVotes[Session.Session_3].ToString("N0");
+
+                return "CW Open: the session is the one window holding more than half of the QSOs (" + counts
+                    + "). QSOs outside it get no credit; a log with none inside it is excluded.";
+            }
+
+            return "Hawaii QSO Party: the whole contest period is scored; there are no sessions.";
+        }
+
+        /// <summary>
+        /// Set the state of the three workflow steps.
+        /// </summary>
+        private void UpdateWorkflow()
+        {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(UpdateWorkflow));
+                return;
+            }
+
+            bool blocked = BlockReason() != null;
+            bool hasFolder = !string.IsNullOrEmpty(LogSourceFolder);
+
+            if (Busy)
+            {
+                ButtonLoadLogs.State = StepState.Locked;
+            }
+            else
+            {
+                ButtonLoadLogs.State = hasFolder ? StepState.Done : StepState.Current;
+            }
+            ButtonLoadLogs.Subtitle = hasFolder ? "Reload the same folder" : "Drop or browse for a folder";
+
+            if (Busy || blocked || WorkflowStage < 1)
+            {
+                ButtonStartAnalysis.State = StepState.Locked;
+            }
+            else
+            {
+                ButtonStartAnalysis.State = WorkflowStage == 1 ? StepState.Current : StepState.Done;
+            }
+            ButtonStartAnalysis.Subtitle = blocked && Detection != null ? "Blocked: see the message above" : "Match QSOs across all logs";
+
+            if (Busy || blocked || WorkflowStage < 2)
+            {
+                ButtonScoreLogs.State = StepState.Locked;
+            }
+            else
+            {
+                ButtonScoreLogs.State = WorkflowStage == 2 ? StepState.Current : StepState.Done;
+            }
+
+            ButtonLoadHawaiiCalls.Visible = ActiveContest == ContestName.HQP && Detection != null && Detection.Contest == ContestName.HQP;
+            DropZoneFolder.Enabled = !Busy;
         }
 
         #endregion
@@ -821,6 +1444,25 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="e"></param>
         private void ButtonStartAnalysis_Click(object sender, EventArgs e)
         {
+            if (Busy || BlockReason() != null)
+            {
+                return;
+            }
+
+            // only the included logs are checked and scored; the QSOs of excluded
+            // logs must not be used to check other logs
+            if (!AnalysisStarted)
+            {
+                ContestLogs = IncludedLogs();
+
+                if (ContestLogs.Count != LoadedLogs.Count)
+                {
+                    LogProcessor.RebuildDictionaries(ContestLogs);
+                }
+
+                AnalysisStarted = true;
+            }
+
             TabControlMain.SelectTab(TabPageAnalysis);
             AnalyzeLogs();
         }
@@ -832,6 +1474,12 @@ namespace W6OP.ContestLogAnalyzer
         {
             UpdateListViewAnalysis("", "", "", true);
             ResetProgressBar(true);
+            ProgressBarLoad.Visible = true;
+
+            Busy = true;
+            UpdateDetails();
+            UpdateWorkflow();
+            Cursor = Cursors.WaitCursor;
 
             BackgroundWorkerAnalyzeLogs.RunWorkerAsync();
         }
@@ -841,7 +1489,7 @@ namespace W6OP.ContestLogAnalyzer
         #region BackGround Worker Analyze Logs
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -885,29 +1533,32 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void BackgroundWorkerAnalyzeLogs_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
+            Busy = false;
+            Cursor = Cursors.Default;
+            ProgressBarLoad.Visible = false;
+
             if (e.Error != null)
             {
                 UpdateListViewAnalysis(e.Error.Message, "Error", "Error", false);
+                UpdateLabel("Log analysis failed");
             }
             else
             {
-                ProgressBarLoad.Maximum = ContestLogs.Count;
-                ProgressBarLoad.Value = ContestLogs.Count;
-
                 UpdateListViewAnalysis("-----------------------", "", "", false);
                 UpdateListViewAnalysis("Log analysis completed!", "", "", false);
-                Cursor = Cursors.Default;
-                EnableControl(ButtonScoreLogs, true);
+                WorkflowStage = Math.Max(WorkflowStage, 2);
                 UpdateLabel("Log analysis completed");
             }
 
             ResetProgressBar(true);
+            UpdateDetails();
+            UpdateWorkflow();
         }
 
         #endregion
@@ -915,25 +1566,34 @@ namespace W6OP.ContestLogAnalyzer
         #region Score Logs
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ButtonScoreLogs_Click(object sender, EventArgs e)
         {
+            if (Busy)
+            {
+                return;
+            }
+
             TabControlMain.SelectTab(TabPageScoring);
             UpdateListViewScore(new ContestLog(), true);
 
             UpdateLabel("Scoring Contest Logs");
 
+            Busy = true;
+            UpdateDetails();
+            UpdateWorkflow();
             Cursor = Cursors.WaitCursor;
             ResetProgressBar(true);
+            ProgressBarLoad.Visible = true;
             // now score each log
             BackgroundWorkerScoreLogs.RunWorkerAsync();
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -963,21 +1623,22 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void BackgroundWorkerScoreLogs_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
+            Busy = false;
+            ProgressBarLoad.Visible = false;
+
             if (e.Error != null)
             {
                 UpdateListViewScore(e.Error.Message, false);
+                UpdateLabel("Log scoring failed");
             }
             else
             {
-                ProgressBarLoad.Maximum = ContestLogs.Count;
-                ProgressBarLoad.Value = ContestLogs.Count;
-
                 UpdateListViewAnalysis("-----------------------", "", "", false);
                 UpdateListViewScore("Log scoring complete.", false);
 
@@ -992,11 +1653,14 @@ namespace W6OP.ContestLogAnalyzer
                 PrintFinalScoreReport();
                 UpdateListViewAnalysis("-----------------------", "", "", false);
                 UpdateListViewScore("Final score report has been generated.", false);
+
+                WorkflowStage = 3;
+                UpdateLabel("Log scoring completed. Reports are in " + BaseFolder);
             }
 
-            UpdateLabel("Log scoring completed");
-
             ResetProgressBar(true);
+            UpdateDetails();
+            UpdateWorkflow();
 
             Cursor = Cursors.Default;
         }
@@ -1006,7 +1670,7 @@ namespace W6OP.ContestLogAnalyzer
         #region Update Labels and ListViews
 
         /// <summary>
-        /// Prevent cross thread calls.
+        /// Show a message in the status bar. Prevent cross thread calls.
         /// </summary>
         /// <param name="message"></param>
         private void UpdateLabel(string message)
@@ -1017,53 +1681,37 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            LabelProgress.Enabled = true;
-            LabelProgress.Visible = true;
             LabelProgress.Text = message;
         }
 
         /// <summary>
-        /// Clear everything when a new contest or session is selected.
+        /// Clear everything when a new folder is loaded.
         /// </summary>
         private void ResetViewsAndControls()
         {
-            TextBoxLogFolder.Clear();
-            label2.Text = "";
-            LogSourceFolder = string.Empty;
+            LogSourceFolder = null;
+            Detection = null;
+            WorkflowStage = 0;
+            AnalysisStarted = false;
+
+            LogEntries.Clear();
+            ContestLogs = new List<ContestLog>();
+            LoadedLogs = new List<ContestLog>();
 
             ProgressBarLoad.Visible = false;
+            ShowBanner(null);
 
             ListViewLoad.Items.Clear();
             ListViewAnalysis.Items.Clear();
             ListViewScore.Items.Clear();
-        }
+            ListViewCompare.Items.Clear();
+            ListViewLogSearch.Items.Clear();
+            LabelEmpty.Visible = true;
 
-        /// <summary>
-        /// Prevent cross thread calls.
-        /// </summary>
-        /// <param name="message"></param>
-        /// <param name="clear"></param>
-        private void UpdateListViewLoad(string message, string status, bool clear)
-        {
-            if (InvokeRequired)
-            {
-                _ = BeginInvoke(new Action<string, string, bool>(UpdateListViewLoad),
-                                message,
-                                status,
-                                clear);
-                return;
-            }
+            EnableControl(ButtonPreScoreReports, false);
+            EnableControl(buttonLogSearch, false);
 
-            if (clear)
-            {
-                ListViewLoad.Items.Clear();
-            }
-            else
-            {
-                ListViewItem item = new ListViewItem(message);
-                item.SubItems.Add(status);
-                ListViewLoad.Items.Insert(0, item);
-            }
+            TabControlMain.SelectTab(TabPageLogStatus);
         }
 
         /// <summary>
@@ -1160,8 +1808,8 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        ///  Of course it would not necessarily have ALL QSOs the guy made, 
-        ///  but probably most of them. From that I can see trends for band, mode, etc. 
+        ///  Of course it would not necessarily have ALL QSOs the guy made,
+        ///  but probably most of them. From that I can see trends for band, mode, etc.
         /// </summary>
         /// <param name="contestLog"></param>
         /// <param name="clear"></param>
@@ -1242,28 +1890,13 @@ namespace W6OP.ContestLogAnalyzer
 
             ProgressBarLoad.Value = 0;
             ProgressBarLoad.Maximum = 0;
-            ProgressBarLoad.Maximum = ContestLogs.Count;
+            ProgressBarLoad.Maximum = ContestLogs?.Count ?? 0;
             Application.DoEvents();
         }
 
         #endregion
 
         #region ListView Click Handling
-
-        private void ListViewLoad_MouseDoubleClick(object sender, MouseEventArgs e)
-        {
-            ListView listView = (ListView)sender;
-
-            ListView.SelectedListViewItemCollection items = listView.SelectedItems;
-            ListViewItem item = items[0];
-
-            if (item.Tag != null)
-            {
-                ContestLog contestLog = (ContestLog)item.Tag;
-                LogViewForm form = new LogViewForm(contestLog);
-                form.Show();
-            }
-        }
 
         private void ListViewScore_MouseDoubleClick(object sender, MouseEventArgs e)
         {
@@ -1280,14 +1913,12 @@ namespace W6OP.ContestLogAnalyzer
             // allow multiple forms so thay can be compared
         }
 
-
-
         #endregion
 
         #region Show QSO Form
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -1321,7 +1952,7 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         private void PrintQSORejectReport()
         {
@@ -1340,7 +1971,7 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         private void PrintQSOReviewReport()
         {
@@ -1387,14 +2018,12 @@ namespace W6OP.ContestLogAnalyzer
 
         #endregion
 
-        #region Bad Call List
+        #region Bad Call List and Hawaii Call List
 
         private void ButtonLoadBadcalls_Click(object sender, EventArgs e)
         {
-            TabControlMain.SelectTab(TabPageLogStatus);
             LoadBadCallList();
         }
-
 
         /// <summary>
         /// Load a CSV file with a list of known bad calls.
@@ -1406,12 +2035,43 @@ namespace W6OP.ContestLogAnalyzer
             try
             {
                 badCallList = LoadBadCallFile();
+                if (badCallList == null)
+                {
+                    return;
+                }
+
                 LogAnalyser.BadCallList = badCallList;
-                UpdateListViewLoad("Loaded bad call file.", badCallList.Count.ToString() + " entries.", false);
+                UpdateLabel("Loaded bad call file: " + badCallList.Count.ToString() + " entries.");
             }
             catch (Exception ex)
             {
-                UpdateListViewLoad("Unable to load bad call file.", ex.Message, false);
+                UpdateLabel("Unable to load bad call file. " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Load a new Hawaii call list and reload the folder so it is used.
+        /// </summary>
+        private void ButtonLoadHawaiiCalls_Click(object sender, EventArgs e)
+        {
+            if (Busy)
+            {
+                return;
+            }
+
+            ILookup<string, string> previous = LogProcessor.HawaiiCallList;
+            LogProcessor.HawaiiCallList = null;
+            LoadHawaiiCallList();
+
+            if (LogProcessor.HawaiiCallList == null)
+            {
+                LogProcessor.HawaiiCallList = previous;
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(LogSourceFolder) && Directory.Exists(LogSourceFolder))
+            {
+                OpenLogFolder(LogSourceFolder);
             }
         }
 
@@ -1425,20 +2085,16 @@ namespace W6OP.ContestLogAnalyzer
             try
             {
                 hawaiiCallList = LoadHawaiiCallFile();
-               
+
                 if (hawaiiCallList != null)
                 {
                     LogProcessor.HawaiiCallList = hawaiiCallList;
-                    UpdateListViewLoad("Loaded Hawaii call file.", hawaiiCallList.Count.ToString() + " entries.", false);
-                } else
-                {
-                    // disable something?
-                    EnableControl(ButtonLoadLogs, false);
+                    UpdateLabel("Loaded Hawaii call file: " + hawaiiCallList.Count.ToString() + " entries.");
                 }
             }
             catch (Exception ex)
             {
-                UpdateListViewLoad("Unable to load Hawaii call file.", ex.Message, false);
+                UpdateLabel("Unable to load Hawaii call file. " + ex.Message);
             }
         }
 
@@ -1476,7 +2132,7 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Load the bad call list.
+        /// Load the Hawaii call list.
         /// </summary>
         /// <returns></returns>
         private ILookup<string, string> LoadHawaiiCallFile()
@@ -1528,6 +2184,11 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="e"></param>
         private void ButtonPreScoreReports_Click(object sender, EventArgs e)
         {
+            if (Busy || PrintManager == null)
+            {
+                return;
+            }
+
             CreateCallNameFile();
         }
 
@@ -1536,6 +2197,12 @@ namespace W6OP.ContestLogAnalyzer
         /// </summary>
         private void CreateCallNameFile()
         {
+            // before analysis the report covers the logs that are included
+            if (!AnalysisStarted)
+            {
+                ContestLogs = IncludedLogs();
+            }
+
             UpdateListViewAnalysis("", "", "", true);
 
             ResetProgressBar(true);
@@ -1556,11 +2223,8 @@ namespace W6OP.ContestLogAnalyzer
             string session = Session.ToString();
 
             // list of all call/name pairs
-            UpdateListViewLoad("List Unique Call Name Pairs", "", false);
+            UpdateLabel("Listing unique call and name pairs");
             PrintManager.PrintPreAnalysisReport(ReportFolder, session, ContestLogs);
-
-            // list of all calls with number of hits and all names with number of hits
-            UpdateListViewLoad("List Call Name Occurences", "", false);
         }
 
         private void BackgroundWorkerPreAnalysis_ProgressChanged(object sender, ProgressChangedEventArgs e)
@@ -1572,17 +2236,29 @@ namespace W6OP.ContestLogAnalyzer
         {
             if (e.Error != null)
             {
-                UpdateListViewAnalysis(e.Error.Message, "", "", false);
+                UpdateLabel("Pre-analysis report failed. " + e.Error.Message);
             }
             else
             {
-                UpdateListViewLoad("Reports completed.", "", false);
+                UpdateLabel("Pre-analysis report completed. It is in " + ReportFolder);
             }
         }
 
         #endregion
 
         #region Compare Logs
+
+        /// <summary>
+        /// Press Enter in either call sign box to compare.
+        /// </summary>
+        private void TextBoxCompare_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                ButtonCompareLogs.PerformClick();
+            }
+        }
 
         /// <summary>
         /// Compare two logs.
@@ -1668,7 +2344,7 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="qso"></param>
         /// <param name="group"></param>
@@ -1711,13 +2387,27 @@ namespace W6OP.ContestLogAnalyzer
         #region Search Logs
 
         /// <summary>
+        /// Press Enter in the call sign box to search.
+        /// </summary>
+        private void TextBoxLogSearch_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                if (buttonLogSearch.Enabled)
+                {
+                    buttonLogSearch.PerformClick();
+                }
+            }
+        }
+
+        /// <summary>
         /// Search for all logs a specific call sign is in.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ButtonLogSearch_Click(object sender, EventArgs e)
         {
-            List<QSO> callList = new List<QSO>(5000);
             string sourceCall = textBoxLogSearch.Text.Trim();
 
             TabControlMain.SelectTab(TabPageSearchLogs);

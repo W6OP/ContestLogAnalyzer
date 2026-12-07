@@ -1,0 +1,1007 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+namespace W6OP.ContestLogAnalyzer
+{
+    /// <summary>
+    /// Colours and helpers shared by the main window's controls.
+    /// </summary>
+    internal static class Theme
+    {
+        public static readonly Color Accent = ColorTranslator.FromHtml("#0067C0");
+        public static readonly Color AccentLight = ColorTranslator.FromHtml("#DCEBFA");
+        public static readonly Color WindowBack = ColorTranslator.FromHtml("#F3F3F3");
+        public static readonly Color CardBack = Color.White;
+        public static readonly Color CardBorder = ColorTranslator.FromHtml("#E5E5E5");
+        public static readonly Color ControlBorder = ColorTranslator.FromHtml("#D1D1D1");
+        public static readonly Color Text = ColorTranslator.FromHtml("#1B1B1B");
+        public static readonly Color TextSecondary = ColorTranslator.FromHtml("#5C5C5C");
+        public static readonly Color TextMuted = ColorTranslator.FromHtml("#6B6B6B");
+        public static readonly Color Warning = ColorTranslator.FromHtml("#8A4B00");
+        public static readonly Color Error = ColorTranslator.FromHtml("#B3261E");
+        public static readonly Color Success = ColorTranslator.FromHtml("#0F7B0F");
+        public static readonly Color BannerBack = ColorTranslator.FromHtml("#FFF4CE");
+        public static readonly Color BannerBorder = ColorTranslator.FromHtml("#F2D48A");
+        public static readonly Color BannerText = ColorTranslator.FromHtml("#4D3300");
+        public static readonly Color BannerIcon = ColorTranslator.FromHtml("#C27C0E");
+        public static readonly Color ExcludedRowBack = ColorTranslator.FromHtml("#FAFAFA");
+
+        public static GraphicsPath RoundedRect(Rectangle r, int radius)
+        {
+            int d = radius * 2;
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        public static void DrawWarningIcon(Graphics g, Rectangle r, Color fill)
+        {
+            SmoothingMode old = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (SolidBrush brush = new SolidBrush(fill))
+            {
+                g.FillPolygon(brush, new[]
+                {
+                    new PointF(r.X + r.Width / 2f, r.Y + 1),
+                    new PointF(r.Right, r.Bottom - 1),
+                    new PointF(r.X, r.Bottom - 1)
+                });
+            }
+            using (Pen pen = new Pen(Color.White, 1.5f))
+            {
+                float cx = r.X + r.Width / 2f;
+                g.DrawLine(pen, cx, r.Y + r.Height * 0.38f, cx, r.Y + r.Height * 0.64f);
+                g.DrawLine(pen, cx, r.Y + r.Height * 0.73f, cx, r.Y + r.Height * 0.8f);
+            }
+            g.SmoothingMode = old;
+        }
+
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hWnd, string appName, string partList);
+
+        /// <summary>
+        /// Give a ListView the Windows Explorer look: flat headers and soft selection.
+        /// </summary>
+        public static void UseExplorerStyle(ListView listView)
+        {
+            void apply(object s, EventArgs e) => SetWindowTheme(listView.Handle, "Explorer", null);
+
+            if (listView.IsHandleCreated)
+            {
+                apply(listView, EventArgs.Empty);
+            }
+            listView.HandleCreated += apply;
+        }
+    }
+
+    /// <summary>
+    /// A ListView with check boxes where a double-click does not flip the check box,
+    /// so Include only changes when the user clicks the box or presses Space.
+    /// </summary>
+    public class CheckListView : ListView
+    {
+        private const int WM_LBUTTONDOWN = 0x0201;
+        private const int WM_LBUTTONDBLCLK = 0x0203;
+
+        public CheckListView()
+        {
+            DoubleBuffered = true;
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_LBUTTONDBLCLK)
+            {
+                m.Msg = WM_LBUTTONDOWN;
+            }
+            base.WndProc(ref m);
+        }
+    }
+
+    /// <summary>
+    /// A white panel with a thin border.
+    /// </summary>
+    public class CardPanel : Panel
+    {
+        public CardPanel()
+        {
+            BackColor = Theme.CardBack;
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            using (Pen pen = new Pen(Theme.CardBorder))
+            {
+                e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A label that wraps its text and asks its container for the height the text needs.
+    /// </summary>
+    public class WrapLabel : Label
+    {
+        public WrapLabel()
+        {
+            AutoSize = false;
+        }
+
+        protected virtual TextFormatFlags TextFlags =>
+            TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPrefix;
+
+        protected virtual Size MeasureContent(int width)
+        {
+            if (string.IsNullOrEmpty(Text))
+            {
+                return Size.Empty;
+            }
+
+            return TextRenderer.MeasureText(Text, Font, new Size(Math.Max(1, width), int.MaxValue), TextFlags);
+        }
+
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            int width = proposedSize.Width > 1 && proposedSize.Width < int.MaxValue ? proposedSize.Width : Width;
+
+            // in a table the cell width is what the text has to fit in
+            if (Parent is TableLayoutPanel table)
+            {
+                int[] widths = table.GetColumnWidths();
+                int column = table.GetColumn(this);
+                int span = Math.Max(1, table.GetColumnSpan(this));
+                if (column >= 0 && column + span <= widths.Length)
+                {
+                    int cell = 0;
+                    for (int i = column; i < column + span; i++)
+                    {
+                        cell += widths[i];
+                    }
+                    cell -= Margin.Horizontal;
+                    if (cell > 1)
+                    {
+                        width = Math.Min(width, cell);
+                    }
+                }
+            }
+
+            Size content = MeasureContent(width - Padding.Horizontal);
+            return new Size(width, content.Height + Padding.Vertical);
+        }
+
+        private int lastWidth;
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+
+            // a new width can need a different number of lines
+            if (Width != lastWidth)
+            {
+                lastWidth = Width;
+                if (Parent != null && Parent.IsHandleCreated && Height != GetPreferredSize(new Size(Width, 0)).Height)
+                {
+                    Parent.BeginInvoke(new Action(() => Parent?.PerformLayout(this, "Bounds")));
+                }
+            }
+        }
+
+        protected override void OnTextChanged(EventArgs e)
+        {
+            base.OnTextChanged(e);
+            Parent?.PerformLayout(this, "Text");
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Rectangle r = new Rectangle(Padding.Left, Padding.Top, Width - Padding.Horizontal, Height - Padding.Vertical);
+            TextRenderer.DrawText(e.Graphics, Text, Font, r, ForeColor, TextFlags);
+        }
+    }
+
+    /// <summary>
+    /// The yellow "Analysis can't start yet" message.
+    /// </summary>
+    public class NoticeBanner : WrapLabel
+    {
+        private string lead = "Analysis can’t start yet.";
+
+        public NoticeBanner()
+        {
+            BackColor = Theme.BannerBack;
+            ForeColor = Theme.BannerText;
+            Padding = new Padding(36, 9, 14, 10);
+            SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer, true);
+        }
+
+        [DefaultValue("Analysis can’t start yet.")]
+        public string Lead
+        {
+            get => lead;
+            set { lead = value; Invalidate(); Parent?.PerformLayout(this, "Text"); }
+        }
+
+        private Font BoldFont => new Font(Font, FontStyle.Bold);
+
+        protected override Size MeasureContent(int width)
+        {
+            using (Font bold = BoldFont)
+            {
+                Size leadSize = TextRenderer.MeasureText(Lead, bold, new Size(Math.Max(1, width), int.MaxValue), TextFlags);
+                Size body = base.MeasureContent(width);
+                return new Size(Math.Max(leadSize.Width, body.Width), leadSize.Height + 2 + body.Height);
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BackColor);
+            using (Pen pen = new Pen(Theme.BannerBorder))
+            {
+                g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            }
+
+            Theme.DrawWarningIcon(g, new Rectangle(12, Padding.Top + 1, 16, 15), Theme.BannerIcon);
+
+            int width = Width - Padding.Horizontal;
+            using (Font bold = BoldFont)
+            {
+                Rectangle leadRect = new Rectangle(Padding.Left, Padding.Top, width, Height);
+                TextRenderer.DrawText(g, Lead, bold, leadRect, ForeColor, TextFlags);
+                int leadHeight = TextRenderer.MeasureText(Lead, bold, new Size(Math.Max(1, width), int.MaxValue), TextFlags).Height;
+                Rectangle bodyRect = new Rectangle(Padding.Left, Padding.Top + leadHeight + 2, width, Height - Padding.Top - leadHeight);
+                TextRenderer.DrawText(g, Text, Font, bodyRect, ForeColor, TextFlags);
+            }
+        }
+    }
+
+    public enum FactStyle
+    {
+        Normal,
+        NotSet,
+        Warning
+    }
+
+    /// <summary>
+    /// A small upper case caption with a value underneath, e.g. CONTEST / Hawaii QSO Party.
+    /// </summary>
+    public class FactView : Control
+    {
+        private string caption = "Caption";
+        private string value = "";
+        private FactStyle style = FactStyle.NotSet;
+        private readonly Font captionFont = new Font("Segoe UI", 8f);
+        private readonly Font valueFont = new Font("Segoe UI Semibold", 11f);
+
+        public FactView()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+        }
+
+        [DefaultValue("Caption")]
+        public string Caption
+        {
+            get => caption;
+            set { caption = value; Invalidate(); }
+        }
+
+        [DefaultValue("")]
+        public string Value
+        {
+            get => value;
+            set { this.value = value ?? ""; Invalidate(); }
+        }
+
+        [DefaultValue(FactStyle.NotSet)]
+        public FactStyle Style
+        {
+            get => style;
+            set { style = value; Invalidate(); }
+        }
+
+        /// <summary>
+        /// Shorten a long value in the middle, for folder paths.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool PathEllipsis { get; set; }
+
+        public void Set(string newValue, FactStyle newStyle)
+        {
+            value = newValue ?? "";
+            style = newStyle;
+            Invalidate();
+        }
+
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            int height = TextRenderer.MeasureText("A", captionFont).Height + TextRenderer.MeasureText("A", valueFont).Height;
+            return new Size(Math.Max(60, proposedSize.Width), height);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            int captionHeight = TextRenderer.MeasureText("A", captionFont).Height;
+            Color valueColor = style == FactStyle.Warning ? Theme.Warning : style == FactStyle.NotSet ? Theme.TextMuted : Theme.Text;
+            TextFormatFlags flags = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine
+                | (PathEllipsis ? TextFormatFlags.PathEllipsis : TextFormatFlags.EndEllipsis);
+
+            TextRenderer.DrawText(e.Graphics, caption.ToUpperInvariant(), captionFont,
+                new Rectangle(0, 0, Width, captionHeight), Theme.TextSecondary, TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(e.Graphics, value, valueFont,
+                new Rectangle(0, captionHeight, Width, Height - captionHeight), valueColor, flags);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                captionFont.Dispose();
+                valueFont.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+
+    /// <summary>
+    /// The dashed "Drop a log folder here" box. Click it to browse instead.
+    /// </summary>
+    public class DropZone : Control
+    {
+        private bool dragOver;
+        private bool hasFolder;
+        private bool hover;
+        private readonly Font titleFont = new Font("Segoe UI Semibold", 10f);
+
+        public event EventHandler<string> FolderDropped;
+        public event EventHandler BrowseRequested;
+
+        public DropZone()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            AllowDrop = true;
+            Cursor = Cursors.Hand;
+            TabStop = true;
+            AccessibleRole = AccessibleRole.PushButton;
+            AccessibleName = "Drop a log folder here, or press Enter to browse";
+        }
+
+        /// <summary>
+        /// True once logs are loaded: the box then offers to replace them.
+        /// </summary>
+        [DefaultValue(false)]
+        public bool HasFolder
+        {
+            get => hasFolder;
+            set { hasFolder = value; Invalidate(); }
+        }
+
+        private static string DroppedFolder(IDataObject data)
+        {
+            if (data == null || !data.GetDataPresent(DataFormats.FileDrop))
+            {
+                return null;
+            }
+
+            if (!(data.GetData(DataFormats.FileDrop) is string[] paths) || paths.Length == 0)
+            {
+                return null;
+            }
+
+            string path = paths[0];
+
+            if (Directory.Exists(path))
+            {
+                return path;
+            }
+
+            // a dropped log file means its folder
+            return File.Exists(path) ? Path.GetDirectoryName(path) : null;
+        }
+
+        protected override void OnDragEnter(DragEventArgs e)
+        {
+            base.OnDragEnter(e);
+            e.Effect = DroppedFolder(e.Data) != null ? DragDropEffects.Copy : DragDropEffects.None;
+            dragOver = e.Effect != DragDropEffects.None;
+            Invalidate();
+        }
+
+        protected override void OnDragLeave(EventArgs e)
+        {
+            base.OnDragLeave(e);
+            dragOver = false;
+            Invalidate();
+        }
+
+        protected override void OnDragDrop(DragEventArgs e)
+        {
+            base.OnDragDrop(e);
+            dragOver = false;
+            Invalidate();
+
+            string folder = DroppedFolder(e.Data);
+            if (folder != null)
+            {
+                FolderDropped?.Invoke(this, folder);
+            }
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            base.OnClick(e);
+            Focus();
+            BrowseRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
+            {
+                e.Handled = true;
+                BrowseRequested?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            hover = false;
+            Invalidate();
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            Invalidate();
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? Theme.WindowBack);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle box = new Rectangle(1, 1, Width - 3, Height - 3);
+            Color back = dragOver ? ColorTranslator.FromHtml("#E5F1FB")
+                : hover ? ColorTranslator.FromHtml("#F0F6FC")
+                : hasFolder ? Color.White : ColorTranslator.FromHtml("#F7FAFD");
+
+            using (GraphicsPath path = Theme.RoundedRect(box, 8))
+            using (SolidBrush brush = new SolidBrush(back))
+            using (Pen pen = new Pen(dragOver || Focused ? Theme.Accent : hasFolder ? ColorTranslator.FromHtml("#C8D9EC") : ColorTranslator.FromHtml("#8A8A8A"), 1.5f))
+            {
+                if (!hasFolder && !dragOver && !Focused)
+                {
+                    pen.DashStyle = DashStyle.Dash;
+                }
+                g.FillPath(brush, path);
+                g.DrawPath(pen, path);
+            }
+
+            string title = dragOver ? "Drop to load these logs" : hasFolder ? "Drop another folder" : "Drop a log folder here";
+            string subtitle = hasFolder ? "to replace these logs" : "or click to browse";
+
+            Size titleSize = TextRenderer.MeasureText(title, titleFont);
+            Size subSize = TextRenderer.MeasureText(subtitle, Font);
+            int iconSize = 40;
+            int total = iconSize + 6 + titleSize.Height + subSize.Height;
+            int top = (Height - total) / 2;
+
+            DrawFolderIcon(g, new Point((Width - iconSize) / 2, top));
+
+            TextRenderer.DrawText(g, title, titleFont, new Rectangle(0, top + iconSize + 6, Width, titleSize.Height),
+                Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, subtitle, Font, new Rectangle(0, top + iconSize + 6 + titleSize.Height, Width, subSize.Height),
+                ColorTranslator.FromHtml("#4A4A4A"), TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
+        }
+
+        private static void DrawFolderIcon(Graphics g, Point origin)
+        {
+            PointF P(float x, float y) => new PointF(origin.X + x, origin.Y + y);
+
+            using (GraphicsPath folder = new GraphicsPath())
+            {
+                folder.AddPolygon(new[] { P(4, 9), P(6, 8), P(15, 8), P(18, 12), P(34, 12), P(36, 14), P(36, 32), P(34, 34), P(6, 34), P(4, 32) });
+                using (SolidBrush brush = new SolidBrush(Theme.AccentLight))
+                using (Pen pen = new Pen(Theme.Accent, 1.5f))
+                {
+                    g.FillPath(brush, folder);
+                    g.DrawPath(pen, folder);
+                }
+            }
+
+            using (Pen arrow = new Pen(Theme.Accent, 1.6f))
+            {
+                g.DrawLine(arrow, P(20, 17), P(20, 27));
+                g.DrawLines(arrow, new[] { P(15.5f, 22.5f), P(20, 27), P(24.5f, 22.5f) });
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                titleFont.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+
+    public enum StepState
+    {
+        Available,
+        Current,
+        Done,
+        Locked
+    }
+
+    /// <summary>
+    /// A workflow step: a numbered badge with a title and a short description.
+    /// </summary>
+    public class StepButton : Button
+    {
+        private int number = 1;
+        private string title = "Step";
+        private string subtitle = "";
+        private StepState state = StepState.Available;
+        private bool hover;
+        private readonly Font titleFont = new Font("Segoe UI Semibold", 10f);
+        private readonly Font subtitleFont = new Font("Segoe UI", 8.25f);
+        private readonly Font badgeFont = new Font("Segoe UI Semibold", 9f);
+
+        public StepButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw, true);
+            Cursor = Cursors.Hand;
+            AccessibleRole = AccessibleRole.PushButton;
+        }
+
+        [DefaultValue(1)]
+        public int Number
+        {
+            get => number;
+            set { number = value; Invalidate(); }
+        }
+
+        [DefaultValue("Step")]
+        public string Title
+        {
+            get => title;
+            set { title = value; Text = value; AdjustSize(); Invalidate(); }
+        }
+
+        [DefaultValue("")]
+        public string Subtitle
+        {
+            get => subtitle;
+            set { subtitle = value ?? ""; AccessibleDescription = subtitle; AdjustSize(); Invalidate(); }
+        }
+
+        [DefaultValue(StepState.Available)]
+        public StepState State
+        {
+            get => state;
+            set
+            {
+                state = value;
+                Enabled = value != StepState.Locked;
+                Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+        }
+
+        private void AdjustSize()
+        {
+            if (AutoSize)
+            {
+                Size = GetPreferredSize(Size.Empty);
+            }
+        }
+
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            int textWidth = Math.Max(TextRenderer.MeasureText(title, titleFont).Width, TextRenderer.MeasureText(subtitle, subtitleFont).Width);
+            return new Size(12 + 26 + 12 + textWidth + 14, 56);
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            hover = false;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? Theme.WindowBack);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Color back, border, fore;
+            switch (state)
+            {
+                case StepState.Current:
+                    back = hover ? ColorTranslator.FromHtml("#1975C5") : Theme.Accent;
+                    border = back;
+                    fore = Color.White;
+                    break;
+                case StepState.Locked:
+                    back = ColorTranslator.FromHtml("#F5F5F5");
+                    border = ColorTranslator.FromHtml("#E0E0E0");
+                    fore = Theme.TextMuted;
+                    break;
+                default:
+                    back = hover ? ColorTranslator.FromHtml("#F5F9FD") : Color.White;
+                    border = Theme.ControlBorder;
+                    fore = Theme.Text;
+                    break;
+            }
+
+            Rectangle box = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (GraphicsPath path = Theme.RoundedRect(box, 6))
+            using (SolidBrush brush = new SolidBrush(back))
+            using (Pen pen = new Pen(border))
+            {
+                g.FillPath(brush, path);
+                g.DrawPath(pen, path);
+            }
+
+            if (Focused && ShowFocusCues)
+            {
+                using (Pen focus = new Pen(state == StepState.Current ? Color.White : Theme.Accent, 1.5f) { DashStyle = DashStyle.Dot })
+                using (GraphicsPath path = Theme.RoundedRect(Rectangle.Inflate(box, -3, -3), 4))
+                {
+                    g.DrawPath(focus, path);
+                }
+            }
+
+            Rectangle badge = new Rectangle(12, (Height - 26) / 2, 26, 26);
+            using (Pen pen = new Pen(fore, 1.5f))
+            {
+                g.DrawEllipse(pen, badge);
+
+                if (state == StepState.Done)
+                {
+                    pen.Width = 1.8f;
+                    g.DrawLines(pen, new[]
+                    {
+                        new PointF(badge.X + 8, badge.Y + 13.5f),
+                        new PointF(badge.X + 11.5f, badge.Y + 17),
+                        new PointF(badge.X + 18.5f, badge.Y + 9)
+                    });
+                }
+            }
+
+            if (state != StepState.Done)
+            {
+                TextRenderer.DrawText(g, number.ToString(), badgeFont, badge, fore,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
+
+            int textLeft = badge.Right + 12;
+            int titleHeight = TextRenderer.MeasureText(title, titleFont).Height;
+            int subHeight = TextRenderer.MeasureText("A", subtitleFont).Height;
+            int top = (Height - titleHeight - subHeight) / 2;
+            Color subColor = state == StepState.Current ? ColorTranslator.FromHtml("#E1ECF7") : state == StepState.Locked ? Theme.TextMuted : Theme.TextSecondary;
+
+            TextRenderer.DrawText(g, title, titleFont, new Rectangle(textLeft, top, Width - textLeft - 6, titleHeight), fore,
+                TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(g, subtitle, subtitleFont, new Rectangle(textLeft, top + titleHeight, Width - textLeft - 6, subHeight), subColor,
+                TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                titleFont.Dispose();
+                subtitleFont.Dispose();
+                badgeFont.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+
+    /// <summary>
+    /// One page of a PageView. Its Text is the tab title.
+    /// </summary>
+    public class ViewPage : Panel
+    {
+        public ViewPage()
+        {
+            BackColor = Color.White;
+        }
+
+        [Browsable(true)]
+        [EditorBrowsable(EditorBrowsableState.Always)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        public override string Text
+        {
+            get => base.Text;
+            set { base.Text = value; Parent?.Invalidate(true); }
+        }
+    }
+
+    /// <summary>
+    /// A white card with flat, underlined tabs across the top. Add ViewPage controls to it.
+    /// </summary>
+    public class PageView : Panel
+    {
+        private readonly PageStrip strip;
+
+        public event EventHandler SelectedIndexChanged;
+
+        public PageView()
+        {
+            BackColor = Color.White;
+            Padding = new Padding(1);
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+
+            strip = new PageStrip(this) { Dock = DockStyle.Top };
+            Controls.Add(strip);
+        }
+
+        internal List<ViewPage> Pages { get; } = new List<ViewPage>();
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public ViewPage SelectedPage { get; private set; }
+
+        public void SelectTab(ViewPage page)
+        {
+            if (page == null || !Pages.Contains(page))
+            {
+                return;
+            }
+
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action<ViewPage>(SelectTab), page);
+                return;
+            }
+
+            bool changed = SelectedPage != page;
+            SelectedPage = page;
+
+            foreach (ViewPage p in Pages)
+            {
+                p.Visible = p == page;
+            }
+
+            strip.Invalidate();
+
+            if (changed)
+            {
+                SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        protected override void OnControlAdded(ControlEventArgs e)
+        {
+            base.OnControlAdded(e);
+
+            if (e.Control is ViewPage page)
+            {
+                page.Dock = DockStyle.Fill;
+                Pages.Add(page);
+                page.Visible = SelectedPage == null;
+                if (SelectedPage == null)
+                {
+                    SelectedPage = page;
+                }
+
+                // the strip must be docked before the pages fill the rest
+                strip.SendToBack();
+                strip.Invalidate();
+            }
+        }
+
+        protected override void OnControlRemoved(ControlEventArgs e)
+        {
+            base.OnControlRemoved(e);
+            if (e.Control is ViewPage page)
+            {
+                Pages.Remove(page);
+                strip.Invalidate();
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            using (Pen pen = new Pen(Theme.CardBorder))
+            {
+                e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            }
+        }
+
+        /// <summary>
+        /// The row of tab titles.
+        /// </summary>
+        private class PageStrip : Control
+        {
+            private readonly PageView owner;
+            private readonly Font selectedFont = new Font("Segoe UI Semibold", 9.75f);
+            private readonly Font normalFont = new Font("Segoe UI", 9.75f);
+            private int hoverIndex = -1;
+
+            public PageStrip(PageView owner)
+            {
+                this.owner = owner;
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                    | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+                Height = 42;
+                TabStop = true;
+                BackColor = Color.White;
+                AccessibleRole = AccessibleRole.PageTabList;
+            }
+
+            private List<Rectangle> TabBounds()
+            {
+                List<Rectangle> bounds = new List<Rectangle>();
+                int x = 8;
+                foreach (ViewPage page in owner.Pages)
+                {
+                    int w = TextRenderer.MeasureText(page.Text ?? "", selectedFont).Width + 24;
+                    bounds.Add(new Rectangle(x, 0, w, Height - 1));
+                    x += w + 4;
+                }
+                return bounds;
+            }
+
+            protected override void OnMouseMove(MouseEventArgs e)
+            {
+                base.OnMouseMove(e);
+                int index = TabBounds().FindIndex(r => r.Contains(e.Location));
+                if (index != hoverIndex)
+                {
+                    hoverIndex = index;
+                    Cursor = index >= 0 ? Cursors.Hand : Cursors.Default;
+                    Invalidate();
+                }
+            }
+
+            protected override void OnMouseLeave(EventArgs e)
+            {
+                base.OnMouseLeave(e);
+                hoverIndex = -1;
+                Invalidate();
+            }
+
+            protected override void OnMouseDown(MouseEventArgs e)
+            {
+                base.OnMouseDown(e);
+                int index = TabBounds().FindIndex(r => r.Contains(e.Location));
+                if (index >= 0)
+                {
+                    owner.SelectTab(owner.Pages[index]);
+                }
+            }
+
+            protected override bool IsInputKey(Keys keyData)
+            {
+                return keyData == Keys.Left || keyData == Keys.Right || base.IsInputKey(keyData);
+            }
+
+            protected override void OnKeyDown(KeyEventArgs e)
+            {
+                base.OnKeyDown(e);
+                int index = owner.Pages.IndexOf(owner.SelectedPage);
+                if (e.KeyCode == Keys.Right && index < owner.Pages.Count - 1)
+                {
+                    owner.SelectTab(owner.Pages[index + 1]);
+                }
+                else if (e.KeyCode == Keys.Left && index > 0)
+                {
+                    owner.SelectTab(owner.Pages[index - 1]);
+                }
+            }
+
+            protected override void OnGotFocus(EventArgs e)
+            {
+                base.OnGotFocus(e);
+                Invalidate();
+            }
+
+            protected override void OnLostFocus(EventArgs e)
+            {
+                base.OnLostFocus(e);
+                Invalidate();
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                Graphics g = e.Graphics;
+                g.Clear(BackColor);
+
+                using (Pen line = new Pen(Theme.CardBorder))
+                {
+                    g.DrawLine(line, 0, Height - 1, Width, Height - 1);
+                }
+
+                List<Rectangle> bounds = TabBounds();
+                for (int i = 0; i < owner.Pages.Count; i++)
+                {
+                    ViewPage page = owner.Pages[i];
+                    bool selected = page == owner.SelectedPage;
+                    Rectangle r = bounds[i];
+
+                    if (i == hoverIndex && !selected)
+                    {
+                        using (SolidBrush hover = new SolidBrush(ColorTranslator.FromHtml("#F5F5F5")))
+                        {
+                            g.FillRectangle(hover, r.X, r.Y + 4, r.Width, r.Height - 8);
+                        }
+                    }
+
+                    TextRenderer.DrawText(g, page.Text, selected ? selectedFont : normalFont, r,
+                        selected ? Theme.Text : Theme.TextSecondary,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+
+                    if (selected)
+                    {
+                        using (SolidBrush accent = new SolidBrush(Theme.Accent))
+                        {
+                            g.FillRectangle(accent, r.X + 6, r.Bottom - 2, r.Width - 12, 3);
+                        }
+
+                        if (Focused && ShowFocusCues)
+                        {
+                            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(r, -2, -6));
+                        }
+                    }
+                }
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing)
+                {
+                    selectedFont.Dispose();
+                    normalFont.Dispose();
+                }
+                base.Dispose(disposing);
+            }
+        }
+    }
+}

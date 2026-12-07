@@ -209,7 +209,7 @@ namespace W6OP.ContestLogAnalyzer
                         Transmitter = Utility.GetValueFromDescription<CategoryTransmitter>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-TRANSMITTER:")).DefaultIfEmpty("CATEGORY-TRANSMITTER: UNKNOWN").First(), 21, "UNKNOWN")),
                         ClaimedScore = Convert.ToInt32(CheckForNumeric(CheckForNull(lineList.Where(l => l.StartsWith("CLAIMED-SCORE:")).DefaultIfEmpty("CLAIMED-SCORE: 0").First(), 14, "0"))),
                         Club = CheckForNull(lineList.Where(l => l.StartsWith("CLUB:")).DefaultIfEmpty("CLUB: NONE").First(), 5, "NONE"),
-                        Contest = Utility.GetValueFromDescription<ContestName>(lineList.Where(l => l.StartsWith("CONTEST:")).FirstOrDefault().Substring(9).Trim().ToUpper()),
+                        Contest = ContestDetector.ParseContest(ContestDetector.ReadContestHeader(lineList)),
                         CreatedBy = CheckForNull(lineList.Where(l => l.StartsWith("CREATED-BY:")).DefaultIfEmpty("CREATED-BY: NONE").First(), 11, "NONE"),
                         PrimaryName = CheckForNull(lineList.Where(l => l.StartsWith("NAME:")).DefaultIfEmpty("NAME: NONE").First(), 5, "NONE"),
                         NameSent = CheckForNull(lineList.Where(l => l.StartsWith("Name Sent:")).DefaultIfEmpty("Name Sent: NONE").First(), 10, "NONE"),
@@ -270,7 +270,7 @@ namespace W6OP.ContestLogAnalyzer
                     Transmitter = Utility.GetValueFromDescription<CategoryTransmitter>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-TRANSMITTER:")).DefaultIfEmpty("CATEGORY-TRANSMITTER: UNKNOWN").First(), 21, "UNKNOWN")),
                     ClaimedScore = Convert.ToInt32(CheckForNumeric(CheckForNull(lineList.Where(l => l.StartsWith("CLAIMED-SCORE:")).DefaultIfEmpty("CLAIMED-SCORE: 0").First().Replace(",", ""), 14, "0"))), // some guys do score as 52,000
                     Club = CheckForNull(lineList.Where(l => l.StartsWith("CLUB:")).DefaultIfEmpty("CLUB: NONE").First(), 5, "NONE"),
-                    Contest = Utility.GetValueFromDescription<ContestName>(lineList.Where(l => l.StartsWith("CONTEST:")).FirstOrDefault().Substring(9).Trim().ToUpper()),
+                    Contest = ContestDetector.ParseContest(ContestDetector.ReadContestHeader(lineList)),
                     CreatedBy = CheckForNull(lineList.Where(l => l.StartsWith("CREATED-BY:")).DefaultIfEmpty("CREATED-BY: NONE").First(), 11, "NONE"),
                     PrimaryName = CheckForNull(lineList.Where(l => l.StartsWith("NAME:")).DefaultIfEmpty("NAME: NONE").First(), 5, "NONE"),
                     // NameSent will always be NONE
@@ -481,6 +481,26 @@ namespace W6OP.ContestLogAnalyzer
         /// The QSO Dictionary contains all QSOs in a log keyed by call sign
         /// </summary>
         /// <param name="contestLog"></param>
+        /// <summary>
+        /// Rebuild the dictionaries from only the logs given, so the QSOs of
+        /// logs the user excluded are not used to check or score other logs.
+        /// The logs must be in the order they were loaded.
+        /// </summary>
+        /// <param name="contestLogs"></param>
+        public void RebuildDictionaries(List<ContestLog> contestLogs)
+        {
+            CallDictionary = new Dictionary<string, List<ContestLog>>(2000);
+            NameDictionary = new Dictionary<string, List<Tuple<string, int>>>(2000);
+            SubmittedLogDictionary = new Dictionary<string, string>(100);
+            QSOContactDictionary = new Dictionary<string, List<string>>(500);
+
+            foreach (ContestLog contestLog in contestLogs)
+            {
+                contestLog.QSODictionary.Clear();
+                BuildDictionaries(contestLog);
+            }
+        }
+
         private void BuildDictionaries(ContestLog contestLog)
         {
             List<ContestLog> contestLogs;
@@ -747,13 +767,14 @@ namespace W6OP.ContestLogAnalyzer
                         switch (ActiveContest)
                         {
                             case ContestName.CW_OPEN:
-                                // this catches QSOs (or entire log) that do not belong to this session
+                                // QSOs outside the session get no credit. Keep them so they can be reported.
+                                contestLog.OutOfSessionQSOs = contestLog.QSOCollection.Where(q => q.SessionIsValid == false).ToList();
                                 contestLog.QSOCollection = contestLog.QSOCollection.Where(q => q.SessionIsValid == true).ToList();
 
                                 if (contestLog.QSOCollection.Count == 0)
                                 {
-                                    // may want to expand on this for a future report
-                                    FailReason = "QSO collection is empty" + Environment.NewLine + "Invalid session" + Environment.NewLine;
+                                    // every QSO is outside the session, so the log is excluded
+                                    FailReason = "Every QSO is outside " + EnumHelper.GetDescription((Session)contestLog.Session) + Environment.NewLine;
                                     contestLog.IsValidLog = false;
                                     throw new ContestLogException(fileName); // don't want this added to collection
                                 }

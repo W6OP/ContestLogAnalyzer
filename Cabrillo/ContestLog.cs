@@ -82,6 +82,12 @@ namespace W6OP.ContestLogAnalyzer
         public Dictionary<string, List<QSO>> QSODictionary { get; set; }
 
         /// <summary>
+        /// CW Open: QSOs outside the detected session. They get no credit and
+        /// are not in QSOCollection; they are kept so they can be reported.
+        /// </summary>
+        public List<QSO> OutOfSessionQSOs { get; set; } = new List<QSO>();
+
+        /// <summary>
         /// Indicates the log meets the criteria necessary to be analysed.
         /// </summary>
         //private bool _IsValidLog;

@@ -28,25 +28,59 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.LogFolderBrowserDialog = new System.Windows.Forms.FolderBrowserDialog();
-            this.label1 = new System.Windows.Forms.Label();
-            this.TextBoxLogFolder = new System.Windows.Forms.TextBox();
-            this.ButtonSelectFolder = new System.Windows.Forms.Button();
-            this.ButtonLoadLogs = new System.Windows.Forms.Button();
-            this.ListViewLoad = new System.Windows.Forms.ListView();
-            this.columnHeader1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.columnHeader7 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.ComboBoxSelectContest = new System.Windows.Forms.ComboBox();
-            this.label3 = new System.Windows.Forms.Label();
             this.BackgroundWorkerLoadLogs = new System.ComponentModel.BackgroundWorker();
-            this.ButtonStartAnalysis = new System.Windows.Forms.Button();
-            this.ButtonScoreLogs = new System.Windows.Forms.Button();
             this.BackgroundWorkerScoreLogs = new System.ComponentModel.BackgroundWorker();
             this.BackgroundWorkerAnalyzeLogs = new System.ComponentModel.BackgroundWorker();
+            this.BackgroundWorkerPreAnalysis = new System.ComponentModel.BackgroundWorker();
+            this.OpenCSVFileDialog = new System.Windows.Forms.OpenFileDialog();
+            this.OpenHawaiiCallFileDialog = new System.Windows.Forms.OpenFileDialog();
+            this.ToolTipMain = new System.Windows.Forms.ToolTip(this.components);
+            this.StatusStripMain = new System.Windows.Forms.StatusStrip();
+            this.LabelProgress = new System.Windows.Forms.ToolStripStatusLabel();
+            this.ProgressBarLoad = new System.Windows.Forms.ToolStripProgressBar();
+            this.TableLayoutRoot = new System.Windows.Forms.TableLayoutPanel();
+            this.TableLayoutTop = new System.Windows.Forms.TableLayoutPanel();
+            this.DropZoneFolder = new W6OP.ContestLogAnalyzer.DropZone();
+            this.TableLayoutDetails = new System.Windows.Forms.TableLayoutPanel();
+            this.LabelDetailsTitle = new System.Windows.Forms.Label();
+            this.LabelDetailsSubtitle = new System.Windows.Forms.Label();
+            this.FactContest = new W6OP.ContestLogAnalyzer.FactView();
+            this.FactSession = new W6OP.ContestLogAnalyzer.FactView();
+            this.FactYear = new W6OP.ContestLogAnalyzer.FactView();
+            this.FactFolder = new W6OP.ContestLogAnalyzer.FactView();
+            this.PanelDetailsSeparator = new System.Windows.Forms.Panel();
+            this.FactLogs = new W6OP.ContestLogAnalyzer.FactView();
+            this.FactQsos = new W6OP.ContestLogAnalyzer.FactView();
+            this.FactStatus = new W6OP.ContestLogAnalyzer.FactView();
+            this.LabelRule = new System.Windows.Forms.Label();
+            this.BannerBlocked = new W6OP.ContestLogAnalyzer.NoticeBanner();
+            this.TableLayoutWorkflow = new System.Windows.Forms.TableLayoutPanel();
+            this.FlowSteps = new System.Windows.Forms.FlowLayoutPanel();
+            this.ButtonLoadLogs = new W6OP.ContestLogAnalyzer.StepButton();
+            this.LabelArrow1 = new System.Windows.Forms.Label();
+            this.ButtonStartAnalysis = new W6OP.ContestLogAnalyzer.StepButton();
+            this.LabelArrow2 = new System.Windows.Forms.Label();
+            this.ButtonScoreLogs = new W6OP.ContestLogAnalyzer.StepButton();
+            this.FlowTools = new System.Windows.Forms.FlowLayoutPanel();
+            this.LabelTools = new System.Windows.Forms.Label();
+            this.ButtonPreScoreReports = new System.Windows.Forms.Button();
+            this.ButtonLoadBadcalls = new System.Windows.Forms.Button();
+            this.ButtonLoadHawaiiCalls = new System.Windows.Forms.Button();
+            this.TabControlMain = new W6OP.ContestLogAnalyzer.PageView();
+            this.TabPageLogStatus = new W6OP.ContestLogAnalyzer.ViewPage();
+            this.ListViewLoad = new W6OP.ContestLogAnalyzer.CheckListView();
+            this.columnHeaderInclude = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.columnHeader1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.columnHeader7 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.LabelEmpty = new System.Windows.Forms.Label();
+            this.TabPageAnalysis = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewAnalysis = new System.Windows.Forms.ListView();
             this.columnHeader2 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader6 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader13 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.TabPageScoring = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewScore = new System.Windows.Forms.ListView();
             this.columnHeader3 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader4 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -56,13 +90,7 @@
             this.columnHeader12 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader9 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader10 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.ProgressBarLoad = new System.Windows.Forms.ProgressBar();
-            this.LabelProgress = new System.Windows.Forms.Label();
-            this.TabControlMain = new System.Windows.Forms.TabControl();
-            this.TabPageLogStatus = new System.Windows.Forms.TabPage();
-            this.TabPageAnalysis = new System.Windows.Forms.TabPage();
-            this.TabPageScoring = new System.Windows.Forms.TabPage();
-            this.TabPageCompare = new System.Windows.Forms.TabPage();
+            this.TabPageCompare = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewCompare = new System.Windows.Forms.ListView();
             this.columnHeader15 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader16 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -73,7 +101,13 @@
             this.columnHeader21 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader22 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader23 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.TabPageSearchLogs = new System.Windows.Forms.TabPage();
+            this.FlowCompareBar = new System.Windows.Forms.FlowLayoutPanel();
+            this.LabelLog1 = new System.Windows.Forms.Label();
+            this.TextBoxLog1 = new System.Windows.Forms.TextBox();
+            this.LabelLog2 = new System.Windows.Forms.Label();
+            this.TextBoxLog2 = new System.Windows.Forms.TextBox();
+            this.ButtonCompareLogs = new System.Windows.Forms.Button();
+            this.TabPageSearchLogs = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewLogSearch = new System.Windows.Forms.ListView();
             this.columnHeader14 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader24 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -81,193 +115,598 @@
             this.columnHeader26 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader27 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader28 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.ComboBoxSelectSession = new System.Windows.Forms.ComboBox();
-            this.label2 = new System.Windows.Forms.Label();
-            this.ButtonLoadBadcalls = new System.Windows.Forms.Button();
-            this.OpenCSVFileDialog = new System.Windows.Forms.OpenFileDialog();
-            this.ButtonPreScoreReports = new System.Windows.Forms.Button();
-            this.ButtonCompareLogs = new System.Windows.Forms.Button();
-            this.BackgroundWorkerPreAnalysis = new System.ComponentModel.BackgroundWorker();
-            this.TextBoxLog1 = new System.Windows.Forms.TextBox();
-            this.TextBoxLog2 = new System.Windows.Forms.TextBox();
-            this.SessionDateTimePicker = new System.Windows.Forms.DateTimePicker();
-            this.buttonLogSearch = new System.Windows.Forms.Button();
+            this.FlowSearchBar = new System.Windows.Forms.FlowLayoutPanel();
+            this.LabelSearchCall = new System.Windows.Forms.Label();
             this.textBoxLogSearch = new System.Windows.Forms.TextBox();
-            this.OpenHawaiiCallFileDialog = new System.Windows.Forms.OpenFileDialog();
+            this.buttonLogSearch = new System.Windows.Forms.Button();
+            this.StatusStripMain.SuspendLayout();
+            this.TableLayoutRoot.SuspendLayout();
+            this.TableLayoutTop.SuspendLayout();
+            this.TableLayoutDetails.SuspendLayout();
+            this.TableLayoutWorkflow.SuspendLayout();
+            this.FlowSteps.SuspendLayout();
+            this.FlowTools.SuspendLayout();
             this.TabControlMain.SuspendLayout();
             this.TabPageLogStatus.SuspendLayout();
             this.TabPageAnalysis.SuspendLayout();
             this.TabPageScoring.SuspendLayout();
             this.TabPageCompare.SuspendLayout();
+            this.FlowCompareBar.SuspendLayout();
             this.TabPageSearchLogs.SuspendLayout();
+            this.FlowSearchBar.SuspendLayout();
             this.SuspendLayout();
-            // 
+            //
             // LogFolderBrowserDialog
-            // 
-            this.LogFolderBrowserDialog.RootFolder = System.Environment.SpecialFolder.MyComputer;
-            this.LogFolderBrowserDialog.SelectedPath = "C:\\";
+            //
+            this.LogFolderBrowserDialog.Description = "Choose the folder that holds the contest logs (.log files).";
             this.LogFolderBrowserDialog.ShowNewFolderButton = false;
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(21, 68);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(198, 32);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "Select Log Folder";
-            // 
-            // TextBoxLogFolder
-            // 
-            this.TextBoxLogFolder.Location = new System.Drawing.Point(24, 86);
-            this.TextBoxLogFolder.Name = "TextBoxLogFolder";
-            this.TextBoxLogFolder.Size = new System.Drawing.Size(460, 39);
-            this.TextBoxLogFolder.TabIndex = 4;
-            // 
-            // ButtonSelectFolder
-            // 
-            this.ButtonSelectFolder.Location = new System.Drawing.Point(490, 85);
-            this.ButtonSelectFolder.Name = "ButtonSelectFolder";
-            this.ButtonSelectFolder.Size = new System.Drawing.Size(31, 23);
-            this.ButtonSelectFolder.TabIndex = 5;
-            this.ButtonSelectFolder.Text = ". . .";
-            this.ButtonSelectFolder.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-            this.ButtonSelectFolder.UseVisualStyleBackColor = true;
-            this.ButtonSelectFolder.Click += new System.EventHandler(this.ButtonSelectFolder_Click);
-            // 
-            // ButtonLoadLogs
-            // 
-            this.ButtonLoadLogs.Enabled = false;
-            this.ButtonLoadLogs.Location = new System.Drawing.Point(24, 124);
-            this.ButtonLoadLogs.Name = "ButtonLoadLogs";
-            this.ButtonLoadLogs.Size = new System.Drawing.Size(131, 23);
-            this.ButtonLoadLogs.TabIndex = 6;
-            this.ButtonLoadLogs.Text = "Load Contest Logs";
-            this.ButtonLoadLogs.UseVisualStyleBackColor = true;
-            this.ButtonLoadLogs.Click += new System.EventHandler(this.ButtonLoadLogs_Click);
-            // 
-            // ListViewLoad
-            // 
-            this.ListViewLoad.BackColor = System.Drawing.SystemColors.Info;
-            this.ListViewLoad.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
-            this.columnHeader1,
-            this.columnHeader7});
-            this.ListViewLoad.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.ListViewLoad.GridLines = true;
-            this.ListViewLoad.HideSelection = false;
-            this.ListViewLoad.Location = new System.Drawing.Point(3, 3);
-            this.ListViewLoad.Name = "ListViewLoad";
-            this.ListViewLoad.Size = new System.Drawing.Size(941, 1194);
-            this.ListViewLoad.TabIndex = 5;
-            this.ListViewLoad.UseCompatibleStateImageBehavior = false;
-            this.ListViewLoad.View = System.Windows.Forms.View.Details;
-            this.ListViewLoad.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.ListViewLoad_MouseDoubleClick);
-            // 
-            // columnHeader1
-            // 
-            this.columnHeader1.Text = "Processed";
-            this.columnHeader1.Width = 140;
-            // 
-            // columnHeader7
-            // 
-            this.columnHeader7.Text = "Status";
-            this.columnHeader7.Width = 803;
-            // 
-            // ComboBoxSelectContest
-            // 
-            this.ComboBoxSelectContest.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.ComboBoxSelectContest.FormattingEnabled = true;
-            this.ComboBoxSelectContest.Location = new System.Drawing.Point(24, 36);
-            this.ComboBoxSelectContest.Name = "ComboBoxSelectContest";
-            this.ComboBoxSelectContest.Size = new System.Drawing.Size(131, 40);
-            this.ComboBoxSelectContest.TabIndex = 1;
-            this.ComboBoxSelectContest.SelectedIndexChanged += new System.EventHandler(this.ComboBoxSelectContest_SelectedIndexChanged);
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(21, 18);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(167, 32);
-            this.label3.TabIndex = 8;
-            this.label3.Text = "Select Contest";
-            // 
+            //
             // BackgroundWorkerLoadLogs
-            // 
+            //
             this.BackgroundWorkerLoadLogs.WorkerSupportsCancellation = true;
             this.BackgroundWorkerLoadLogs.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerLoadLogs_DoWork);
             this.BackgroundWorkerLoadLogs.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerLoadLogs_RunWorkerCompleted);
-            // 
-            // ButtonStartAnalysis
-            // 
-            this.ButtonStartAnalysis.Enabled = false;
-            this.ButtonStartAnalysis.Location = new System.Drawing.Point(162, 124);
-            this.ButtonStartAnalysis.Name = "ButtonStartAnalysis";
-            this.ButtonStartAnalysis.Size = new System.Drawing.Size(119, 23);
-            this.ButtonStartAnalysis.TabIndex = 7;
-            this.ButtonStartAnalysis.Text = "Start Log Analysis";
-            this.ButtonStartAnalysis.UseVisualStyleBackColor = true;
-            this.ButtonStartAnalysis.Click += new System.EventHandler(this.ButtonStartAnalysis_Click);
-            // 
-            // ButtonScoreLogs
-            // 
-            this.ButtonScoreLogs.Enabled = false;
-            this.ButtonScoreLogs.Location = new System.Drawing.Point(287, 124);
-            this.ButtonScoreLogs.Name = "ButtonScoreLogs";
-            this.ButtonScoreLogs.Size = new System.Drawing.Size(119, 23);
-            this.ButtonScoreLogs.TabIndex = 8;
-            this.ButtonScoreLogs.Text = "Score Contest Logs";
-            this.ButtonScoreLogs.UseVisualStyleBackColor = true;
-            this.ButtonScoreLogs.Click += new System.EventHandler(this.ButtonScoreLogs_Click);
-            // 
+            //
             // BackgroundWorkerScoreLogs
-            // 
+            //
             this.BackgroundWorkerScoreLogs.WorkerSupportsCancellation = true;
             this.BackgroundWorkerScoreLogs.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerScoreLogs_DoWork);
             this.BackgroundWorkerScoreLogs.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerScoreLogs_RunWorkerCompleted);
-            // 
+            //
             // BackgroundWorkerAnalyzeLogs
-            // 
+            //
             this.BackgroundWorkerAnalyzeLogs.WorkerSupportsCancellation = true;
             this.BackgroundWorkerAnalyzeLogs.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerAnalyzeLogs_DoWork);
             this.BackgroundWorkerAnalyzeLogs.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerAnalyzeLogs_RunWorkerCompleted);
-            // 
+            //
+            // BackgroundWorkerPreAnalysis
+            //
+            this.BackgroundWorkerPreAnalysis.WorkerReportsProgress = true;
+            this.BackgroundWorkerPreAnalysis.WorkerSupportsCancellation = true;
+            this.BackgroundWorkerPreAnalysis.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerPreAnalysis_DoWork);
+            this.BackgroundWorkerPreAnalysis.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.BackgroundWorkerPreAnalysis_ProgressChanged);
+            this.BackgroundWorkerPreAnalysis.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerPreAnalysis_RunWorkerCompleted);
+            //
+            // OpenCSVFileDialog
+            //
+            this.OpenCSVFileDialog.FileName = "BadGoodCalls.csv";
+            this.OpenCSVFileDialog.Filter = "CSV File|*.csv";
+            this.OpenCSVFileDialog.SupportMultiDottedExtensions = true;
+            this.OpenCSVFileDialog.Title = "Load Bad Call List";
+            //
+            // OpenHawaiiCallFileDialog
+            //
+            this.OpenHawaiiCallFileDialog.Filter = "CSV File|*.csv";
+            this.OpenHawaiiCallFileDialog.Title = "Load Hawaii Call File";
+            //
+            // StatusStripMain
+            //
+            this.StatusStripMain.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(251)))), ((int)(((byte)(251)))));
+            this.StatusStripMain.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.LabelProgress,
+            this.ProgressBarLoad});
+            this.StatusStripMain.Location = new System.Drawing.Point(0, 756);
+            this.StatusStripMain.Name = "StatusStripMain";
+            this.StatusStripMain.Padding = new System.Windows.Forms.Padding(14, 0, 14, 0);
+            this.StatusStripMain.Size = new System.Drawing.Size(1120, 24);
+            this.StatusStripMain.TabIndex = 1;
+            //
+            // LabelProgress
+            //
+            this.LabelProgress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(74)))), ((int)(((byte)(74)))), ((int)(((byte)(74)))));
+            this.LabelProgress.Name = "LabelProgress";
+            this.LabelProgress.Size = new System.Drawing.Size(853, 19);
+            this.LabelProgress.Spring = true;
+            this.LabelProgress.Text = "Ready. Drop a folder of logs to begin.";
+            this.LabelProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // ProgressBarLoad
+            //
+            this.ProgressBarLoad.AutoSize = false;
+            this.ProgressBarLoad.Name = "ProgressBarLoad";
+            this.ProgressBarLoad.Size = new System.Drawing.Size(220, 12);
+            this.ProgressBarLoad.Step = 1;
+            this.ProgressBarLoad.Visible = false;
+            //
+            // TableLayoutRoot
+            //
+            this.TableLayoutRoot.ColumnCount = 1;
+            this.TableLayoutRoot.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.TableLayoutRoot.Controls.Add(this.TableLayoutTop, 0, 0);
+            this.TableLayoutRoot.Controls.Add(this.BannerBlocked, 0, 1);
+            this.TableLayoutRoot.Controls.Add(this.TableLayoutWorkflow, 0, 2);
+            this.TableLayoutRoot.Controls.Add(this.TabControlMain, 0, 3);
+            this.TableLayoutRoot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TableLayoutRoot.Location = new System.Drawing.Point(0, 0);
+            this.TableLayoutRoot.Name = "TableLayoutRoot";
+            this.TableLayoutRoot.Padding = new System.Windows.Forms.Padding(20, 14, 20, 14);
+            this.TableLayoutRoot.RowCount = 4;
+            this.TableLayoutRoot.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutRoot.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutRoot.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.TableLayoutRoot.Size = new System.Drawing.Size(1120, 756);
+            this.TableLayoutRoot.TabIndex = 0;
+            //
+            // TableLayoutTop
+            //
+            this.TableLayoutTop.AutoSize = true;
+            this.TableLayoutTop.ColumnCount = 2;
+            this.TableLayoutTop.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 266F));
+            this.TableLayoutTop.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.TableLayoutTop.Controls.Add(this.DropZoneFolder, 0, 0);
+            this.TableLayoutTop.Controls.Add(this.TableLayoutDetails, 1, 0);
+            this.TableLayoutTop.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TableLayoutTop.Location = new System.Drawing.Point(20, 14);
+            this.TableLayoutTop.Margin = new System.Windows.Forms.Padding(0, 0, 0, 14);
+            this.TableLayoutTop.Name = "TableLayoutTop";
+            this.TableLayoutTop.RowCount = 1;
+            this.TableLayoutTop.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutTop.Size = new System.Drawing.Size(1080, 170);
+            this.TableLayoutTop.TabIndex = 0;
+            //
+            // DropZoneFolder
+            //
+            this.DropZoneFolder.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.DropZoneFolder.Location = new System.Drawing.Point(0, 0);
+            this.DropZoneFolder.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
+            this.DropZoneFolder.MinimumSize = new System.Drawing.Size(200, 150);
+            this.DropZoneFolder.Name = "DropZoneFolder";
+            this.DropZoneFolder.Size = new System.Drawing.Size(250, 170);
+            this.DropZoneFolder.TabIndex = 0;
+            this.DropZoneFolder.FolderDropped += new System.EventHandler<string>(this.DropZoneFolder_FolderDropped);
+            this.DropZoneFolder.BrowseRequested += new System.EventHandler(this.DropZoneFolder_BrowseRequested);
+            //
+            // TableLayoutDetails
+            //
+            this.TableLayoutDetails.AutoSize = true;
+            this.TableLayoutDetails.BackColor = System.Drawing.Color.White;
+            this.TableLayoutDetails.ColumnCount = 4;
+            this.TableLayoutDetails.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.TableLayoutDetails.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.TableLayoutDetails.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.TableLayoutDetails.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.TableLayoutDetails.Controls.Add(this.LabelDetailsTitle, 0, 0);
+            this.TableLayoutDetails.Controls.Add(this.LabelDetailsSubtitle, 2, 0);
+            this.TableLayoutDetails.Controls.Add(this.FactContest, 0, 1);
+            this.TableLayoutDetails.Controls.Add(this.FactSession, 1, 1);
+            this.TableLayoutDetails.Controls.Add(this.FactYear, 2, 1);
+            this.TableLayoutDetails.Controls.Add(this.FactFolder, 3, 1);
+            this.TableLayoutDetails.Controls.Add(this.PanelDetailsSeparator, 0, 2);
+            this.TableLayoutDetails.Controls.Add(this.FactLogs, 0, 3);
+            this.TableLayoutDetails.Controls.Add(this.FactQsos, 1, 3);
+            this.TableLayoutDetails.Controls.Add(this.FactStatus, 2, 3);
+            this.TableLayoutDetails.Controls.Add(this.ButtonLoadHawaiiCalls, 3, 3);
+            this.TableLayoutDetails.Controls.Add(this.LabelRule, 0, 4);
+            this.TableLayoutDetails.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TableLayoutDetails.Location = new System.Drawing.Point(266, 0);
+            this.TableLayoutDetails.Margin = new System.Windows.Forms.Padding(0);
+            this.TableLayoutDetails.Name = "TableLayoutDetails";
+            this.TableLayoutDetails.Padding = new System.Windows.Forms.Padding(18, 12, 18, 14);
+            this.TableLayoutDetails.RowCount = 5;
+            this.TableLayoutDetails.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutDetails.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutDetails.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutDetails.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutDetails.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutDetails.Size = new System.Drawing.Size(814, 170);
+            this.TableLayoutDetails.TabIndex = 1;
+            this.TableLayoutDetails.Paint += new System.Windows.Forms.PaintEventHandler(this.CardBorder_Paint);
+            //
+            // LabelDetailsTitle
+            //
+            this.LabelDetailsTitle.AutoSize = true;
+            this.TableLayoutDetails.SetColumnSpan(this.LabelDetailsTitle, 2);
+            this.LabelDetailsTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F);
+            this.LabelDetailsTitle.Location = new System.Drawing.Point(18, 12);
+            this.LabelDetailsTitle.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
+            this.LabelDetailsTitle.Name = "LabelDetailsTitle";
+            this.LabelDetailsTitle.Size = new System.Drawing.Size(104, 19);
+            this.LabelDetailsTitle.TabIndex = 0;
+            this.LabelDetailsTitle.Text = "Contest details";
+            //
+            // LabelDetailsSubtitle
+            //
+            this.LabelDetailsSubtitle.Anchor = System.Windows.Forms.AnchorStyles.Right;
+            this.LabelDetailsSubtitle.AutoSize = true;
+            this.TableLayoutDetails.SetColumnSpan(this.LabelDetailsSubtitle, 2);
+            this.LabelDetailsSubtitle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LabelDetailsSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(92)))), ((int)(((byte)(92)))), ((int)(((byte)(92)))));
+            this.LabelDetailsSubtitle.Location = new System.Drawing.Point(587, 14);
+            this.LabelDetailsSubtitle.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
+            this.LabelDetailsSubtitle.Name = "LabelDetailsSubtitle";
+            this.LabelDetailsSubtitle.Size = new System.Drawing.Size(209, 13);
+            this.LabelDetailsSubtitle.TabIndex = 1;
+            this.LabelDetailsSubtitle.Text = "Detected from log headers and QSO times";
+            this.LabelDetailsSubtitle.Visible = false;
+            //
+            // FactContest
+            //
+            this.FactContest.Caption = "Contest";
+            this.FactContest.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactContest.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
+            this.FactContest.Name = "FactContest";
+            this.FactContest.Size = new System.Drawing.Size(178, 36);
+            this.FactContest.TabIndex = 2;
+            this.FactContest.Value = "Not determined";
+            //
+            // FactSession
+            //
+            this.FactSession.Caption = "Session";
+            this.FactSession.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactSession.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
+            this.FactSession.Name = "FactSession";
+            this.FactSession.Size = new System.Drawing.Size(178, 36);
+            this.FactSession.TabIndex = 3;
+            this.FactSession.Value = "Not determined";
+            //
+            // FactYear
+            //
+            this.FactYear.Caption = "Year";
+            this.FactYear.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactYear.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
+            this.FactYear.Name = "FactYear";
+            this.FactYear.Size = new System.Drawing.Size(178, 36);
+            this.FactYear.TabIndex = 4;
+            this.FactYear.Value = "Not determined";
+            //
+            // FactFolder
+            //
+            this.FactFolder.Caption = "Log folder";
+            this.FactFolder.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactFolder.Margin = new System.Windows.Forms.Padding(0);
+            this.FactFolder.Name = "FactFolder";
+            this.FactFolder.PathEllipsis = true;
+            this.FactFolder.Size = new System.Drawing.Size(178, 36);
+            this.FactFolder.TabIndex = 5;
+            this.FactFolder.Value = "Not selected";
+            //
+            // PanelDetailsSeparator
+            //
+            this.PanelDetailsSeparator.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.PanelDetailsSeparator.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(235)))), ((int)(((byte)(235)))));
+            this.TableLayoutDetails.SetColumnSpan(this.PanelDetailsSeparator, 4);
+            this.PanelDetailsSeparator.Margin = new System.Windows.Forms.Padding(0, 12, 0, 12);
+            this.PanelDetailsSeparator.Name = "PanelDetailsSeparator";
+            this.PanelDetailsSeparator.Size = new System.Drawing.Size(778, 1);
+            this.PanelDetailsSeparator.TabIndex = 6;
+            //
+            // FactLogs
+            //
+            this.FactLogs.Caption = "Logs";
+            this.FactLogs.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactLogs.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
+            this.FactLogs.Name = "FactLogs";
+            this.FactLogs.Size = new System.Drawing.Size(178, 36);
+            this.FactLogs.TabIndex = 7;
+            this.FactLogs.Value = "—";
+            //
+            // FactQsos
+            //
+            this.FactQsos.Caption = "QSOs";
+            this.FactQsos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactQsos.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
+            this.FactQsos.Name = "FactQsos";
+            this.FactQsos.Size = new System.Drawing.Size(178, 36);
+            this.FactQsos.TabIndex = 8;
+            this.FactQsos.Value = "—";
+            //
+            // FactStatus
+            //
+            this.FactStatus.Caption = "Status";
+            this.FactStatus.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactStatus.Margin = new System.Windows.Forms.Padding(0);
+            this.FactStatus.Name = "FactStatus";
+            this.FactStatus.Size = new System.Drawing.Size(178, 36);
+            this.FactStatus.TabIndex = 9;
+            this.FactStatus.Value = "Not loaded";
+            //
+            // LabelRule
+            //
+            this.TableLayoutDetails.SetColumnSpan(this.LabelRule, 4);
+            this.LabelRule.AutoSize = true;
+            this.LabelRule.MaximumSize = new System.Drawing.Size(778, 0);
+            this.LabelRule.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LabelRule.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(74)))), ((int)(((byte)(74)))), ((int)(((byte)(74)))));
+            this.LabelRule.Margin = new System.Windows.Forms.Padding(0, 10, 0, 0);
+            this.LabelRule.Name = "LabelRule";
+            this.LabelRule.Size = new System.Drawing.Size(778, 13);
+            this.LabelRule.TabIndex = 10;
+            //
+            // BannerBlocked
+            //
+            this.BannerBlocked.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.BannerBlocked.Margin = new System.Windows.Forms.Padding(0, 0, 0, 14);
+            this.BannerBlocked.Name = "BannerBlocked";
+            this.BannerBlocked.Size = new System.Drawing.Size(1080, 40);
+            this.BannerBlocked.TabIndex = 1;
+            this.BannerBlocked.Visible = false;
+            //
+            // TableLayoutWorkflow
+            //
+            this.TableLayoutWorkflow.AutoSize = true;
+            this.TableLayoutWorkflow.ColumnCount = 2;
+            this.TableLayoutWorkflow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.TableLayoutWorkflow.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.TableLayoutWorkflow.Controls.Add(this.FlowSteps, 0, 0);
+            this.TableLayoutWorkflow.Controls.Add(this.FlowTools, 1, 0);
+            this.TableLayoutWorkflow.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TableLayoutWorkflow.Margin = new System.Windows.Forms.Padding(0, 0, 0, 14);
+            this.TableLayoutWorkflow.Name = "TableLayoutWorkflow";
+            this.TableLayoutWorkflow.RowCount = 1;
+            this.TableLayoutWorkflow.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.TableLayoutWorkflow.Size = new System.Drawing.Size(1080, 56);
+            this.TableLayoutWorkflow.TabIndex = 2;
+            //
+            // FlowSteps
+            //
+            this.FlowSteps.AutoSize = true;
+            this.FlowSteps.Controls.Add(this.ButtonLoadLogs);
+            this.FlowSteps.Controls.Add(this.LabelArrow1);
+            this.FlowSteps.Controls.Add(this.ButtonStartAnalysis);
+            this.FlowSteps.Controls.Add(this.LabelArrow2);
+            this.FlowSteps.Controls.Add(this.ButtonScoreLogs);
+            this.FlowSteps.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FlowSteps.Margin = new System.Windows.Forms.Padding(0);
+            this.FlowSteps.Name = "FlowSteps";
+            this.FlowSteps.Size = new System.Drawing.Size(700, 56);
+            this.FlowSteps.TabIndex = 0;
+            this.FlowSteps.WrapContents = false;
+            //
+            // ButtonLoadLogs
+            //
+            this.ButtonLoadLogs.AutoSize = true;
+            this.ButtonLoadLogs.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
+            this.ButtonLoadLogs.Name = "ButtonLoadLogs";
+            this.ButtonLoadLogs.Number = 1;
+            this.ButtonLoadLogs.Size = new System.Drawing.Size(200, 56);
+            this.ButtonLoadLogs.State = W6OP.ContestLogAnalyzer.StepState.Current;
+            this.ButtonLoadLogs.Subtitle = "Drop or browse for a folder";
+            this.ButtonLoadLogs.TabIndex = 0;
+            this.ButtonLoadLogs.Title = "Load logs";
+            this.ButtonLoadLogs.UseVisualStyleBackColor = true;
+            this.ButtonLoadLogs.Click += new System.EventHandler(this.ButtonLoadLogs_Click);
+            //
+            // LabelArrow1
+            //
+            this.LabelArrow1.AutoSize = true;
+            this.LabelArrow1.Font = new System.Drawing.Font("Segoe UI", 15F);
+            this.LabelArrow1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.LabelArrow1.Margin = new System.Windows.Forms.Padding(0, 12, 4, 0);
+            this.LabelArrow1.Name = "LabelArrow1";
+            this.LabelArrow1.Size = new System.Drawing.Size(18, 28);
+            this.LabelArrow1.TabIndex = 1;
+            this.LabelArrow1.Text = "›";
+            //
+            // ButtonStartAnalysis
+            //
+            this.ButtonStartAnalysis.AutoSize = true;
+            this.ButtonStartAnalysis.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
+            this.ButtonStartAnalysis.Name = "ButtonStartAnalysis";
+            this.ButtonStartAnalysis.Number = 2;
+            this.ButtonStartAnalysis.Size = new System.Drawing.Size(200, 56);
+            this.ButtonStartAnalysis.State = W6OP.ContestLogAnalyzer.StepState.Locked;
+            this.ButtonStartAnalysis.Subtitle = "Match QSOs across all logs";
+            this.ButtonStartAnalysis.TabIndex = 2;
+            this.ButtonStartAnalysis.Title = "Start log analysis";
+            this.ButtonStartAnalysis.UseVisualStyleBackColor = true;
+            this.ButtonStartAnalysis.Click += new System.EventHandler(this.ButtonStartAnalysis_Click);
+            //
+            // LabelArrow2
+            //
+            this.LabelArrow2.AutoSize = true;
+            this.LabelArrow2.Font = new System.Drawing.Font("Segoe UI", 15F);
+            this.LabelArrow2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.LabelArrow2.Margin = new System.Windows.Forms.Padding(0, 12, 4, 0);
+            this.LabelArrow2.Name = "LabelArrow2";
+            this.LabelArrow2.Size = new System.Drawing.Size(18, 28);
+            this.LabelArrow2.TabIndex = 3;
+            this.LabelArrow2.Text = "›";
+            //
+            // ButtonScoreLogs
+            //
+            this.ButtonScoreLogs.AutoSize = true;
+            this.ButtonScoreLogs.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonScoreLogs.Name = "ButtonScoreLogs";
+            this.ButtonScoreLogs.Number = 3;
+            this.ButtonScoreLogs.Size = new System.Drawing.Size(200, 56);
+            this.ButtonScoreLogs.State = W6OP.ContestLogAnalyzer.StepState.Locked;
+            this.ButtonScoreLogs.Subtitle = "Total points and multipliers";
+            this.ButtonScoreLogs.TabIndex = 4;
+            this.ButtonScoreLogs.Title = "Score contest logs";
+            this.ButtonScoreLogs.UseVisualStyleBackColor = true;
+            this.ButtonScoreLogs.Click += new System.EventHandler(this.ButtonScoreLogs_Click);
+            //
+            // FlowTools
+            //
+            this.FlowTools.Anchor = System.Windows.Forms.AnchorStyles.Right;
+            this.FlowTools.AutoSize = true;
+            this.FlowTools.Controls.Add(this.LabelTools);
+            this.FlowTools.Controls.Add(this.ButtonPreScoreReports);
+            this.FlowTools.Controls.Add(this.ButtonLoadBadcalls);
+            this.FlowTools.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
+            this.FlowTools.Name = "FlowTools";
+            this.FlowTools.Size = new System.Drawing.Size(364, 32);
+            this.FlowTools.TabIndex = 1;
+            this.FlowTools.WrapContents = false;
+            //
+            // LabelTools
+            //
+            this.LabelTools.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LabelTools.AutoSize = true;
+            this.LabelTools.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LabelTools.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(92)))), ((int)(((byte)(92)))), ((int)(((byte)(92)))));
+            this.LabelTools.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
+            this.LabelTools.Name = "LabelTools";
+            this.LabelTools.Size = new System.Drawing.Size(33, 13);
+            this.LabelTools.TabIndex = 0;
+            this.LabelTools.Text = "Tools";
+            //
+            // ButtonPreScoreReports
+            //
+            this.ButtonPreScoreReports.AutoSize = true;
+            this.ButtonPreScoreReports.BackColor = System.Drawing.Color.White;
+            this.ButtonPreScoreReports.Enabled = false;
+            this.ButtonPreScoreReports.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonPreScoreReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonPreScoreReports.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
+            this.ButtonPreScoreReports.MinimumSize = new System.Drawing.Size(0, 32);
+            this.ButtonPreScoreReports.Name = "ButtonPreScoreReports";
+            this.ButtonPreScoreReports.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.ButtonPreScoreReports.Size = new System.Drawing.Size(126, 32);
+            this.ButtonPreScoreReports.TabIndex = 1;
+            this.ButtonPreScoreReports.Text = "Pre-analysis report";
+            this.ButtonPreScoreReports.UseVisualStyleBackColor = false;
+            this.ButtonPreScoreReports.Click += new System.EventHandler(this.ButtonPreScoreReports_Click);
+            //
+            // ButtonLoadBadcalls
+            //
+            this.ButtonLoadBadcalls.AutoSize = true;
+            this.ButtonLoadBadcalls.BackColor = System.Drawing.Color.White;
+            this.ButtonLoadBadcalls.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonLoadBadcalls.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonLoadBadcalls.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
+            this.ButtonLoadBadcalls.MinimumSize = new System.Drawing.Size(0, 32);
+            this.ButtonLoadBadcalls.Name = "ButtonLoadBadcalls";
+            this.ButtonLoadBadcalls.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.ButtonLoadBadcalls.Size = new System.Drawing.Size(120, 32);
+            this.ButtonLoadBadcalls.TabIndex = 2;
+            this.ButtonLoadBadcalls.Text = "Load bad call list";
+            this.ButtonLoadBadcalls.UseVisualStyleBackColor = false;
+            this.ButtonLoadBadcalls.Click += new System.EventHandler(this.ButtonLoadBadcalls_Click);
+            //
+            // ButtonLoadHawaiiCalls
+            //
+            this.ButtonLoadHawaiiCalls.AutoSize = true;
+            this.ButtonLoadHawaiiCalls.BackColor = System.Drawing.Color.White;
+            this.ButtonLoadHawaiiCalls.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonLoadHawaiiCalls.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonLoadHawaiiCalls.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.ButtonLoadHawaiiCalls.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonLoadHawaiiCalls.MinimumSize = new System.Drawing.Size(0, 32);
+            this.ButtonLoadHawaiiCalls.Name = "ButtonLoadHawaiiCalls";
+            this.ButtonLoadHawaiiCalls.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.ButtonLoadHawaiiCalls.Size = new System.Drawing.Size(140, 32);
+            this.ButtonLoadHawaiiCalls.TabIndex = 3;
+            this.ButtonLoadHawaiiCalls.Text = "Hawaii call list…";
+            this.ButtonLoadHawaiiCalls.UseVisualStyleBackColor = false;
+            this.ButtonLoadHawaiiCalls.Visible = false;
+            this.ButtonLoadHawaiiCalls.Click += new System.EventHandler(this.ButtonLoadHawaiiCalls_Click);
+            //
+            // TabControlMain
+            //
+            this.TabControlMain.Controls.Add(this.TabPageLogStatus);
+            this.TabControlMain.Controls.Add(this.TabPageAnalysis);
+            this.TabControlMain.Controls.Add(this.TabPageScoring);
+            this.TabControlMain.Controls.Add(this.TabPageCompare);
+            this.TabControlMain.Controls.Add(this.TabPageSearchLogs);
+            this.TabControlMain.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TabControlMain.Margin = new System.Windows.Forms.Padding(0);
+            this.TabControlMain.Name = "TabControlMain";
+            this.TabControlMain.Size = new System.Drawing.Size(1080, 400);
+            this.TabControlMain.TabIndex = 3;
+            //
+            // TabPageLogStatus
+            //
+            this.TabPageLogStatus.Controls.Add(this.LabelEmpty);
+            this.TabPageLogStatus.Controls.Add(this.ListViewLoad);
+            this.TabPageLogStatus.Name = "TabPageLogStatus";
+            this.TabPageLogStatus.TabIndex = 0;
+            this.TabPageLogStatus.Text = "Log status";
+            //
+            // ListViewLoad
+            //
+            this.ListViewLoad.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.ListViewLoad.CheckBoxes = true;
+            this.ListViewLoad.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.columnHeaderInclude,
+            this.columnHeader1,
+            this.columnHeader7});
+            this.ListViewLoad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.ListViewLoad.FullRowSelect = true;
+            this.ListViewLoad.HideSelection = false;
+            this.ListViewLoad.Name = "ListViewLoad";
+            this.ListViewLoad.TabIndex = 0;
+            this.ListViewLoad.UseCompatibleStateImageBehavior = false;
+            this.ListViewLoad.View = System.Windows.Forms.View.Details;
+            this.ListViewLoad.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.ListViewLoad_ItemCheck);
+            this.ListViewLoad.ItemChecked += new System.Windows.Forms.ItemCheckedEventHandler(this.ListViewLoad_ItemChecked);
+            //
+            // columnHeaderInclude
+            //
+            this.columnHeaderInclude.Text = "Include";
+            this.columnHeaderInclude.Width = 64;
+            //
+            // columnHeader1
+            //
+            this.columnHeader1.Text = "Log file";
+            this.columnHeader1.Width = 200;
+            //
+            // columnHeader7
+            //
+            this.columnHeader7.Text = "Status";
+            this.columnHeader7.Width = 760;
+            //
+            // LabelEmpty
+            //
+            this.LabelEmpty.BackColor = System.Drawing.Color.White;
+            this.LabelEmpty.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LabelEmpty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(92)))), ((int)(((byte)(92)))), ((int)(((byte)(92)))));
+            this.LabelEmpty.Name = "LabelEmpty";
+            this.LabelEmpty.TabIndex = 1;
+            this.LabelEmpty.Text = "Drop a folder of Cabrillo logs above. The contest, year and session are worked out from the logs.";
+            this.LabelEmpty.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
+            // TabPageAnalysis
+            //
+            this.TabPageAnalysis.Controls.Add(this.ListViewAnalysis);
+            this.TabPageAnalysis.Name = "TabPageAnalysis";
+            this.TabPageAnalysis.TabIndex = 1;
+            this.TabPageAnalysis.Text = "Analysis";
+            //
             // ListViewAnalysis
-            // 
-            this.ListViewAnalysis.BackColor = System.Drawing.SystemColors.Info;
+            //
+            this.ListViewAnalysis.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.ListViewAnalysis.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.columnHeader2,
             this.columnHeader6,
             this.columnHeader13});
             this.ListViewAnalysis.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.ListViewAnalysis.GridLines = true;
+            this.ListViewAnalysis.FullRowSelect = true;
             this.ListViewAnalysis.HideSelection = false;
-            this.ListViewAnalysis.Location = new System.Drawing.Point(3, 3);
             this.ListViewAnalysis.Name = "ListViewAnalysis";
-            this.ListViewAnalysis.Size = new System.Drawing.Size(941, 494);
-            this.ListViewAnalysis.TabIndex = 11;
+            this.ListViewAnalysis.TabIndex = 0;
             this.ListViewAnalysis.UseCompatibleStateImageBehavior = false;
             this.ListViewAnalysis.View = System.Windows.Forms.View.Details;
             this.ListViewAnalysis.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.ListViewAnalysis_MouseDoubleClick);
-            // 
+            //
             // columnHeader2
-            // 
+            //
             this.columnHeader2.Text = "Processed";
-            this.columnHeader2.Width = 140;
-            // 
+            this.columnHeader2.Width = 260;
+            //
             // columnHeader6
-            // 
+            //
             this.columnHeader6.Text = "Total QSOs";
-            this.columnHeader6.Width = 76;
-            // 
+            this.columnHeader6.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.columnHeader6.Width = 90;
+            //
             // columnHeader13
-            // 
+            //
             this.columnHeader13.Text = "Valid QSOs";
-            this.columnHeader13.Width = 80;
-            // 
+            this.columnHeader13.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.columnHeader13.Width = 90;
+            //
+            // TabPageScoring
+            //
+            this.TabPageScoring.Controls.Add(this.ListViewScore);
+            this.TabPageScoring.Name = "TabPageScoring";
+            this.TabPageScoring.TabIndex = 2;
+            this.TabPageScoring.Text = "Scoring";
+            //
             // ListViewScore
-            // 
-            this.ListViewScore.BackColor = System.Drawing.SystemColors.Info;
+            //
+            this.ListViewScore.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.ListViewScore.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.columnHeader3,
             this.columnHeader4,
@@ -279,136 +718,71 @@
             this.columnHeader10});
             this.ListViewScore.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ListViewScore.FullRowSelect = true;
-            this.ListViewScore.GridLines = true;
             this.ListViewScore.HideSelection = false;
-            this.ListViewScore.Location = new System.Drawing.Point(0, 0);
             this.ListViewScore.MultiSelect = false;
             this.ListViewScore.Name = "ListViewScore";
-            this.ListViewScore.Size = new System.Drawing.Size(947, 500);
-            this.ListViewScore.TabIndex = 12;
+            this.ListViewScore.TabIndex = 0;
             this.ListViewScore.UseCompatibleStateImageBehavior = false;
             this.ListViewScore.View = System.Windows.Forms.View.Details;
             this.ListViewScore.DoubleClick += new System.EventHandler(this.ListViewScore_DoubleClick);
             this.ListViewScore.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.ListViewScore_MouseDoubleClick);
-            // 
+            //
             // columnHeader3
-            // 
+            //
             this.columnHeader3.Text = "Call";
-            this.columnHeader3.Width = 252;
-            // 
+            this.columnHeader3.Width = 260;
+            //
             // columnHeader4
-            // 
+            //
             this.columnHeader4.Text = "Operator";
-            this.columnHeader4.Width = 70;
-            // 
+            this.columnHeader4.Width = 90;
+            //
             // columnHeader5
-            // 
+            //
             this.columnHeader5.Text = "Station";
-            this.columnHeader5.Width = 75;
-            // 
+            this.columnHeader5.Width = 90;
+            //
             // columnHeader8
-            // 
+            //
             this.columnHeader8.Text = "Total QSOs";
-            this.columnHeader8.Width = 79;
-            // 
+            this.columnHeader8.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.columnHeader8.Width = 85;
+            //
             // columnHeader11
-            // 
-            this.columnHeader11.Text = "ValidQSOs";
-            this.columnHeader11.Width = 71;
-            // 
+            //
+            this.columnHeader11.Text = "Valid QSOs";
+            this.columnHeader11.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.columnHeader11.Width = 85;
+            //
             // columnHeader12
-            // 
+            //
             this.columnHeader12.Text = "Multipliers";
-            this.columnHeader12.Width = 72;
-            // 
+            this.columnHeader12.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.columnHeader12.Width = 85;
+            //
             // columnHeader9
-            // 
-            this.columnHeader9.Text = "Claimed Score";
-            this.columnHeader9.Width = 95;
-            // 
+            //
+            this.columnHeader9.Text = "Claimed score";
+            this.columnHeader9.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.columnHeader9.Width = 100;
+            //
             // columnHeader10
-            // 
-            this.columnHeader10.Text = "Actual Score";
-            this.columnHeader10.Width = 88;
-            // 
-            // ProgressBarLoad
-            // 
-            this.ProgressBarLoad.Location = new System.Drawing.Point(424, 135);
-            this.ProgressBarLoad.Name = "ProgressBarLoad";
-            this.ProgressBarLoad.Size = new System.Drawing.Size(556, 5);
-            this.ProgressBarLoad.Step = 1;
-            this.ProgressBarLoad.TabIndex = 1399;
-            this.ProgressBarLoad.Visible = false;
-            // 
-            // LabelProgress
-            // 
-            this.LabelProgress.AutoSize = true;
-            this.LabelProgress.Location = new System.Drawing.Point(673, 117);
-            this.LabelProgress.Name = "LabelProgress";
-            this.LabelProgress.Size = new System.Drawing.Size(78, 32);
-            this.LabelProgress.TabIndex = 14;
-            this.LabelProgress.Text = "label2";
-            // 
-            // TabControlMain
-            // 
-            this.TabControlMain.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left)));
-            this.TabControlMain.Controls.Add(this.TabPageLogStatus);
-            this.TabControlMain.Controls.Add(this.TabPageAnalysis);
-            this.TabControlMain.Controls.Add(this.TabPageScoring);
-            this.TabControlMain.Controls.Add(this.TabPageCompare);
-            this.TabControlMain.Controls.Add(this.TabPageSearchLogs);
-            this.TabControlMain.Location = new System.Drawing.Point(24, 163);
-            this.TabControlMain.Name = "TabControlMain";
-            this.TabControlMain.SelectedIndex = 0;
-            this.TabControlMain.Size = new System.Drawing.Size(963, 1254);
-            this.TabControlMain.TabIndex = 15;
-            // 
-            // TabPageLogStatus
-            // 
-            this.TabPageLogStatus.Controls.Add(this.ListViewLoad);
-            this.TabPageLogStatus.Location = new System.Drawing.Point(8, 46);
-            this.TabPageLogStatus.Name = "TabPageLogStatus";
-            this.TabPageLogStatus.Padding = new System.Windows.Forms.Padding(3);
-            this.TabPageLogStatus.Size = new System.Drawing.Size(947, 1200);
-            this.TabPageLogStatus.TabIndex = 0;
-            this.TabPageLogStatus.Text = "Log Status";
-            this.TabPageLogStatus.UseVisualStyleBackColor = true;
-            // 
-            // TabPageAnalysis
-            // 
-            this.TabPageAnalysis.Controls.Add(this.ListViewAnalysis);
-            this.TabPageAnalysis.Location = new System.Drawing.Point(8, 46);
-            this.TabPageAnalysis.Name = "TabPageAnalysis";
-            this.TabPageAnalysis.Padding = new System.Windows.Forms.Padding(3);
-            this.TabPageAnalysis.Size = new System.Drawing.Size(947, 500);
-            this.TabPageAnalysis.TabIndex = 1;
-            this.TabPageAnalysis.Text = "Analysis";
-            this.TabPageAnalysis.UseVisualStyleBackColor = true;
-            // 
-            // TabPageScoring
-            // 
-            this.TabPageScoring.Controls.Add(this.ListViewScore);
-            this.TabPageScoring.Location = new System.Drawing.Point(8, 46);
-            this.TabPageScoring.Name = "TabPageScoring";
-            this.TabPageScoring.Size = new System.Drawing.Size(947, 500);
-            this.TabPageScoring.TabIndex = 2;
-            this.TabPageScoring.Text = "Scoring";
-            this.TabPageScoring.UseVisualStyleBackColor = true;
-            // 
+            //
+            this.columnHeader10.Text = "Actual score";
+            this.columnHeader10.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.columnHeader10.Width = 100;
+            //
             // TabPageCompare
-            // 
+            //
             this.TabPageCompare.Controls.Add(this.ListViewCompare);
-            this.TabPageCompare.Location = new System.Drawing.Point(8, 46);
+            this.TabPageCompare.Controls.Add(this.FlowCompareBar);
             this.TabPageCompare.Name = "TabPageCompare";
-            this.TabPageCompare.Size = new System.Drawing.Size(947, 500);
             this.TabPageCompare.TabIndex = 3;
-            this.TabPageCompare.Text = "Compare";
-            this.TabPageCompare.UseVisualStyleBackColor = true;
-            // 
+            this.TabPageCompare.Text = "Compare logs";
+            //
             // ListViewCompare
-            // 
-            this.ListViewCompare.BackColor = System.Drawing.SystemColors.Info;
+            //
+            this.ListViewCompare.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.ListViewCompare.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.columnHeader15,
             this.columnHeader16,
@@ -420,68 +794,132 @@
             this.columnHeader22,
             this.columnHeader23});
             this.ListViewCompare.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.ListViewCompare.GridLines = true;
+            this.ListViewCompare.FullRowSelect = true;
             this.ListViewCompare.HideSelection = false;
-            this.ListViewCompare.Location = new System.Drawing.Point(0, 0);
             this.ListViewCompare.Name = "ListViewCompare";
-            this.ListViewCompare.Size = new System.Drawing.Size(947, 500);
-            this.ListViewCompare.TabIndex = 0;
+            this.ListViewCompare.TabIndex = 1;
             this.ListViewCompare.UseCompatibleStateImageBehavior = false;
             this.ListViewCompare.View = System.Windows.Forms.View.Details;
-            // 
+            //
             // columnHeader15
-            // 
+            //
             this.columnHeader15.Text = "Band";
-            // 
+            this.columnHeader15.Width = 70;
+            //
             // columnHeader16
-            // 
+            //
             this.columnHeader16.Text = "Mode";
-            // 
+            this.columnHeader16.Width = 70;
+            //
             // columnHeader17
-            // 
+            //
             this.columnHeader17.Text = "Date";
             this.columnHeader17.Width = 100;
-            // 
+            //
             // columnHeader18
-            // 
+            //
             this.columnHeader18.Text = "Time";
-            // 
+            this.columnHeader18.Width = 70;
+            //
             // columnHeader19
-            // 
+            //
             this.columnHeader19.Text = "Exchange";
             this.columnHeader19.Width = 91;
-            // 
+            //
             // columnHeader20
-            // 
+            //
             this.columnHeader20.Text = "Sent";
-            // 
+            this.columnHeader20.Width = 80;
+            //
             // columnHeader21
-            // 
+            //
             this.columnHeader21.Text = "Contact";
-            this.columnHeader21.Width = 89;
-            // 
+            this.columnHeader21.Width = 100;
+            //
             // columnHeader22
-            // 
+            //
             this.columnHeader22.Text = "Exchange";
             this.columnHeader22.Width = 97;
-            // 
+            //
             // columnHeader23
-            // 
-            this.columnHeader23.Text = "Recv\'d";
-            // 
+            //
+            this.columnHeader23.Text = "Received";
+            this.columnHeader23.Width = 90;
+            //
+            // FlowCompareBar
+            //
+            this.FlowCompareBar.AutoSize = true;
+            this.FlowCompareBar.Controls.Add(this.LabelLog1);
+            this.FlowCompareBar.Controls.Add(this.TextBoxLog1);
+            this.FlowCompareBar.Controls.Add(this.LabelLog2);
+            this.FlowCompareBar.Controls.Add(this.TextBoxLog2);
+            this.FlowCompareBar.Controls.Add(this.ButtonCompareLogs);
+            this.FlowCompareBar.Dock = System.Windows.Forms.DockStyle.Top;
+            this.FlowCompareBar.Name = "FlowCompareBar";
+            this.FlowCompareBar.Padding = new System.Windows.Forms.Padding(10, 10, 10, 10);
+            this.FlowCompareBar.TabIndex = 0;
+            //
+            // LabelLog1
+            //
+            this.LabelLog1.AutoSize = true;
+            this.LabelLog1.Margin = new System.Windows.Forms.Padding(3, 8, 3, 0);
+            this.LabelLog1.Name = "LabelLog1";
+            this.LabelLog1.TabIndex = 0;
+            this.LabelLog1.Text = "Log 1 call sign";
+            //
+            // TextBoxLog1
+            //
+            this.TextBoxLog1.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.TextBoxLog1.Margin = new System.Windows.Forms.Padding(3, 4, 16, 3);
+            this.TextBoxLog1.MaxLength = 15;
+            this.TextBoxLog1.Name = "TextBoxLog1";
+            this.TextBoxLog1.Size = new System.Drawing.Size(110, 23);
+            this.TextBoxLog1.TabIndex = 1;
+            this.TextBoxLog1.KeyDown += new System.Windows.Forms.KeyEventHandler(this.TextBoxCompare_KeyDown);
+            //
+            // LabelLog2
+            //
+            this.LabelLog2.AutoSize = true;
+            this.LabelLog2.Margin = new System.Windows.Forms.Padding(3, 8, 3, 0);
+            this.LabelLog2.Name = "LabelLog2";
+            this.LabelLog2.TabIndex = 2;
+            this.LabelLog2.Text = "Log 2 call sign";
+            //
+            // TextBoxLog2
+            //
+            this.TextBoxLog2.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.TextBoxLog2.Margin = new System.Windows.Forms.Padding(3, 4, 16, 3);
+            this.TextBoxLog2.MaxLength = 15;
+            this.TextBoxLog2.Name = "TextBoxLog2";
+            this.TextBoxLog2.Size = new System.Drawing.Size(110, 23);
+            this.TextBoxLog2.TabIndex = 3;
+            this.TextBoxLog2.KeyDown += new System.Windows.Forms.KeyEventHandler(this.TextBoxCompare_KeyDown);
+            //
+            // ButtonCompareLogs
+            //
+            this.ButtonCompareLogs.AutoSize = true;
+            this.ButtonCompareLogs.BackColor = System.Drawing.Color.White;
+            this.ButtonCompareLogs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonCompareLogs.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonCompareLogs.MinimumSize = new System.Drawing.Size(0, 30);
+            this.ButtonCompareLogs.Name = "ButtonCompareLogs";
+            this.ButtonCompareLogs.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
+            this.ButtonCompareLogs.TabIndex = 4;
+            this.ButtonCompareLogs.Text = "Compare";
+            this.ButtonCompareLogs.UseVisualStyleBackColor = false;
+            this.ButtonCompareLogs.Click += new System.EventHandler(this.ButtonCompareLogs_Click);
+            //
             // TabPageSearchLogs
-            // 
+            //
             this.TabPageSearchLogs.Controls.Add(this.ListViewLogSearch);
-            this.TabPageSearchLogs.Location = new System.Drawing.Point(8, 46);
+            this.TabPageSearchLogs.Controls.Add(this.FlowSearchBar);
             this.TabPageSearchLogs.Name = "TabPageSearchLogs";
-            this.TabPageSearchLogs.Size = new System.Drawing.Size(947, 500);
-            this.TabPageSearchLogs.TabIndex = 6;
-            this.TabPageSearchLogs.Text = "Log Search";
-            this.TabPageSearchLogs.UseVisualStyleBackColor = true;
-            // 
+            this.TabPageSearchLogs.TabIndex = 4;
+            this.TabPageSearchLogs.Text = "Log search";
+            //
             // ListViewLogSearch
-            // 
-            this.ListViewLogSearch.BackColor = System.Drawing.SystemColors.Info;
+            //
+            this.ListViewLogSearch.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.ListViewLogSearch.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.columnHeader14,
             this.columnHeader24,
@@ -490,207 +928,128 @@
             this.columnHeader27,
             this.columnHeader28});
             this.ListViewLogSearch.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.ListViewLogSearch.GridLines = true;
+            this.ListViewLogSearch.FullRowSelect = true;
             this.ListViewLogSearch.HideSelection = false;
-            this.ListViewLogSearch.Location = new System.Drawing.Point(0, 0);
             this.ListViewLogSearch.Name = "ListViewLogSearch";
-            this.ListViewLogSearch.Size = new System.Drawing.Size(947, 500);
-            this.ListViewLogSearch.TabIndex = 0;
+            this.ListViewLogSearch.TabIndex = 1;
             this.ListViewLogSearch.UseCompatibleStateImageBehavior = false;
             this.ListViewLogSearch.View = System.Windows.Forms.View.Details;
-            // 
+            //
             // columnHeader14
-            // 
+            //
             this.columnHeader14.Text = "Operator";
             this.columnHeader14.Width = 100;
-            // 
+            //
             // columnHeader24
-            // 
+            //
             this.columnHeader24.Text = "Contact";
             this.columnHeader24.Width = 100;
-            // 
+            //
             // columnHeader25
-            // 
+            //
             this.columnHeader25.Text = "Band";
-            this.columnHeader25.Width = 100;
-            // 
+            this.columnHeader25.Width = 70;
+            //
             // columnHeader26
-            // 
+            //
             this.columnHeader26.Text = "Mode";
-            this.columnHeader26.Width = 100;
-            // 
+            this.columnHeader26.Width = 70;
+            //
             // columnHeader27
-            // 
+            //
             this.columnHeader27.Text = "Time";
             this.columnHeader27.Width = 150;
-            // 
+            //
             // columnHeader28
-            // 
+            //
             this.columnHeader28.Text = "Raw QSO";
-            this.columnHeader28.Width = 400;
-            // 
-            // ComboBoxSelectSession
-            // 
-            this.ComboBoxSelectSession.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.ComboBoxSelectSession.Enabled = false;
-            this.ComboBoxSelectSession.FormattingEnabled = true;
-            this.ComboBoxSelectSession.Items.AddRange(new object[] {
-            "Session 1",
-            "Session 2",
-            "Session 3"});
-            this.ComboBoxSelectSession.Location = new System.Drawing.Point(162, 36);
-            this.ComboBoxSelectSession.Name = "ComboBoxSelectSession";
-            this.ComboBoxSelectSession.Size = new System.Drawing.Size(90, 40);
-            this.ComboBoxSelectSession.TabIndex = 2;
-            this.ComboBoxSelectSession.SelectedIndexChanged += new System.EventHandler(this.ComboBoxSelectSession_SelectedIndexChanged);
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(159, 18);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(165, 32);
-            this.label2.TabIndex = 17;
-            this.label2.Text = "Select Session";
-            // 
-            // ButtonLoadBadcalls
-            // 
-            this.ButtonLoadBadcalls.Location = new System.Drawing.Point(527, 35);
-            this.ButtonLoadBadcalls.Name = "ButtonLoadBadcalls";
-            this.ButtonLoadBadcalls.Size = new System.Drawing.Size(119, 23);
-            this.ButtonLoadBadcalls.TabIndex = 18;
-            this.ButtonLoadBadcalls.Text = "Load Bad Call List";
-            this.ButtonLoadBadcalls.UseVisualStyleBackColor = true;
-            this.ButtonLoadBadcalls.Click += new System.EventHandler(this.ButtonLoadBadcalls_Click);
-            // 
-            // OpenCSVFileDialog
-            // 
-            this.OpenCSVFileDialog.FileName = "BadGoodCalls.csv";
-            this.OpenCSVFileDialog.Filter = "CSV File|*.csv";
-            this.OpenCSVFileDialog.SupportMultiDottedExtensions = true;
-            // 
-            // ButtonPreScoreReports
-            // 
-            this.ButtonPreScoreReports.Enabled = false;
-            this.ButtonPreScoreReports.Location = new System.Drawing.Point(361, 35);
-            this.ButtonPreScoreReports.Name = "ButtonPreScoreReports";
-            this.ButtonPreScoreReports.Size = new System.Drawing.Size(160, 23);
-            this.ButtonPreScoreReports.TabIndex = 3;
-            this.ButtonPreScoreReports.Text = "Create Pre Analysis Report";
-            this.ButtonPreScoreReports.UseVisualStyleBackColor = true;
-            this.ButtonPreScoreReports.Click += new System.EventHandler(this.ButtonPreScoreReports_Click);
-            // 
-            // ButtonCompareLogs
-            // 
-            this.ButtonCompareLogs.Location = new System.Drawing.Point(694, 35);
-            this.ButtonCompareLogs.Name = "ButtonCompareLogs";
-            this.ButtonCompareLogs.Size = new System.Drawing.Size(94, 23);
-            this.ButtonCompareLogs.TabIndex = 11;
-            this.ButtonCompareLogs.Text = "Compare Logs";
-            this.ButtonCompareLogs.UseVisualStyleBackColor = true;
-            this.ButtonCompareLogs.Click += new System.EventHandler(this.ButtonCompareLogs_Click);
-            // 
-            // BackgroundWorkerPreAnalysis
-            // 
-            this.BackgroundWorkerPreAnalysis.WorkerReportsProgress = true;
-            this.BackgroundWorkerPreAnalysis.WorkerSupportsCancellation = true;
-            this.BackgroundWorkerPreAnalysis.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerPreAnalysis_DoWork);
-            this.BackgroundWorkerPreAnalysis.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.BackgroundWorkerPreAnalysis_ProgressChanged);
-            this.BackgroundWorkerPreAnalysis.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerPreAnalysis_RunWorkerCompleted);
-            // 
-            // TextBoxLog1
-            // 
-            this.TextBoxLog1.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.TextBoxLog1.Location = new System.Drawing.Point(794, 35);
-            this.TextBoxLog1.MaxLength = 15;
-            this.TextBoxLog1.Name = "TextBoxLog1";
-            this.TextBoxLog1.Size = new System.Drawing.Size(90, 39);
-            this.TextBoxLog1.TabIndex = 9;
-            // 
-            // TextBoxLog2
-            // 
-            this.TextBoxLog2.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.TextBoxLog2.Location = new System.Drawing.Point(890, 35);
-            this.TextBoxLog2.MaxLength = 15;
-            this.TextBoxLog2.Name = "TextBoxLog2";
-            this.TextBoxLog2.Size = new System.Drawing.Size(90, 39);
-            this.TextBoxLog2.TabIndex = 10;
-            // 
-            // SessionDateTimePicker
-            // 
-            this.SessionDateTimePicker.CustomFormat = "yyyy";
-            this.SessionDateTimePicker.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.SessionDateTimePicker.Location = new System.Drawing.Point(258, 35);
-            this.SessionDateTimePicker.Name = "SessionDateTimePicker";
-            this.SessionDateTimePicker.ShowUpDown = true;
-            this.SessionDateTimePicker.Size = new System.Drawing.Size(57, 39);
-            this.SessionDateTimePicker.TabIndex = 1400;
-            // 
-            // buttonLogSearch
-            // 
-            this.buttonLogSearch.Enabled = false;
-            this.buttonLogSearch.Location = new System.Drawing.Point(694, 68);
-            this.buttonLogSearch.Name = "buttonLogSearch";
-            this.buttonLogSearch.Size = new System.Drawing.Size(94, 23);
-            this.buttonLogSearch.TabIndex = 1401;
-            this.buttonLogSearch.Text = "Log Search";
-            this.buttonLogSearch.UseVisualStyleBackColor = true;
-            this.buttonLogSearch.Click += new System.EventHandler(this.ButtonLogSearch_Click);
-            // 
+            this.columnHeader28.Width = 500;
+            //
+            // FlowSearchBar
+            //
+            this.FlowSearchBar.AutoSize = true;
+            this.FlowSearchBar.Controls.Add(this.LabelSearchCall);
+            this.FlowSearchBar.Controls.Add(this.textBoxLogSearch);
+            this.FlowSearchBar.Controls.Add(this.buttonLogSearch);
+            this.FlowSearchBar.Dock = System.Windows.Forms.DockStyle.Top;
+            this.FlowSearchBar.Name = "FlowSearchBar";
+            this.FlowSearchBar.Padding = new System.Windows.Forms.Padding(10, 10, 10, 10);
+            this.FlowSearchBar.TabIndex = 0;
+            //
+            // LabelSearchCall
+            //
+            this.LabelSearchCall.AutoSize = true;
+            this.LabelSearchCall.Margin = new System.Windows.Forms.Padding(3, 8, 3, 0);
+            this.LabelSearchCall.Name = "LabelSearchCall";
+            this.LabelSearchCall.TabIndex = 0;
+            this.LabelSearchCall.Text = "Find QSOs with call sign";
+            //
             // textBoxLogSearch
-            // 
+            //
             this.textBoxLogSearch.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.textBoxLogSearch.Location = new System.Drawing.Point(794, 68);
+            this.textBoxLogSearch.Margin = new System.Windows.Forms.Padding(3, 4, 16, 3);
             this.textBoxLogSearch.MaxLength = 15;
             this.textBoxLogSearch.Name = "textBoxLogSearch";
-            this.textBoxLogSearch.Size = new System.Drawing.Size(90, 39);
-            this.textBoxLogSearch.TabIndex = 1402;
-            // 
-            // OpenHawaiiCallFileDialog
-            // 
-            this.OpenHawaiiCallFileDialog.Filter = "CSV File|*.csv";
-            this.OpenHawaiiCallFileDialog.Title = "Load Hawaii Call File";
-            // 
+            this.textBoxLogSearch.Size = new System.Drawing.Size(110, 23);
+            this.textBoxLogSearch.TabIndex = 1;
+            this.textBoxLogSearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.TextBoxLogSearch_KeyDown);
+            //
+            // buttonLogSearch
+            //
+            this.buttonLogSearch.AutoSize = true;
+            this.buttonLogSearch.BackColor = System.Drawing.Color.White;
+            this.buttonLogSearch.Enabled = false;
+            this.buttonLogSearch.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.buttonLogSearch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.buttonLogSearch.MinimumSize = new System.Drawing.Size(0, 30);
+            this.buttonLogSearch.Name = "buttonLogSearch";
+            this.buttonLogSearch.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
+            this.buttonLogSearch.TabIndex = 2;
+            this.buttonLogSearch.Text = "Search";
+            this.buttonLogSearch.UseVisualStyleBackColor = false;
+            this.buttonLogSearch.Click += new System.EventHandler(this.ButtonLogSearch_Click);
+            //
             // MainForm
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 32F);
+            //
+            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.Honeydew;
-            this.ClientSize = new System.Drawing.Size(998, 1429);
-            this.Controls.Add(this.textBoxLogSearch);
-            this.Controls.Add(this.buttonLogSearch);
-            this.Controls.Add(this.SessionDateTimePicker);
-            this.Controls.Add(this.TextBoxLog2);
-            this.Controls.Add(this.TextBoxLog1);
-            this.Controls.Add(this.ButtonCompareLogs);
-            this.Controls.Add(this.ButtonPreScoreReports);
-            this.Controls.Add(this.ButtonLoadBadcalls);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.ComboBoxSelectSession);
-            this.Controls.Add(this.TabControlMain);
-            this.Controls.Add(this.LabelProgress);
-            this.Controls.Add(this.ProgressBarLoad);
-            this.Controls.Add(this.ButtonScoreLogs);
-            this.Controls.Add(this.ButtonStartAnalysis);
-            this.Controls.Add(this.label3);
-            this.Controls.Add(this.ComboBoxSelectContest);
-            this.Controls.Add(this.ButtonLoadLogs);
-            this.Controls.Add(this.ButtonSelectFolder);
-            this.Controls.Add(this.TextBoxLogFolder);
-            this.Controls.Add(this.label1);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(243)))), ((int)(((byte)(243)))), ((int)(((byte)(243)))));
+            this.ClientSize = new System.Drawing.Size(1120, 780);
+            this.Controls.Add(this.TableLayoutRoot);
+            this.Controls.Add(this.StatusStripMain);
             this.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.MaximumSize = new System.Drawing.Size(1024, 1500);
-            this.MinimumSize = new System.Drawing.Size(1024, 768);
+            this.MinimumSize = new System.Drawing.Size(1000, 640);
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "W6OP Contest Log Analyzer";
             this.Load += new System.EventHandler(this.MainForm_Load);
+            this.Shown += new System.EventHandler(this.MainForm_Shown);
+            this.StatusStripMain.ResumeLayout(false);
+            this.StatusStripMain.PerformLayout();
+            this.TableLayoutRoot.ResumeLayout(false);
+            this.TableLayoutRoot.PerformLayout();
+            this.TableLayoutTop.ResumeLayout(false);
+            this.TableLayoutTop.PerformLayout();
+            this.TableLayoutDetails.ResumeLayout(false);
+            this.TableLayoutDetails.PerformLayout();
+            this.TableLayoutWorkflow.ResumeLayout(false);
+            this.TableLayoutWorkflow.PerformLayout();
+            this.FlowSteps.ResumeLayout(false);
+            this.FlowSteps.PerformLayout();
+            this.FlowTools.ResumeLayout(false);
+            this.FlowTools.PerformLayout();
             this.TabControlMain.ResumeLayout(false);
             this.TabPageLogStatus.ResumeLayout(false);
             this.TabPageAnalysis.ResumeLayout(false);
             this.TabPageScoring.ResumeLayout(false);
             this.TabPageCompare.ResumeLayout(false);
+            this.TabPageCompare.PerformLayout();
+            this.FlowCompareBar.ResumeLayout(false);
+            this.FlowCompareBar.PerformLayout();
             this.TabPageSearchLogs.ResumeLayout(false);
+            this.TabPageSearchLogs.PerformLayout();
+            this.FlowSearchBar.ResumeLayout(false);
+            this.FlowSearchBar.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -699,49 +1058,67 @@
         #endregion
 
         private System.Windows.Forms.FolderBrowserDialog LogFolderBrowserDialog;
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.TextBox TextBoxLogFolder;
-        private System.Windows.Forms.Button ButtonSelectFolder;
-        private System.Windows.Forms.Button ButtonLoadLogs;
-        private System.Windows.Forms.ListView ListViewLoad;
-        private System.Windows.Forms.ComboBox ComboBoxSelectContest;
-        private System.Windows.Forms.Label label3;
         private System.ComponentModel.BackgroundWorker BackgroundWorkerLoadLogs;
-        private System.Windows.Forms.Button ButtonStartAnalysis;
-        private System.Windows.Forms.ColumnHeader columnHeader1;
-        private System.Windows.Forms.Button ButtonScoreLogs;
         private System.ComponentModel.BackgroundWorker BackgroundWorkerScoreLogs;
         private System.ComponentModel.BackgroundWorker BackgroundWorkerAnalyzeLogs;
+        private System.ComponentModel.BackgroundWorker BackgroundWorkerPreAnalysis;
+        private System.Windows.Forms.OpenFileDialog OpenCSVFileDialog;
+        private System.Windows.Forms.OpenFileDialog OpenHawaiiCallFileDialog;
+        private System.Windows.Forms.ToolTip ToolTipMain;
+        private System.Windows.Forms.StatusStrip StatusStripMain;
+        private System.Windows.Forms.ToolStripStatusLabel LabelProgress;
+        private System.Windows.Forms.ToolStripProgressBar ProgressBarLoad;
+        private System.Windows.Forms.TableLayoutPanel TableLayoutRoot;
+        private System.Windows.Forms.TableLayoutPanel TableLayoutTop;
+        private DropZone DropZoneFolder;
+        private System.Windows.Forms.TableLayoutPanel TableLayoutDetails;
+        private System.Windows.Forms.Label LabelDetailsTitle;
+        private System.Windows.Forms.Label LabelDetailsSubtitle;
+        private FactView FactContest;
+        private FactView FactSession;
+        private FactView FactYear;
+        private FactView FactFolder;
+        private System.Windows.Forms.Panel PanelDetailsSeparator;
+        private FactView FactLogs;
+        private FactView FactQsos;
+        private FactView FactStatus;
+        private System.Windows.Forms.Label LabelRule;
+        private NoticeBanner BannerBlocked;
+        private System.Windows.Forms.TableLayoutPanel TableLayoutWorkflow;
+        private System.Windows.Forms.FlowLayoutPanel FlowSteps;
+        private StepButton ButtonLoadLogs;
+        private System.Windows.Forms.Label LabelArrow1;
+        private StepButton ButtonStartAnalysis;
+        private System.Windows.Forms.Label LabelArrow2;
+        private StepButton ButtonScoreLogs;
+        private System.Windows.Forms.FlowLayoutPanel FlowTools;
+        private System.Windows.Forms.Label LabelTools;
+        private System.Windows.Forms.Button ButtonPreScoreReports;
+        private System.Windows.Forms.Button ButtonLoadBadcalls;
+        private System.Windows.Forms.Button ButtonLoadHawaiiCalls;
+        private PageView TabControlMain;
+        private ViewPage TabPageLogStatus;
+        private CheckListView ListViewLoad;
+        private System.Windows.Forms.ColumnHeader columnHeaderInclude;
+        private System.Windows.Forms.ColumnHeader columnHeader1;
+        private System.Windows.Forms.ColumnHeader columnHeader7;
+        private System.Windows.Forms.Label LabelEmpty;
+        private ViewPage TabPageAnalysis;
         private System.Windows.Forms.ListView ListViewAnalysis;
         private System.Windows.Forms.ColumnHeader columnHeader2;
+        private System.Windows.Forms.ColumnHeader columnHeader6;
+        private System.Windows.Forms.ColumnHeader columnHeader13;
+        private ViewPage TabPageScoring;
         private System.Windows.Forms.ListView ListViewScore;
         private System.Windows.Forms.ColumnHeader columnHeader3;
         private System.Windows.Forms.ColumnHeader columnHeader4;
         private System.Windows.Forms.ColumnHeader columnHeader5;
-        private System.Windows.Forms.ColumnHeader columnHeader6;
-        private System.Windows.Forms.ProgressBar ProgressBarLoad;
-        private System.Windows.Forms.Label LabelProgress;
-        private System.Windows.Forms.ColumnHeader columnHeader7;
-        private System.Windows.Forms.TabControl TabControlMain;
-        private System.Windows.Forms.TabPage TabPageLogStatus;
-        private System.Windows.Forms.TabPage TabPageAnalysis;
-        private System.Windows.Forms.TabPage TabPageScoring;
         private System.Windows.Forms.ColumnHeader columnHeader8;
-        private System.Windows.Forms.ColumnHeader columnHeader9;
-        private System.Windows.Forms.ColumnHeader columnHeader10;
-        private System.Windows.Forms.ComboBox ComboBoxSelectSession;
-        private System.Windows.Forms.Label label2;
         private System.Windows.Forms.ColumnHeader columnHeader11;
         private System.Windows.Forms.ColumnHeader columnHeader12;
-        private System.Windows.Forms.ColumnHeader columnHeader13;
-        private System.Windows.Forms.Button ButtonLoadBadcalls;
-        private System.Windows.Forms.OpenFileDialog OpenCSVFileDialog;
-        private System.Windows.Forms.Button ButtonPreScoreReports;
-        private System.Windows.Forms.Button ButtonCompareLogs;
-        private System.ComponentModel.BackgroundWorker BackgroundWorkerPreAnalysis;
-        private System.Windows.Forms.TextBox TextBoxLog1;
-        private System.Windows.Forms.TextBox TextBoxLog2;
-        private System.Windows.Forms.TabPage TabPageCompare;
+        private System.Windows.Forms.ColumnHeader columnHeader9;
+        private System.Windows.Forms.ColumnHeader columnHeader10;
+        private ViewPage TabPageCompare;
         private System.Windows.Forms.ListView ListViewCompare;
         private System.Windows.Forms.ColumnHeader columnHeader15;
         private System.Windows.Forms.ColumnHeader columnHeader16;
@@ -752,10 +1129,13 @@
         private System.Windows.Forms.ColumnHeader columnHeader21;
         private System.Windows.Forms.ColumnHeader columnHeader22;
         private System.Windows.Forms.ColumnHeader columnHeader23;
-        private System.Windows.Forms.DateTimePicker SessionDateTimePicker;
-        private System.Windows.Forms.Button buttonLogSearch;
-        private System.Windows.Forms.TextBox textBoxLogSearch;
-        private System.Windows.Forms.TabPage TabPageSearchLogs;
+        private System.Windows.Forms.FlowLayoutPanel FlowCompareBar;
+        private System.Windows.Forms.Label LabelLog1;
+        private System.Windows.Forms.TextBox TextBoxLog1;
+        private System.Windows.Forms.Label LabelLog2;
+        private System.Windows.Forms.TextBox TextBoxLog2;
+        private System.Windows.Forms.Button ButtonCompareLogs;
+        private ViewPage TabPageSearchLogs;
         private System.Windows.Forms.ListView ListViewLogSearch;
         private System.Windows.Forms.ColumnHeader columnHeader14;
         private System.Windows.Forms.ColumnHeader columnHeader24;
@@ -763,7 +1143,9 @@
         private System.Windows.Forms.ColumnHeader columnHeader26;
         private System.Windows.Forms.ColumnHeader columnHeader27;
         private System.Windows.Forms.ColumnHeader columnHeader28;
-        private System.Windows.Forms.OpenFileDialog OpenHawaiiCallFileDialog;
+        private System.Windows.Forms.FlowLayoutPanel FlowSearchBar;
+        private System.Windows.Forms.Label LabelSearchCall;
+        private System.Windows.Forms.TextBox textBoxLogSearch;
+        private System.Windows.Forms.Button buttonLogSearch;
     }
 }
-
