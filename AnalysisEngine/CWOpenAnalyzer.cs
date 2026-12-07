@@ -18,22 +18,6 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Mark all QSOs that don't have the correct name sent as invalid.
-        /// This is very rare.
-        /// </summary>
-        /// <param name="qsoList"></param>
-        /// <param name="name"></param>
-        internal void MarkIncorrectSentName(List<QSO> qsoList, string name)
-        {
-            List<QSO> qsos = qsoList.Where(q => q.OperatorName != name && q.Status == QSOStatus.ValidQSO).ToList();
-
-            if (qsos.Any())
-            {
-                qsos.Select(c => { c.IsIncorrectOperatorName = false; return c; }).ToList();
-            }
-        }
-
-        /// <summary>
         /// CWOpen
         /// See if the contact name is incorrect. Sometimes a person
         /// will send different names on different QSOS. Find out what

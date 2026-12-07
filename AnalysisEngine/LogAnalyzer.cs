@@ -69,7 +69,6 @@ namespace W6OP.ContestLogAnalyzer
 
             List<QSO> qsoList = new List<QSO>();
             string call = null;
-            string name = null;
             int progress = 0;
             int validQsoCount;
 
@@ -90,16 +89,10 @@ namespace W6OP.ContestLogAnalyzer
 
                         MarkIncorrectOperatorCallSigns(qsoList, call);
 
-                        switch (ActiveContest)
+                        if (ActiveContest == ContestName.HQP)
                         {
-                            case ContestName.CW_OPEN:
-                                name = contestLog.LogHeader.NameSent;
-                                cwOpenAnalyzer.MarkIncorrectSentName(qsoList, name);
-                                break;
-                            case ContestName.HQP:
-                                hpqAnalyzer.MarkIncorrectSentEntity(qsoList);
-                                hpqAnalyzer.MarkDuplicates(qsoList);
-                                break;
+                            hpqAnalyzer.MarkIncorrectSentEntity(qsoList);
+                            hpqAnalyzer.MarkDuplicates(qsoList);
                         }
 
                         foreach (QSO qso in qsoList)
