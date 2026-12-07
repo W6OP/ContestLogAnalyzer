@@ -1395,23 +1395,18 @@ namespace W6OP.ContestLogAnalyzer
             {
                 if (File.Exists(OpenCSVFileDialog.FileName))
                 {
-                    lineList = File.ReadAllLines(OpenCSVFileDialog.FileName).Select(i => i.ToString()).ToList();
+                    // skip blank lines
+                    lineList = File.ReadAllLines(OpenCSVFileDialog.FileName)
+                        .Where(l => !string.IsNullOrWhiteSpace(l))
+                        .ToList();
 
-                    if (lineList[0].IndexOf(",") == -1)
-                    {
-                        lines = File.ReadLines(OpenCSVFileDialog.FileName)
-                      .Select(csvLine => csvLine.Split(SpaceDelimiter, StringSplitOptions.RemoveEmptyEntries))
+                    // the first line decides the delimiter
+                    char[] delimiter = lineList.Count > 0 && lineList[0].IndexOf(",") != -1 ? commaDelimiter : SpaceDelimiter;
+
+                    lines = lineList
+                      .Select(csvLine => csvLine.Split(delimiter, StringSplitOptions.RemoveEmptyEntries))
                       .Distinct()
                       .ToLookup(s => s[0], s => s[1]);
-                    }
-
-                    if (lineList[0].IndexOf(",") != -1)
-                    {
-                        lines = File.ReadLines(OpenCSVFileDialog.FileName)
-                      .Select(csvLine => csvLine.Split(commaDelimiter, StringSplitOptions.RemoveEmptyEntries))
-                      .Distinct()
-                      .ToLookup(s => s[0], s => s[1]);
-                    }
                 }
             }
 
