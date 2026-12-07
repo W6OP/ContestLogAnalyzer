@@ -58,5 +58,17 @@ namespace W6OP.ContestLogAnalyzer.Properties {
                 this["UpgradeRequired"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int WindowDpi {
+            get {
+                return ((int)(this["WindowDpi"]));
+            }
+            set {
+                this["WindowDpi"] = value;
+            }
+        }
     }
 }

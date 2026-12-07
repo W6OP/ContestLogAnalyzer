@@ -135,9 +135,32 @@ namespace W6OP.ContestLogAnalyzer
 
             StartupFolder = startupFolder;
 
+            // Windows Forms scales control sizes but not list column widths
+            ScaleListColumns(DeviceDpi / 96f);
+            DpiChanged += (s, e) => ScaleListColumns((float)e.DeviceDpiNew / e.DeviceDpiOld);
+
             UpgradeSettings();
             RestoreWindowBounds();
             FormClosing += MainForm_FormClosing;
+        }
+
+        /// <summary>
+        /// Multiply the column widths of every list by factor.
+        /// </summary>
+        private void ScaleListColumns(float factor)
+        {
+            if (factor == 1f)
+            {
+                return;
+            }
+
+            foreach (ListView listView in new ListView[] { ListViewLoad, ListViewAnalysis, ListViewScore, ListViewCompare, ListViewLogSearch })
+            {
+                foreach (ColumnHeader column in listView.Columns)
+                {
+                    column.Width = (int)Math.Round(column.Width * factor);
+                }
+            }
         }
 
         /// <summary>
@@ -161,6 +184,9 @@ namespace W6OP.ContestLogAnalyzer
         /// The first time (nothing saved) the designer size and position are used.
         /// The saved position is skipped if its title bar would not be on any
         /// connected screen, e.g. after a monitor was unplugged.
+        /// Bounds are in pixels, so they are converted if the display scaling
+        /// changed since they were saved. Versions before 3.0 did not record
+        /// the DPI; they ran unscaled, which is 96 DPI.
         /// </summary>
         private void RestoreWindowBounds()
         {
@@ -169,6 +195,14 @@ namespace W6OP.ContestLogAnalyzer
             if (bounds.Width <= 0 || bounds.Height <= 0)
             {
                 return;
+            }
+
+            int savedDpi = Properties.Settings.Default.WindowDpi > 0 ? Properties.Settings.Default.WindowDpi : 96;
+            if (savedDpi != DeviceDpi)
+            {
+                float factor = (float)DeviceDpi / savedDpi;
+                bounds = new Rectangle((int)Math.Round(bounds.X * factor), (int)Math.Round(bounds.Y * factor),
+                    (int)Math.Round(bounds.Width * factor), (int)Math.Round(bounds.Height * factor));
             }
 
             Rectangle titleBar = new Rectangle(bounds.X, bounds.Y, bounds.Width, SystemInformation.CaptionHeight);
@@ -195,6 +229,7 @@ namespace W6OP.ContestLogAnalyzer
         {
             Properties.Settings.Default.WindowMaximized = WindowState == FormWindowState.Maximized;
             Properties.Settings.Default.WindowBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            Properties.Settings.Default.WindowDpi = DeviceDpi;
             Properties.Settings.Default.Save();
         }
 
@@ -271,7 +306,8 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             // leave room for the vertical scroll bar so no horizontal one appears
-            listView.Columns[listView.Columns.Count - 1].Width = Math.Max(200, listView.ClientSize.Width - others - SystemInformation.VerticalScrollBarWidth - 4);
+            listView.Columns[listView.Columns.Count - 1].Width = Math.Max(listView.LogicalToDeviceUnits(200),
+                listView.ClientSize.Width - others - SystemInformation.GetVerticalScrollBarWidthForDpi(listView.DeviceDpi) - listView.LogicalToDeviceUnits(4));
         }
 
         private void FitRuleLabel()

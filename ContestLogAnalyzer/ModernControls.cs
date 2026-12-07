@@ -32,6 +32,28 @@ namespace W6OP.ContestLogAnalyzer
         public static readonly Color BannerIcon = ColorTranslator.FromHtml("#C27C0E");
         public static readonly Color ExcludedRowBack = ColorTranslator.FromHtml("#FAFAFA");
 
+        /// <summary>
+        /// The window font size the controls' own fonts were designed against.
+        /// </summary>
+        private const float DesignFontPoints = 9f;
+
+        /// <summary>
+        /// A font for a custom control, sized relative to the control's Font so it
+        /// follows the window font when Windows rescales it for another monitor.
+        /// </summary>
+        public static Font ControlFont(Font baseFont, string family, float designPoints, FontStyle style = FontStyle.Regular)
+        {
+            return new Font(family, baseFont.SizeInPoints * designPoints / DesignFontPoints, style);
+        }
+
+        /// <summary>
+        /// A length in 96 DPI pixels converted to the control's current monitor.
+        /// </summary>
+        public static float Scale(Control control, float logical)
+        {
+            return logical * control.DeviceDpi / 96f;
+        }
+
         public static GraphicsPath RoundedRect(Rectangle r, int radius)
         {
             int d = radius * 2;
@@ -57,7 +79,7 @@ namespace W6OP.ContestLogAnalyzer
                     new PointF(r.X, r.Bottom - 1)
                 });
             }
-            using (Pen pen = new Pen(Color.White, 1.5f))
+            using (Pen pen = new Pen(Color.White, 1.5f * r.Width / 16f))
             {
                 float cx = r.X + r.Width / 2f;
                 g.DrawLine(pen, cx, r.Y + r.Height * 0.38f, cx, r.Y + r.Height * 0.64f);
@@ -184,6 +206,36 @@ namespace W6OP.ContestLogAnalyzer
 
         private int lastWidth;
 
+        /// <summary>
+        /// Make the label exactly as tall as its text needs at its current width.
+        /// A table row sized to its contents then follows the label.
+        /// </summary>
+        private void FitHeight()
+        {
+            if (IsDisposed || Width <= 1)
+            {
+                return;
+            }
+
+            int height = GetPreferredSize(new Size(Width, 0)).Height;
+            if (height > 0 && height != Height)
+            {
+                Height = height;
+            }
+        }
+
+        protected void FitHeightLater()
+        {
+            if (IsHandleCreated)
+            {
+                BeginInvoke(new Action(FitHeight));
+            }
+            else
+            {
+                FitHeight();
+            }
+        }
+
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
@@ -192,17 +244,26 @@ namespace W6OP.ContestLogAnalyzer
             if (Width != lastWidth)
             {
                 lastWidth = Width;
-                if (Parent != null && Parent.IsHandleCreated && Height != GetPreferredSize(new Size(Width, 0)).Height)
-                {
-                    Parent.BeginInvoke(new Action(() => Parent?.PerformLayout(this, "Bounds")));
-                }
+                FitHeightLater();
             }
         }
 
         protected override void OnTextChanged(EventArgs e)
         {
             base.OnTextChanged(e);
-            Parent?.PerformLayout(this, "Text");
+            FitHeightLater();
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            FitHeightLater();
+        }
+
+        protected override void OnPaddingChanged(EventArgs e)
+        {
+            base.OnPaddingChanged(e);
+            FitHeightLater();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -231,7 +292,7 @@ namespace W6OP.ContestLogAnalyzer
         public string Lead
         {
             get => lead;
-            set { lead = value; Invalidate(); Parent?.PerformLayout(this, "Text"); }
+            set { lead = value; Invalidate(); FitHeightLater(); }
         }
 
         private Font BoldFont => new Font(Font, FontStyle.Bold);
@@ -242,7 +303,7 @@ namespace W6OP.ContestLogAnalyzer
             {
                 Size leadSize = TextRenderer.MeasureText(Lead, bold, new Size(Math.Max(1, width), int.MaxValue), TextFlags);
                 Size body = base.MeasureContent(width);
-                return new Size(Math.Max(leadSize.Width, body.Width), leadSize.Height + 2 + body.Height);
+                return new Size(Math.Max(leadSize.Width, body.Width), leadSize.Height + LogicalToDeviceUnits(2) + body.Height);
             }
         }
 
@@ -255,7 +316,8 @@ namespace W6OP.ContestLogAnalyzer
                 g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
             }
 
-            Theme.DrawWarningIcon(g, new Rectangle(12, Padding.Top + 1, 16, 15), Theme.BannerIcon);
+            Theme.DrawWarningIcon(g, new Rectangle(LogicalToDeviceUnits(12), Padding.Top + LogicalToDeviceUnits(1),
+                LogicalToDeviceUnits(16), LogicalToDeviceUnits(15)), Theme.BannerIcon);
 
             int width = Width - Padding.Horizontal;
             using (Font bold = BoldFont)
@@ -263,7 +325,8 @@ namespace W6OP.ContestLogAnalyzer
                 Rectangle leadRect = new Rectangle(Padding.Left, Padding.Top, width, Height);
                 TextRenderer.DrawText(g, Lead, bold, leadRect, ForeColor, TextFlags);
                 int leadHeight = TextRenderer.MeasureText(Lead, bold, new Size(Math.Max(1, width), int.MaxValue), TextFlags).Height;
-                Rectangle bodyRect = new Rectangle(Padding.Left, Padding.Top + leadHeight + 2, width, Height - Padding.Top - leadHeight);
+                int gap = LogicalToDeviceUnits(2);
+                Rectangle bodyRect = new Rectangle(Padding.Left, Padding.Top + leadHeight + gap, width, Height - Padding.Top - leadHeight - gap);
                 TextRenderer.DrawText(g, Text, Font, bodyRect, ForeColor, TextFlags);
             }
         }
@@ -284,14 +347,30 @@ namespace W6OP.ContestLogAnalyzer
         private string caption = "Caption";
         private string value = "";
         private FactStyle style = FactStyle.NotSet;
-        private readonly Font captionFont = new Font("Segoe UI", 8f);
-        private readonly Font valueFont = new Font("Segoe UI Semibold", 11f);
+        private Font captionFont;
+        private Font valueFont;
 
         public FactView()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
                 | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
+            CreateFonts();
+        }
+
+        private void CreateFonts()
+        {
+            captionFont?.Dispose();
+            valueFont?.Dispose();
+            captionFont = Theme.ControlFont(Font, "Segoe UI", 8f);
+            valueFont = Theme.ControlFont(Font, "Segoe UI Semibold", 11f);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            CreateFonts();
+            base.OnFontChanged(e);
+            Parent?.PerformLayout(this, "Font");
         }
 
         [DefaultValue("Caption")]
@@ -331,7 +410,7 @@ namespace W6OP.ContestLogAnalyzer
         public override Size GetPreferredSize(Size proposedSize)
         {
             int height = TextRenderer.MeasureText("A", captionFont).Height + TextRenderer.MeasureText("A", valueFont).Height;
-            return new Size(Math.Max(60, proposedSize.Width), height);
+            return new Size(Math.Max(LogicalToDeviceUnits(60), proposedSize.Width), height);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -366,7 +445,7 @@ namespace W6OP.ContestLogAnalyzer
         private bool dragOver;
         private bool hasFolder;
         private bool hover;
-        private readonly Font titleFont = new Font("Segoe UI Semibold", 10f);
+        private Font titleFont;
 
         public event EventHandler<string> FolderDropped;
         public event EventHandler BrowseRequested;
@@ -380,6 +459,14 @@ namespace W6OP.ContestLogAnalyzer
             TabStop = true;
             AccessibleRole = AccessibleRole.PushButton;
             AccessibleName = "Drop a log folder here, or press Enter to browse";
+            titleFont = Theme.ControlFont(Font, "Segoe UI Semibold", 10f);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            titleFont?.Dispose();
+            titleFont = Theme.ControlFont(Font, "Segoe UI Semibold", 10f);
+            base.OnFontChanged(e);
         }
 
         /// <summary>
@@ -492,14 +579,16 @@ namespace W6OP.ContestLogAnalyzer
             g.Clear(Parent?.BackColor ?? Theme.WindowBack);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            Rectangle box = new Rectangle(1, 1, Width - 3, Height - 3);
+            float penWidth = Theme.Scale(this, 1.5f);
+            int inset = (int)Math.Ceiling(penWidth / 2);
+            Rectangle box = new Rectangle(inset, inset, Width - 2 * inset - 1, Height - 2 * inset - 1);
             Color back = dragOver ? ColorTranslator.FromHtml("#E5F1FB")
                 : hover ? ColorTranslator.FromHtml("#F0F6FC")
                 : hasFolder ? Color.White : ColorTranslator.FromHtml("#F7FAFD");
 
-            using (GraphicsPath path = Theme.RoundedRect(box, 8))
+            using (GraphicsPath path = Theme.RoundedRect(box, LogicalToDeviceUnits(8)))
             using (SolidBrush brush = new SolidBrush(back))
-            using (Pen pen = new Pen(dragOver || Focused ? Theme.Accent : hasFolder ? ColorTranslator.FromHtml("#C8D9EC") : ColorTranslator.FromHtml("#8A8A8A"), 1.5f))
+            using (Pen pen = new Pen(dragOver || Focused ? Theme.Accent : hasFolder ? ColorTranslator.FromHtml("#C8D9EC") : ColorTranslator.FromHtml("#8A8A8A"), penWidth))
             {
                 if (!hasFolder && !dragOver && !Focused)
                 {
@@ -514,34 +603,38 @@ namespace W6OP.ContestLogAnalyzer
 
             Size titleSize = TextRenderer.MeasureText(title, titleFont);
             Size subSize = TextRenderer.MeasureText(subtitle, Font);
-            int iconSize = 40;
-            int total = iconSize + 6 + titleSize.Height + subSize.Height;
+            int iconSize = LogicalToDeviceUnits(40);
+            int gap = LogicalToDeviceUnits(6);
+            int total = iconSize + gap + titleSize.Height + subSize.Height;
             int top = (Height - total) / 2;
 
-            DrawFolderIcon(g, new Point((Width - iconSize) / 2, top));
+            DrawFolderIcon(g, new Point((Width - iconSize) / 2, top), iconSize / 40f);
 
-            TextRenderer.DrawText(g, title, titleFont, new Rectangle(0, top + iconSize + 6, Width, titleSize.Height),
+            TextRenderer.DrawText(g, title, titleFont, new Rectangle(0, top + iconSize + gap, Width, titleSize.Height),
                 Theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
-            TextRenderer.DrawText(g, subtitle, Font, new Rectangle(0, top + iconSize + 6 + titleSize.Height, Width, subSize.Height),
+            TextRenderer.DrawText(g, subtitle, Font, new Rectangle(0, top + iconSize + gap + titleSize.Height, Width, subSize.Height),
                 ColorTranslator.FromHtml("#4A4A4A"), TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix);
         }
 
-        private static void DrawFolderIcon(Graphics g, Point origin)
+        /// <summary>
+        /// Draw the folder with a down arrow. It is laid out on a 40 by 40 grid and drawn at the given scale.
+        /// </summary>
+        private static void DrawFolderIcon(Graphics g, Point origin, float scale)
         {
-            PointF P(float x, float y) => new PointF(origin.X + x, origin.Y + y);
+            PointF P(float x, float y) => new PointF(origin.X + x * scale, origin.Y + y * scale);
 
             using (GraphicsPath folder = new GraphicsPath())
             {
                 folder.AddPolygon(new[] { P(4, 9), P(6, 8), P(15, 8), P(18, 12), P(34, 12), P(36, 14), P(36, 32), P(34, 34), P(6, 34), P(4, 32) });
                 using (SolidBrush brush = new SolidBrush(Theme.AccentLight))
-                using (Pen pen = new Pen(Theme.Accent, 1.5f))
+                using (Pen pen = new Pen(Theme.Accent, 1.5f * scale))
                 {
                     g.FillPath(brush, folder);
                     g.DrawPath(pen, folder);
                 }
             }
 
-            using (Pen arrow = new Pen(Theme.Accent, 1.6f))
+            using (Pen arrow = new Pen(Theme.Accent, 1.6f * scale))
             {
                 g.DrawLine(arrow, P(20, 17), P(20, 27));
                 g.DrawLines(arrow, new[] { P(15.5f, 22.5f), P(20, 27), P(24.5f, 22.5f) });
@@ -576,9 +669,9 @@ namespace W6OP.ContestLogAnalyzer
         private string subtitle = "";
         private StepState state = StepState.Available;
         private bool hover;
-        private readonly Font titleFont = new Font("Segoe UI Semibold", 10f);
-        private readonly Font subtitleFont = new Font("Segoe UI", 8.25f);
-        private readonly Font badgeFont = new Font("Segoe UI Semibold", 9f);
+        private Font titleFont;
+        private Font subtitleFont;
+        private Font badgeFont;
 
         public StepButton()
         {
@@ -586,6 +679,30 @@ namespace W6OP.ContestLogAnalyzer
                 | ControlStyles.ResizeRedraw, true);
             Cursor = Cursors.Hand;
             AccessibleRole = AccessibleRole.PushButton;
+            CreateFonts();
+        }
+
+        private void CreateFonts()
+        {
+            titleFont?.Dispose();
+            subtitleFont?.Dispose();
+            badgeFont?.Dispose();
+            titleFont = Theme.ControlFont(Font, "Segoe UI Semibold", 10f);
+            subtitleFont = Theme.ControlFont(Font, "Segoe UI", 8.25f);
+            badgeFont = Theme.ControlFont(Font, "Segoe UI Semibold", 9f);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            CreateFonts();
+            base.OnFontChanged(e);
+            AdjustSize();
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            AdjustSize();
         }
 
         [DefaultValue(1)]
@@ -633,7 +750,7 @@ namespace W6OP.ContestLogAnalyzer
         public override Size GetPreferredSize(Size proposedSize)
         {
             int textWidth = Math.Max(TextRenderer.MeasureText(title, titleFont).Width, TextRenderer.MeasureText(subtitle, subtitleFont).Width);
-            return new Size(12 + 26 + 12 + textWidth + 14, 56);
+            return new Size(LogicalToDeviceUnits(12 + 26 + 12) + textWidth + LogicalToDeviceUnits(14), LogicalToDeviceUnits(56));
         }
 
         protected override void OnMouseEnter(EventArgs e)
@@ -677,7 +794,7 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             Rectangle box = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (GraphicsPath path = Theme.RoundedRect(box, 6))
+            using (GraphicsPath path = Theme.RoundedRect(box, LogicalToDeviceUnits(6)))
             using (SolidBrush brush = new SolidBrush(back))
             using (Pen pen = new Pen(border))
             {
@@ -687,26 +804,30 @@ namespace W6OP.ContestLogAnalyzer
 
             if (Focused && ShowFocusCues)
             {
-                using (Pen focus = new Pen(state == StepState.Current ? Color.White : Theme.Accent, 1.5f) { DashStyle = DashStyle.Dot })
-                using (GraphicsPath path = Theme.RoundedRect(Rectangle.Inflate(box, -3, -3), 4))
+                int focusInset = LogicalToDeviceUnits(3);
+                using (Pen focus = new Pen(state == StepState.Current ? Color.White : Theme.Accent, Theme.Scale(this, 1.5f)) { DashStyle = DashStyle.Dot })
+                using (GraphicsPath path = Theme.RoundedRect(Rectangle.Inflate(box, -focusInset, -focusInset), LogicalToDeviceUnits(4)))
                 {
                     g.DrawPath(focus, path);
                 }
             }
 
-            Rectangle badge = new Rectangle(12, (Height - 26) / 2, 26, 26);
-            using (Pen pen = new Pen(fore, 1.5f))
+            // the badge and its check mark are laid out for 26 pixels at 96 DPI
+            int badgeSize = LogicalToDeviceUnits(26);
+            float unit = badgeSize / 26f;
+            Rectangle badge = new Rectangle(LogicalToDeviceUnits(12), (Height - badgeSize) / 2, badgeSize, badgeSize);
+            using (Pen pen = new Pen(fore, 1.5f * unit))
             {
                 g.DrawEllipse(pen, badge);
 
                 if (state == StepState.Done)
                 {
-                    pen.Width = 1.8f;
+                    pen.Width = 1.8f * unit;
                     g.DrawLines(pen, new[]
                     {
-                        new PointF(badge.X + 8, badge.Y + 13.5f),
-                        new PointF(badge.X + 11.5f, badge.Y + 17),
-                        new PointF(badge.X + 18.5f, badge.Y + 9)
+                        new PointF(badge.X + 8 * unit, badge.Y + 13.5f * unit),
+                        new PointF(badge.X + 11.5f * unit, badge.Y + 17 * unit),
+                        new PointF(badge.X + 18.5f * unit, badge.Y + 9 * unit)
                     });
                 }
             }
@@ -717,15 +838,16 @@ namespace W6OP.ContestLogAnalyzer
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
 
-            int textLeft = badge.Right + 12;
+            int textLeft = badge.Right + LogicalToDeviceUnits(12);
+            int textWidth = Width - textLeft - LogicalToDeviceUnits(6);
             int titleHeight = TextRenderer.MeasureText(title, titleFont).Height;
             int subHeight = TextRenderer.MeasureText("A", subtitleFont).Height;
             int top = (Height - titleHeight - subHeight) / 2;
             Color subColor = state == StepState.Current ? ColorTranslator.FromHtml("#E1ECF7") : state == StepState.Locked ? Theme.TextMuted : Theme.TextSecondary;
 
-            TextRenderer.DrawText(g, title, titleFont, new Rectangle(textLeft, top, Width - textLeft - 6, titleHeight), fore,
+            TextRenderer.DrawText(g, title, titleFont, new Rectangle(textLeft, top, textWidth, titleHeight), fore,
                 TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
-            TextRenderer.DrawText(g, subtitle, subtitleFont, new Rectangle(textLeft, top + titleHeight, Width - textLeft - 6, subHeight), subColor,
+            TextRenderer.DrawText(g, subtitle, subtitleFont, new Rectangle(textLeft, top + titleHeight, textWidth, subHeight), subColor,
                 TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
         }
 
@@ -861,8 +983,8 @@ namespace W6OP.ContestLogAnalyzer
         private class PageStrip : Control
         {
             private readonly PageView owner;
-            private readonly Font selectedFont = new Font("Segoe UI Semibold", 9.75f);
-            private readonly Font normalFont = new Font("Segoe UI", 9.75f);
+            private Font selectedFont;
+            private Font normalFont;
             private int hoverIndex = -1;
 
             public PageStrip(PageView owner)
@@ -870,21 +992,61 @@ namespace W6OP.ContestLogAnalyzer
                 this.owner = owner;
                 SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
                     | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
-                Height = 42;
                 TabStop = true;
                 BackColor = Color.White;
                 AccessibleRole = AccessibleRole.PageTabList;
+                CreateFonts();
+                UpdateHeight();
+            }
+
+            private void CreateFonts()
+            {
+                selectedFont?.Dispose();
+                normalFont?.Dispose();
+                selectedFont = Theme.ControlFont(Font, "Segoe UI Semibold", 9.75f);
+                normalFont = Theme.ControlFont(Font, "Segoe UI", 9.75f);
+            }
+
+            /// <summary>
+            /// 42 pixels at 96 DPI. Set from the font, not by autoscaling, so it is right
+            /// whether or not the window has been scaled yet.
+            /// </summary>
+            private void UpdateHeight()
+            {
+                Height = TextRenderer.MeasureText("Ag", selectedFont).Height + LogicalToDeviceUnits(24);
+            }
+
+            protected override void OnFontChanged(EventArgs e)
+            {
+                CreateFonts();
+                base.OnFontChanged(e);
+                UpdateHeight();
+            }
+
+            protected override void OnDpiChangedAfterParent(EventArgs e)
+            {
+                base.OnDpiChangedAfterParent(e);
+                UpdateHeight();
+            }
+
+            protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+            {
+                // the height comes from UpdateHeight
+                base.ScaleControl(factor, specified & ~BoundsSpecified.Height);
+                UpdateHeight();
             }
 
             private List<Rectangle> TabBounds()
             {
                 List<Rectangle> bounds = new List<Rectangle>();
-                int x = 8;
+                int x = LogicalToDeviceUnits(8);
+                int padding = LogicalToDeviceUnits(24);
+                int gap = LogicalToDeviceUnits(4);
                 foreach (ViewPage page in owner.Pages)
                 {
-                    int w = TextRenderer.MeasureText(page.Text ?? "", selectedFont).Width + 24;
+                    int w = TextRenderer.MeasureText(page.Text ?? "", selectedFont).Width + padding;
                     bounds.Add(new Rectangle(x, 0, w, Height - 1));
-                    x += w + 4;
+                    x += w + gap;
                 }
                 return bounds;
             }
@@ -970,7 +1132,8 @@ namespace W6OP.ContestLogAnalyzer
                     {
                         using (SolidBrush hover = new SolidBrush(ColorTranslator.FromHtml("#F5F5F5")))
                         {
-                            g.FillRectangle(hover, r.X, r.Y + 4, r.Width, r.Height - 8);
+                            int inset = LogicalToDeviceUnits(4);
+                            g.FillRectangle(hover, r.X, r.Y + inset, r.Width, r.Height - 2 * inset);
                         }
                     }
 
@@ -982,12 +1145,14 @@ namespace W6OP.ContestLogAnalyzer
                     {
                         using (SolidBrush accent = new SolidBrush(Theme.Accent))
                         {
-                            g.FillRectangle(accent, r.X + 6, r.Bottom - 2, r.Width - 12, 3);
+                            int side = LogicalToDeviceUnits(6);
+                            int thickness = LogicalToDeviceUnits(3);
+                            g.FillRectangle(accent, r.X + side, r.Bottom + 1 - thickness, r.Width - 2 * side, thickness);
                         }
 
                         if (Focused && ShowFocusCues)
                         {
-                            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(r, -2, -6));
+                            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(r, -LogicalToDeviceUnits(2), -LogicalToDeviceUnits(6)));
                         }
                     }
                 }
