@@ -71,8 +71,25 @@ namespace W6OP.ContestLogAnalyzer
         {
             InitializeComponent();
 
+            UpgradeSettings();
             RestoreWindowBounds();
             FormClosing += MainForm_FormClosing;
+        }
+
+        /// <summary>
+        /// User settings are stored per version, so a new version starts with
+        /// defaults. On the first run of a new version copy the previous
+        /// version's settings forward. UpgradeRequired defaults to true, so it
+        /// is only true when this version has no saved settings yet.
+        /// </summary>
+        private void UpgradeSettings()
+        {
+            if (Properties.Settings.Default.UpgradeRequired)
+            {
+                Properties.Settings.Default.Upgrade();
+                Properties.Settings.Default.UpgradeRequired = false;
+                Properties.Settings.Default.Save();
+            }
         }
 
         /// <summary>
