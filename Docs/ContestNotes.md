@@ -226,6 +226,12 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
    - What happens to a log with no `NAME:` line?
    - Until this is settled the app keeps the first-QSO rule, which still
      catches names that change mid-session (for example `BUDNT4QX`).
+9. **Is the Pre-analysis report used? (2026-12-08)** The Tools button writes
+   a workbook listing every call in the included logs, the names others
+   copied for it and how often (see "Pre-analysis report" above). Until
+   2026-12-08 it left out the first call in sort order. Does the organizer
+   use it, for example to spot busted calls or wrong names before scoring? If
+   not, it could be removed; if so, is there anything they want added?
 
 ## CW Open
 
