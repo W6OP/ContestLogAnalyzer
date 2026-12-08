@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -45,12 +46,35 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// http://stackoverflow.com/questions/4367723/get-enum-from-description-attribute
+        /// Answers already found by GetValueFromDescription(), so the enum's
+        /// attributes are read by reflection only once per description.
+        /// </summary>
+        private static readonly ConcurrentDictionary<(Type, string), object> DescriptionValues = new ConcurrentDictionary<(Type, string), object>();
+
+        /// <summary>
+        /// The enum value whose description (or name) is the text. The answer
+        /// never changes, so it is cached.
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="description"></param>
         /// <returns></returns>
         public static T GetValueFromDescription<T>(string description)
+        {
+            if (description == null)
+            {
+                throw new ArgumentNullException(nameof(description));
+            }
+
+            return (T)DescriptionValues.GetOrAdd((typeof(T), description), key => FindValueFromDescription<T>(key.Item2));
+        }
+
+        /// <summary>
+        /// http://stackoverflow.com/questions/4367723/get-enum-from-description-attribute
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="description"></param>
+        /// <returns></returns>
+        private static T FindValueFromDescription<T>(string description)
         {
             var type = typeof(T);
             if (!type.IsEnum)

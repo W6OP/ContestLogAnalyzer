@@ -68,6 +68,46 @@ Code: `LogProcessor.AnalyzeHeader()` and `LogProcessor.CheckHeaderValues()`
 (AnalysisEngine), `ContestLog.HeaderProblems` and `ContestLog.HeaderNotes`
 (Cabrillo).
 
+## Performance
+
+### How to measure
+
+Time the work before and after a change, and check the results did not
+change. Use a small harness that loads a folder of logs through
+`LogProcessor.BuildContestLog()` the way the app does, times it and writes
+every header field and QSO of every log to a text file, so two builds can be
+compared with `diff`. Use the 2026 Session 3 logs (282 logs).
+
+### Header reading (2026-12-08)
+
+Before, each header field searched the whole file with its own LINQ query
+(about 25 passes over every line, QSO lines included), and each category
+value was looked up in its enum by reflection every time.
+
+Now:
+
+- `CabrilloFile.Read()` (AnalysisEngine) sorts the lines in one pass: the
+  first line of each header tag, the `OPERATORS:` lines, and the QSO and
+  X-QSO lines.
+- `LogHeader` (Cabrillo) is read only: every property is set by its
+  constructor in `LogProcessor.BuildHeader()` and never changes after.
+- The name a log sends moved from `LogHeader.NameSent`, which used to be
+  overwritten with the first QSO's name, to `ContestLog.NameSent`.
+  `LogHeader.NameSent` is now only the `Name Sent:` header line.
+- `HeaderIsValid` was removed: a log with an invalid header is never loaded.
+- `Utility.GetValueFromDescription()` caches each answer.
+- Header tags are matched ignoring case, as the header checks already did.
+  A lowercase `category-band:` line used to be ignored.
+
+| Session 3, 282 logs | Before | After |
+|---|---|---|
+| Header processing | 74 ms | 23 ms |
+| Whole load | about 2.0 s | about 1.9 s |
+
+Every header field and QSO of all 282 logs came out the same. The header was
+under 4% of the load, so the remaining load time is in reading the QSOs and
+building the dictionaries: that is where to look next.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):

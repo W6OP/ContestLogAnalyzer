@@ -50,7 +50,7 @@ namespace W6OP.ContestLogAnalyzer
         private void DisplayHeader()
         {
             LabelOperatorCall.Text = _ContestLog.LogHeader.OperatorCallSign;
-            TextBoxOperator.Text = _ContestLog.LogHeader.NameSent;
+            TextBoxOperator.Text = _ContestLog.NameSent;
             TextBoxAssisted.Text = _ContestLog.LogHeader.Assisted.ToString();
             TextBoxStation.Text = _ContestLog.LogHeader.Station.ToString();
             TextBoxBand.Text = _ContestLog.LogHeader.Band.ToString();

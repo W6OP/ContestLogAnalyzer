@@ -161,13 +161,13 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="contestLog"></param>
         /// <param name="lineList"></param>
         /// <param name="isVersion3">Cabrillo 3 uses CATEGORY-OPERATOR:, Cabrillo 2 uses CATEGORY:</param>
-        private void CheckHeaderValues(ContestLog contestLog, List<string> lineList, bool isVersion3)
+        private void CheckHeaderValues(ContestLog contestLog, CabrilloFile file, bool isVersion3)
         {
             contestLog.HeaderProblems = new List<string>();
             contestLog.HeaderNotes = new List<string>();
 
-            CheckHeaderValue(contestLog, lineList, isVersion3 ? "CATEGORY-OPERATOR:" : "CATEGORY:", ValidOperatorCategories);
-            CheckHeaderValue(contestLog, lineList, "CATEGORY-ASSISTED:", ValidAssistedValues);
+            CheckHeaderValue(contestLog, file, isVersion3 ? "CATEGORY-OPERATOR:" : "CATEGORY:", ValidOperatorCategories);
+            CheckHeaderValue(contestLog, file, "CATEGORY-ASSISTED:", ValidAssistedValues);
 
             string name = contestLog.LogHeader.PrimaryName;
             if (name == "NONE" || name == "UNKNOWN" || name == "[BLANK]")
@@ -192,9 +192,9 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Flag one header line when it is present, has a value and the value is not valid.
         /// </summary>
-        private static void CheckHeaderValue(ContestLog contestLog, List<string> lineList, string tag, HashSet<string> validValues)
+        private static void CheckHeaderValue(ContestLog contestLog, CabrilloFile file, string tag, HashSet<string> validValues)
         {
-            string line = lineList.FirstOrDefault(l => l.StartsWith(tag, StringComparison.OrdinalIgnoreCase));
+            string line = file.Line(tag);
 
             if (line == null)
             {
@@ -211,125 +211,70 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// LINQ SAMPLES
-        /// http://code.msdn.microsoft.com/101-LINQ-Samples-3fb9811b
-        /// 
-        /// THERE ARE SOME ITEMS MISSING
-        /// DATE, TIME
-        /// TIME OFF
-        /// 
+        /// Build the header from the header lines found by CabrilloFile.Read().
+        /// A missing line gets its default value.
+        ///
         /// NOTE: CATEGORY defaults to SINGLE-OP instead of UNKNOWN because Alan (for CWOPEN) doesn't care if it is specified wrong. CWOPEN is always SINGLE_OP
         /// </summary>
-        /// <param name="lineList"></param>
-        /// <param name="match"></param>
-        private LogHeader BuildHeaderV2(List<string> lineList, string logFileName)
+        /// <param name="file"></param>
+        /// <param name="logFileName"></param>
+        /// <param name="version">START-OF-LOG: value</param>
+        /// <param name="isVersion3">Cabrillo 3 uses CATEGORY-OPERATOR: and has ADDRESS- lines, Cabrillo 2 uses CATEGORY:</param>
+        private LogHeader BuildHeader(CabrilloFile file, string logFileName, string version, bool isVersion3)
         {
-            IEnumerable<LogHeader> logHeader = null;
-            string prefix = string.Empty;
-            string suffix = string.Empty;
+            string callSign = ParseCallSign(HeaderValue(file, "CALLSIGN:", "UNKNOWN"), out string prefix, out string suffix).ToUpper();
+            string operatorCategory = RawHeaderValue(file, isVersion3 ? "CATEGORY-OPERATOR:" : "CATEGORY:", "SINGLE-OP").ToUpper();
+            string contestHeader = file.ContestLine == null ? null : ContestDetector.ReadContestHeader(new[] { file.ContestLine });
+            // some guys do score as 52,000
+            string claimedScore = HeaderValue(file, "CLAIMED-SCORE:", "0").Replace(",", "");
 
-            try
-            {
-                logHeader =
-                    from line in lineList
-                    select new LogHeader()
-                    {
-                        // NEED StringComparer.CurrentCultureIgnoreCase ???
-                        LogFileName = logFileName,
-                        Version = lineList.Where(l => l.StartsWith("START-OF-LOG:")).FirstOrDefault().Substring(13).Trim(),
-                        Location = lineList.Where(l => l.StartsWith("LOCATION:")).DefaultIfEmpty("LOCATION: UNKNOWN").First().Substring(9).Trim(),
-                        OperatorCallSign = ParseCallSign(CheckForNull(lineList.Where(l => l.StartsWith("CALLSIGN:")).DefaultIfEmpty("CALLSIGN: UNKNOWN").First(), 9, "UNKNOWN"), out prefix, out suffix).ToUpper(),
-                        OperatorPrefix = prefix,
-                        OperatorSuffix = suffix,
-                        OperatorCategory = Utility.GetValueFromDescription<CategoryOperator>(lineList.Where(l => l.StartsWith("CATEGORY:")).DefaultIfEmpty("CATEGORY: SINGLE-OP").First().Substring(9).Trim().ToUpper()),
-                        // this is for when the CATEGORY-ASSISTED: is missing or has no value
-                        Assisted = Utility.GetValueFromDescription<CategoryAssisted>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-ASSISTED:")).DefaultIfEmpty("CATEGORY-ASSISTED: ASSISTED").First(), 18, "ASSISTED")),   //.Substring(18).Trim().ToUpper()),
-                        Band = Utility.GetValueFromDescription<QSOBand>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-BAND:")).DefaultIfEmpty("CATEGORY-BAND: ALL").First(), 14, "ALL")),
-                        Power = Utility.GetValueFromDescription<CategoryPower>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-POWER:")).DefaultIfEmpty("CATEGORY-POWER: HIGH").First(), 15, "HIGH")),
-                        Mode = Utility.GetValueFromDescription<QSOMode>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-MODE:")).DefaultIfEmpty("CATEGORY-MODE: MIXED").First(), 14, "MIXED")),
-                        Station = Utility.GetValueFromDescription<CategoryStation>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-STATION:")).DefaultIfEmpty("CATEGORY-STATION: UNKNOWN").First(), 17, "UNKNOWN")),
-                        Transmitter = Utility.GetValueFromDescription<CategoryTransmitter>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-TRANSMITTER:")).DefaultIfEmpty("CATEGORY-TRANSMITTER: UNKNOWN").First(), 21, "UNKNOWN")),
-                        ClaimedScore = Convert.ToInt32(CheckForNumeric(CheckForNull(lineList.Where(l => l.StartsWith("CLAIMED-SCORE:")).DefaultIfEmpty("CLAIMED-SCORE: 0").First(), 14, "0"))),
-                        Club = CheckForNull(lineList.Where(l => l.StartsWith("CLUB:")).DefaultIfEmpty("CLUB: NONE").First(), 5, "NONE"),
-                        Contest = ContestDetector.ParseContest(ContestDetector.ReadContestHeader(lineList)),
-                        CreatedBy = CheckForNull(lineList.Where(l => l.StartsWith("CREATED-BY:")).DefaultIfEmpty("CREATED-BY: NONE").First(), 11, "NONE"),
-                        PrimaryName = CheckForNull(lineList.Where(l => l.StartsWith("NAME:")).DefaultIfEmpty("NAME: NONE").First(), 5, "NONE"),
-                        NameSent = CheckForNull(lineList.Where(l => l.StartsWith("Name Sent:")).DefaultIfEmpty("Name Sent: NONE").First(), 10, "NONE"),
-                        // need to work on address
-                        Operators = lineList.Where(l => l.StartsWith("OPERATORS:")).ToList(),
-                        SoapBox = CheckForNull(lineList.Where(l => l.StartsWith("SOAPBOX:")).DefaultIfEmpty("SOAPBOX:").First(), 8, ""),
-                    };
-            }
-            catch (Exception ex)
-            {
-                string a = ex.Message;
-                throw;
-            }
-
-            return logHeader.FirstOrDefault();
+            return new LogHeader(
+                logFileName: logFileName,
+                version: version,
+                location: RawHeaderValue(file, "LOCATION:", "UNKNOWN"),
+                qth: isVersion3 ? RawHeaderValue(file, "ADDRESS-STATE-PROVINCE:", "") : null,
+                country: isVersion3 ? RawHeaderValue(file, "ADDRESS-COUNTRY:", "") : null,
+                operatorCallSign: callSign,
+                operatorPrefix: prefix,
+                operatorSuffix: suffix,
+                operatorCategory: Utility.GetValueFromDescription<CategoryOperator>(operatorCategory),
+                // this is for when the CATEGORY-ASSISTED: is missing or has no value
+                assisted: Utility.GetValueFromDescription<CategoryAssisted>(HeaderValue(file, "CATEGORY-ASSISTED:", "ASSISTED")),
+                band: Utility.GetValueFromDescription<QSOBand>(HeaderValue(file, "CATEGORY-BAND:", "ALL")),
+                power: Utility.GetValueFromDescription<CategoryPower>(HeaderValue(file, "CATEGORY-POWER:", "HIGH")),
+                mode: Utility.GetValueFromDescription<QSOMode>(HeaderValue(file, "CATEGORY-MODE:", "MIXED")),
+                station: Utility.GetValueFromDescription<CategoryStation>(HeaderValue(file, "CATEGORY-STATION:", "UNKNOWN")),
+                transmitter: Utility.GetValueFromDescription<CategoryTransmitter>(HeaderValue(file, "CATEGORY-TRANSMITTER:", "UNKNOWN")),
+                claimedScore: CheckForNumeric(claimedScore.Length == 0 ? "0" : claimedScore),
+                club: HeaderValue(file, "CLUB:", "NONE"),
+                contest: ContestDetector.ParseContest(contestHeader),
+                createdBy: HeaderValue(file, "CREATED-BY:", "NONE"),
+                primaryName: HeaderValue(file, "NAME:", "NONE"),
+                // always NONE in Cabrillo 3
+                nameSent: HeaderValue(file, "Name Sent:", "NONE"),
+                // need to work on address
+                operators: file.OperatorLines.ToArray(),
+                soapBox: HeaderValue(file, "SOAPBOX:", ""));
         }
 
         /// <summary>
-        /// LINQ SAMPLES
-        /// http://code.msdn.microsoft.com/101-LINQ-Samples-3fb9811b
-        /// 
-        /// THERE ARE SOME ITEMS MISSING
-        /// DATE, TIME
-        /// TIME OFF
-        /// 
-        /// NOTE: CATEGORY defaults to SINGLE-OP instead of UNKNOWN because Alan (for CWOPEN) doesn't care if it is specified wrong. CWOPEN is always SINGLE_OP
+        /// The value of a header line, trimmed and upper case, or the default
+        /// when the line is missing or has no value.
         /// </summary>
-        /// <param name="lineList"></param>
-        /// <param name="match"></param>
-        private LogHeader BuildHeaderV3(List<string> lineList, string logFileName)
+        private string HeaderValue(CabrilloFile file, string tag, string defaultValue)
         {
-            IEnumerable<LogHeader> logHeader = null;
-            string prefix = string.Empty;
-            string suffix = string.Empty;
+            string line = file.Line(tag);
+            return line == null ? defaultValue : CheckForNull(line, tag.Length, defaultValue);
+        }
 
-            try
-            {
-                logHeader =
-                from line in lineList
-                select new LogHeader()
-                {
-                    // NEED StringComparer.CurrentCultureIgnoreCase ???
-                    LogFileName = logFileName,
-                    Version = lineList.Where(l => l.StartsWith("START-OF-LOG:")).FirstOrDefault().Substring(13).Trim(),
-                    Location = lineList.Where(l => l.StartsWith("LOCATION:")).DefaultIfEmpty("LOCATION: UNKNOWN").First().Substring(9).Trim(),
-                    QTH = lineList.Where(l => l.StartsWith("ADDRESS-STATE-PROVINCE:")).DefaultIfEmpty("ADDRESS-STATE-PROVINCE: ").First().Substring(23).Trim(),
-                    Country = lineList.Where(l => l.StartsWith("ADDRESS-COUNTRY:")).DefaultIfEmpty("ADDRESS-COUNTRY: ").First().Substring(16).Trim(),
-                    OperatorCallSign = ParseCallSign(CheckForNull(lineList.Where(l => l.StartsWith("CALLSIGN:")).DefaultIfEmpty("CALLSIGN: UNKNOWN").First(), 9, "UNKNOWN"), out prefix, out suffix).ToUpper(),
-                    OperatorPrefix = prefix,
-                    OperatorSuffix = suffix,
-                    OperatorCategory = Utility.GetValueFromDescription<CategoryOperator>(lineList.Where(l => l.StartsWith("CATEGORY-OPERATOR:")).DefaultIfEmpty("CATEGORY-OPERATOR: SINGLE-OP").First().Substring(18).Trim().ToUpper()),
-                    // this is for when the CATEGORY-ASSISTED: is missing or has no value
-                    Assisted = Utility.GetValueFromDescription<CategoryAssisted>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-ASSISTED:")).DefaultIfEmpty("CATEGORY-ASSISTED: ASSISTED").First(), 18, "ASSISTED")),
-                    Band = Utility.GetValueFromDescription<QSOBand>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-BAND:")).DefaultIfEmpty("CATEGORY-BAND: ALL").First(), 14, "ALL")),
-                    Power = Utility.GetValueFromDescription<CategoryPower>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-POWER:")).DefaultIfEmpty("CATEGORY-POWER: HIGH").First(), 15, "HIGH")),
-                    Mode = Utility.GetValueFromDescription<QSOMode>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-MODE:")).DefaultIfEmpty("CATEGORY-MODE: MIXED").First(), 14, "MIXED")),
-                    Station = Utility.GetValueFromDescription<CategoryStation>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-STATION:")).DefaultIfEmpty("CATEGORY-STATION: UNKNOWN").First(), 17, "UNKNOWN")),
-                    Transmitter = Utility.GetValueFromDescription<CategoryTransmitter>(CheckForNull(lineList.Where(l => l.StartsWith("CATEGORY-TRANSMITTER:")).DefaultIfEmpty("CATEGORY-TRANSMITTER: UNKNOWN").First(), 21, "UNKNOWN")),
-                    ClaimedScore = Convert.ToInt32(CheckForNumeric(CheckForNull(lineList.Where(l => l.StartsWith("CLAIMED-SCORE:")).DefaultIfEmpty("CLAIMED-SCORE: 0").First().Replace(",", ""), 14, "0"))), // some guys do score as 52,000
-                    Club = CheckForNull(lineList.Where(l => l.StartsWith("CLUB:")).DefaultIfEmpty("CLUB: NONE").First(), 5, "NONE"),
-                    Contest = ContestDetector.ParseContest(ContestDetector.ReadContestHeader(lineList)),
-                    CreatedBy = CheckForNull(lineList.Where(l => l.StartsWith("CREATED-BY:")).DefaultIfEmpty("CREATED-BY: NONE").First(), 11, "NONE"),
-                    PrimaryName = CheckForNull(lineList.Where(l => l.StartsWith("NAME:")).DefaultIfEmpty("NAME: NONE").First(), 5, "NONE"),
-                    // NameSent will always be NONE
-                    NameSent = CheckForNull(lineList.Where(l => l.StartsWith("Name Sent:")).DefaultIfEmpty("Name Sent: NONE").First(), 10, "NONE"),
-                    // need to work on address
-                    Operators = lineList.Where(l => l.StartsWith("OPERATORS:")).ToList(),
-                    SoapBox = CheckForNull(lineList.Where(l => l.StartsWith("SOAPBOX:")).DefaultIfEmpty("SOAPBOX:").First(), 8, ""),
-                };
-
-            }
-            catch (Exception ex)
-            {
-                string a = ex.Message;
-                throw;
-            }
-
-            return logHeader.FirstOrDefault();
+        /// <summary>
+        /// The value of a header line, trimmed but not upper case. An empty value
+        /// stays empty; the default is only used when the line is missing.
+        /// </summary>
+        private static string RawHeaderValue(CabrilloFile file, string tag, string defaultValue)
+        {
+            string line = file.Line(tag);
+            return line == null ? defaultValue : line.Substring(tag.Length).Trim();
         }
 
         #endregion
@@ -369,23 +314,20 @@ namespace W6OP.ContestLogAnalyzer
                             break;
                     }
 
-                    lineList = File.ReadAllLines(fullName).Select(i => i.ToString()).ToList();
+                    // one pass sorts the header, QSO and X-QSO lines
+                    CabrilloFile cabrilloFile = CabrilloFile.Read(File.ReadAllLines(fullName));
 
                     try
                     {
-                        contestLog = ProcessHeader(contestLog, lineList, fileInfo);
+                        contestLog = ProcessHeader(contestLog, cabrilloFile, fileInfo);
                     }
                     catch (Exception)
                     {
                         throw new ContestLogException(fullName);
                     }
 
-                    // Find DUPES in list
-                    //http://stackoverflow.com/questions/454601/how-to-count-duplicates-in-list-with-linq
-
-                    // this statement says to copy all QSO lines
-                    lineListX = lineList.Where(x => (x.IndexOf("XQSO:", 0) != -1) || (x.IndexOf("X-QSO:", 0) != -1)).ToList();
-                    lineList = lineList.Where(x => (x.IndexOf("QSO:", 0) != -1) && (x.IndexOf("XQSO:", 0) == -1) && (x.IndexOf("X-QSO:", 0) == -1)).ToList();
+                    lineListX = cabrilloFile.XQSOLines;
+                    lineList = cabrilloFile.QSOLines;
 
                     // collect regular QSOs
                     contestLog.QSOCollection = CollectQSOs(lineList, session);
@@ -773,10 +715,10 @@ namespace W6OP.ContestLogAnalyzer
                 contestLog.IsCheckLog = true;
             }
 
-            if (contestLog.LogHeader.NameSent == "NONE")
-            {
-                contestLog.LogHeader.NameSent = contestLog.QSOCollection[0].OperatorName;
-            }
+            // Cabrillo 3 has no "Name Sent:" line, so the name comes from the first QSO
+            contestLog.NameSent = contestLog.LogHeader.NameSent == "NONE"
+                ? contestLog.QSOCollection[0].OperatorName.ToUpper()
+                : contestLog.LogHeader.NameSent;
 
             if (contestLog.OperatorName.ToUpper() == "NAME")
             {
@@ -918,48 +860,40 @@ namespace W6OP.ContestLogAnalyzer
         /// Process and build the log header.
         /// </summary>
         /// <param name="contestLog"></param>
-        /// <param name="lineList"></param>
+        /// <param name="file"></param>
         /// <param name="fileInfo"></param>
         /// <returns></returns>
-        private ContestLog ProcessHeader(ContestLog contestLog, List<string> lineList, FileInfo fileInfo)
+        private ContestLog ProcessHeader(ContestLog contestLog, CabrilloFile file, FileInfo fileInfo)
         {
             string fullName = fileInfo.FullName;
-            string fileName = fileInfo.Name;
-            string version = null;
             string reason = "Unable to build valid header. Check the Inspect folder for details." + Environment.NewLine;
 
             FailReason = reason;
 
-            version = lineList.Where(l => l.StartsWith("START-OF-LOG:")).FirstOrDefault().Substring(13).Trim();
-
-            // build the header for the version of the log
-            if (version != null && version.Length > 2)
+            string versionLine = file.Line("START-OF-LOG:");
+            if (versionLine == null)
             {
-                if (version.Substring(0, 1) == "2")
-                {
-                    // this is probably obsolete
-                    contestLog.LogHeader = BuildHeaderV2(lineList, fullName);
-                }
-
-                if (version.Substring(0, 1) == "3")
-                {
-                    contestLog.LogHeader = BuildHeaderV3(lineList, fullName);
-                }
+                throw new ContestLogException(fullName);
             }
-            else
+
+            string version = versionLine.Substring(13).Trim();
+
+            // build the header for the version of the log; a short version is
+            // assumed to be version 2 - this is just for the CWOPEN
+            char major = version.Length > 2 ? version[0] : '2';
+            bool isVersion3 = major == '3';
+
+            if (major == '2' || major == '3')
             {
-                // Assume version 2 - this is just for the CWOPEN
-                contestLog.LogHeader = BuildHeaderV2(lineList, fullName);
+                contestLog.LogHeader = BuildHeader(file, fullName, version, isVersion3);
             }
 
             // make sure minimum amout of information is correct
             if (contestLog.LogHeader != null && AnalyzeHeader(contestLog, out reason) == true)
             {
-                contestLog.LogHeader.HeaderIsValid = true;
                 FailReason = "Check the Inspect folder for details." + Environment.NewLine;
 
-                bool isVersion3 = version != null && version.Length > 2 && version.Substring(0, 1) == "3";
-                CheckHeaderValues(contestLog, lineList, isVersion3);
+                CheckHeaderValues(contestLog, file, isVersion3);
             }
             else
             {

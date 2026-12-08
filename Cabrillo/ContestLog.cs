@@ -34,6 +34,12 @@ namespace W6OP.ContestLogAnalyzer
         public string OperatorName { get; set; }
 
         /// <summary>
+        /// The name the log sends: the header's "Name Sent:" line, or the first
+        /// QSO's name when there is none (always in Cabrillo 3).
+        /// </summary>
+        public string NameSent { get; set; }
+
+        /// <summary>
         /// Call sign of station.
         /// </summary>
         public string Station { get; set; }

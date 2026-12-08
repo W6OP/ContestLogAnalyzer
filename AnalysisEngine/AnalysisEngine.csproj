@@ -67,6 +67,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CabrilloFile.cs" />
     <Compile Include="ContestDetector.cs" />
     <Compile Include="CWOpenAnalyzer.cs" />
     <Compile Include="HPQAnalyzer.cs" />

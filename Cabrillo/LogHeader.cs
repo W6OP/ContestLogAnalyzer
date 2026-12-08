@@ -1,209 +1,133 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace W6OP.ContestLogAnalyzer
 {
     /// <summary>
-    /// Represents the header of a Cabrillo log file.
+    /// The header of a Cabrillo log. It is read once when the log is loaded
+    /// (LogProcessor.BuildHeader) and never changes after that, so every
+    /// property is read only and set by the constructor.
     /// </summary>
     [Serializable()]
-    public class LogHeader
+    public sealed class LogHeader
     {
+        public LogHeader(
+            string logFileName,
+            string version,
+            string location,
+            string qth,
+            string country,
+            string operatorCallSign,
+            string operatorPrefix,
+            string operatorSuffix,
+            CategoryOperator operatorCategory,
+            CategoryAssisted assisted,
+            QSOBand band,
+            CategoryPower power,
+            QSOMode mode,
+            CategoryStation station,
+            CategoryTransmitter transmitter,
+            int claimedScore,
+            string club,
+            ContestName contest,
+            string createdBy,
+            string primaryName,
+            string nameSent,
+            IReadOnlyList<string> operators,
+            string soapBox)
+        {
+            LogFileName = logFileName;
+            Version = version;
+            Location = location;
+            QTH = qth;
+            Country = country;
+            OperatorCallSign = operatorCallSign;
+            OperatorPrefix = operatorPrefix;
+            OperatorSuffix = operatorSuffix;
+            OperatorCategory = operatorCategory;
+            Assisted = assisted;
+            Band = band;
+            Power = power;
+            Mode = mode;
+            Station = station;
+            Transmitter = transmitter;
+            ClaimedScore = claimedScore;
+            Club = club;
+            Contest = contest;
+            CreatedBy = createdBy;
+            PrimaryName = primaryName;
+            NameSent = nameSent;
+            Operators = operators ?? Array.Empty<string>();
+            SoapBox = soapBox;
+        }
+
+        public string LogFileName { get; }
+
         /// <summary>
-        /// Indicates if the log has passed validation and can be analysed.
+        /// START-OF-LOG: value, for example 3.0.
         /// </summary>
-        private bool _HeaderIsValid;
-        public bool HeaderIsValid
-        {
-            get { return _HeaderIsValid; }
-            set { _HeaderIsValid = value; }
-        }
+        public string Version { get; }
 
-        private string _LogFileName;
-        public string LogFileName
-        {
-            get { return _LogFileName; }
-            set { _LogFileName = value; }
-        }
-
-        private string _Version;
-        public string Version
-        {
-            get { return _Version; }
-            set { _Version = value; }
-        }
+        public string Location { get; }
 
         /// <summary>
-        /// The operaor or log owner call sign stripped of a prefix or suffix.
+        /// ADDRESS-STATE-PROVINCE: (Cabrillo 3 only).
         /// </summary>
-        public string OperatorCallSign { get; set; }
+        public string QTH { get; }
 
         /// <summary>
-        /// The operator call sign prefix if it exists (HQP).
+        /// ADDRESS-COUNTRY: (Cabrillo 3 only).
         /// </summary>
-        public string OperatorPrefix { get; set; }
+        public string Country { get; }
+
+        public string OperatorCallSign { get; }
+
+        public string OperatorPrefix { get; }
+
+        public string OperatorSuffix { get; }
+
+        public CategoryOperator OperatorCategory { get; }
+
+        public CategoryAssisted Assisted { get; }
+
+        public QSOBand Band { get; }
+
+        public QSOMode Mode { get; }
+
+        public CategoryPower Power { get; }
+
+        public CategoryStation Station { get; }
+
+        public CategoryTransmitter Transmitter { get; }
+
+        public int ClaimedScore { get; }
+
+        public string Club { get; }
+
+        public ContestName Contest { get; }
+
+        public string CreatedBy { get; }
 
         /// <summary>
-        /// The operator call sign suffix if it exists (HQP).
+        /// NAME: value, usually the operator's full name. NONE when missing.
         /// </summary>
-        public string OperatorSuffix { get; set; }
+        public string PrimaryName { get; }
 
-        private CategoryAssisted _Assisted;
-        public CategoryAssisted Assisted
-        {
-            get { return _Assisted; }
-            set { _Assisted = value; }
-        }
+        /// <summary>
+        /// The "Name Sent:" header line, NONE when missing (always in Cabrillo 3).
+        /// The name the log actually sends is ContestLog.NameSent.
+        /// </summary>
+        public string NameSent { get; }
 
-        private QSOBand _Band;
-        public QSOBand Band
-        {
-            get { return _Band; }
-            set { _Band = value; }
-        }
+        /// <summary>
+        /// Every OPERATORS: line, whole.
+        /// </summary>
+        public IReadOnlyList<string> Operators { get; }
 
-        private QSOMode _Mode;
-        public QSOMode Mode
-        {
-            get { return _Mode; }
-            set { _Mode = value; }
-        }
-
-        private CategoryOperator _OperatorCategory;
-        public CategoryOperator OperatorCategory
-        {
-            get { return _OperatorCategory; }
-            set { _OperatorCategory = value; }
-        }
-
-        private CategoryPower _Power;
-        public CategoryPower Power
-        {
-            get { return _Power; }
-            set { _Power = value; }
-        }
-
-        private CategoryStation _Station;
-        public CategoryStation Station
-        {
-            get { return _Station; }
-            set { _Station = value; }
-        }
-
-        //private CategoryTime _TimePeriod;
-        //public CategoryTime TimePeriod
-        //{
-        //    get { return _TimePeriod; }
-        //    set { _TimePeriod = value; }
-        //}
-
-        private CategoryTransmitter _Transmitter;
-        public CategoryTransmitter Transmitter
-        {
-            get { return _Transmitter; }
-            set { _Transmitter = value; }
-        }
-
-
-        //private CategoryOverlay _Overlay;
-        //public CategoryOverlay Overlay
-        //{
-        //    get { return _Overlay; }
-        //    set { _Overlay = value; }
-        //}
-
-        private int _ClaimedScore;
-        public int ClaimedScore
-        {
-            get { return _ClaimedScore; }
-            set { _ClaimedScore = value; }
-        }
-
-        private string _Club;
-        public string Club
-        {
-            get { return _Club; }
-            set { _Club = value; }
-        }
-
-        private ContestName _Contest;
-        public ContestName Contest
-        {
-            get { return _Contest; }
-            set { _Contest = value; }
-        }
-
-        private string _CreatedBy;
-        public string CreatedBy
-        {
-            get { return _CreatedBy; }
-            set { _CreatedBy = value; }
-        }
-
-        //private string _EmailAddress;
-        //public string EmailAddress
-        //{
-        //    get { return _EmailAddress; }
-        //    set { _EmailAddress = value; }
-        //}
-
-        public string QTH { get; set; }
-
-        public string Country { get; set; }
-
-        private string _Location;
-        public string Location
-        {
-            get { return _Location; }
-            set { _Location = value; }
-        }
-
-        private string _PrimaryName;
-        public string PrimaryName
-        {
-            get { return _PrimaryName; }
-            set { _PrimaryName = value; }
-        }
-
-        private string _NameSent;
-        public string NameSent
-        {
-            get { return _NameSent.ToUpper(); }
-            set { _NameSent = value; }
-        }
-
-        //private Address _PostalAddress;
-        //public Address PostalAddress
-        //{
-        //    get { return _PostalAddress; }
-        //    set { _PostalAddress = value; }
-        //}
-
-        private List<string> _Operators;
-        public List<string> Operators
-        {
-            get { return _Operators; }
-            set { _Operators = value; }
-        }
-
-        //private DateTime _OffTime;
-        //public DateTime OffTime
-        //{
-        //    get { return _OffTime; }
-        //    set { _OffTime = value; }
-        //}
-
-        private string _SoapBox;
-        public string SoapBox
-        {
-            get { return _SoapBox; }
-            set { _SoapBox = value; }
-        }
-
-
+        /// <summary>
+        /// The first SOAPBOX: line's value.
+        /// </summary>
+        public string SoapBox { get; }
 
     } // end class
 }
@@ -227,5 +151,5 @@ ADDRESS: 205 W Vinegar Valley Rd
 ADDRESS: Friendsville, TN  37737-2435
 ADDRESS: USA
 OPERATORS: K1GU
-SOAPBOX: 
+SOAPBOX:
 */
