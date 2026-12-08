@@ -1394,6 +1394,14 @@ namespace W6OP.ContestLogAnalyzer
                 return "Correct the logs marked in red and reload, or uncheck Include on Log status to leave them out.";
             }
 
+            int needReview = LogEntries.Count(l => l.Kind == LogEntryKind.Loaded && l.Included && l.Log != null && l.Log.NeedsReview);
+            if (needReview > 0)
+            {
+                return needReview.ToString() + (needReview == 1 ? " log needs" : " logs need")
+                    + " review: the sent name is not consistent. Uncheck Include on Log status to leave "
+                    + (needReview == 1 ? "it" : "them") + " out, or correct the log from the Review folder, copy it to the log folder and reload.";
+            }
+
             if (!IncludedLogs().Any())
             {
                 return "No logs are included. Check Include for at least one loaded log.";

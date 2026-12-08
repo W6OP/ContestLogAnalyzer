@@ -12,10 +12,12 @@ or a decision changes.
    **Include** check box.
 2. **Read the notes on Log status.** A log with a problem is shown in amber or
    red with a note. Logs the app could not read are excluded automatically and a
-   copy is placed in the **Inspect** folder. Logs that need review stay included
+   copy is placed in the **Inspect** folder. Logs that need review stay checked
    and a copy is placed in the **Review** folder.
-3. **Decide about each flagged log.** The app does not decide. The contest
-   manager either:
+3. **Decide about each flagged log.** The app does not decide, but **Start log
+   analysis** stays disabled while a log with a header problem (red) or a log
+   that needs review is checked (2026-12-08). Out-of-session QSOs do not block
+   analysis; those QSOs get no credit. The contest manager either:
    - unchecks **Include** to leave the log out, or
    - opens the copy in the Review folder, corrects one or more entries, copies
      the corrected log into the input folder and clicks the **Reload** button
@@ -57,10 +59,12 @@ How the app applies it:
 - Every in-session QSO, X-QSOs included, is compared with that name, ignoring
   case and surrounding spaces.
 - The `Name Sent:` header line is not used for this check.
-- A log that fails the check is still loaded, included and scored. Log status
+- A log that fails the check is still loaded and stays checked. Log status
   shows `Sent name not consistent: first QSO sent <name>, <n> QSOs sent <other
   names>. Copy placed in Review`. The Review folder gets a copy of the log and a
   `<log>.txt` file listing the QSOs that sent a different name.
+- Analysis cannot start while such a log is checked (2026-12-08). The contest
+  manager unchecks it, or corrects it and reloads.
 
 Code: `LogProcessor.CheckSentNameConsistency()` (AnalysisEngine),
 `ContestLog.NeedsReview` (Cabrillo), `MainForm.SentNameNote()` and
