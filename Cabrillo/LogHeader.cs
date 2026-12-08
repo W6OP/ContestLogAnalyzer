@@ -34,8 +34,10 @@ namespace W6OP.ContestLogAnalyzer
             string primaryName,
             string nameSent,
             IReadOnlyList<string> operators,
-            string soapBox)
+            string soapBox,
+            string callSignAsSent = null)
         {
+            CallSignAsSent = callSignAsSent ?? operatorCallSign;
             LogFileName = logFileName;
             Version = version;
             Location = location;
@@ -81,6 +83,9 @@ namespace W6OP.ContestLogAnalyzer
         public string Country { get; }
 
         public string OperatorCallSign { get; }
+        // The CALLSIGN: line as written, upper case, before any prefix or suffix is
+        // removed (WD6T/KH6 where OperatorCallSign is WD6T).
+        public string CallSignAsSent { get; }
 
         public string OperatorPrefix { get; }
 

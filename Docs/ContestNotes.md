@@ -464,7 +464,22 @@ From checking the 2026 scores against the rules above (218 logs).
 3. **One operator, two logs: WD6T.** WD6T sent a California log (`WD6T`,
    12 QSOs) and a Hawai'i log (`WD6T/KH6`, 377 QSOs). The app scores both
    separately: as a mainland station and as a Hawai'i station. Both have the
-   log owner `WD6T`, so the reject report for one overwrites the other's
-   `WD6T.rpt`; that is a bug to fix either way. Are two logs from one
-   operator allowed, and should they be scored separately, combined, or
-   should only one count?
+   log owner `WD6T`, so the reject report for one used to overwrite the
+   other's `WD6T.rpt` (fixed, see below). Are two logs from one operator
+   allowed, and should they be scored separately, combined, or should only
+   one count?
+
+### Reject reports for two logs with one owner (2026-12-08)
+
+Reject reports are named after the log owner, the call without any "/"
+part. When two logs have the same owner, the second report overwrote the
+first. Now, only for logs that share an owner, each report is named after
+the `CALLSIGN:` line as written, with "/" as "-", and the report title shows
+that call: `WD6T.rpt` and `WD6T-KH6.rpt` ("results for WD6T/KH6"). If two
+such logs have the same `CALLSIGN:`, the log's file name is added
+(`WD6T_WD6T.rpt`, `WD6T_WD6T-second.rpt`). Every other report keeps its name.
+
+Code: `PrintManager.PrintLogSummaryReports()` and `ReportNames()`, and the new
+`LogHeader.CallSignAsSent`. In 2026 HQP only the WD6T reports change; CW Open
+output is unchanged. Tested with a third WD6T log copied under another file
+name: 219 logs gave 219 reports.

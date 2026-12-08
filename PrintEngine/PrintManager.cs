@@ -220,20 +220,121 @@ namespace W6OP.PrintEngine
         ///Category: LOW Checked:  2 
         /// </summary>
         /// <param name="contestLog"></param>
+        public void PrintLogSummaryReports(List<ContestLog> contestLogs)
+        {
+            foreach (KeyValuePair<ContestLog, string> pair in ReportNames(contestLogs))
+            {
+                ContestLog contestLog = pair.Key;
+
+                if (pair.Value == null)
+                {
+                    PrintLogSummaryReport(contestLog, contestLog.LogOwner);
+                }
+                else
+                {
+                    PrintLogSummaryReport(contestLog, HeaderCall(contestLog), pair.Value);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Each log's report is normally named after its owner. When an operator sends
+        /// more than one log (WD6T and WD6T/KH6 both have the owner WD6T), each of those
+        /// is named after the call in its header instead, with "/" as "-" (WD6T.rpt and
+        /// WD6T-KH6.rpt), so one report doesn't overwrite the other. If that still isn't
+        /// unique, the log's file name is added.
+        /// Returns null for a log that keeps the usual name.
+        /// </summary>
+        /// <param name="contestLogs"></param>
+        /// <returns>The report name for each log, in the order of the logs.</returns>
+        public static List<KeyValuePair<ContestLog, string>> ReportNames(List<ContestLog> contestLogs)
+        {
+            HashSet<string> sharedOwners = new HashSet<string>(contestLogs
+                .GroupBy(l => ReportFileCall(l.LogOwner))
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key));
+
+            List<KeyValuePair<ContestLog, string>> names = new List<KeyValuePair<ContestLog, string>>(contestLogs.Count);
+            Dictionary<string, int> headerNameCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (ContestLog contestLog in contestLogs)
+            {
+                if (sharedOwners.Contains(ReportFileCall(contestLog.LogOwner)))
+                {
+                    string name = HeaderReportName(contestLog);
+                    headerNameCounts.TryGetValue(name, out int count);
+                    headerNameCounts[name] = count + 1;
+                }
+            }
+
+            foreach (ContestLog contestLog in contestLogs)
+            {
+                string name = null;
+
+                if (sharedOwners.Contains(ReportFileCall(contestLog.LogOwner)))
+                {
+                    name = HeaderReportName(contestLog);
+
+                    if (headerNameCounts[name] > 1)
+                    {
+                        name += "_" + Path.GetFileNameWithoutExtension(contestLog.LogHeader.LogFileName);
+                    }
+                }
+
+                names.Add(new KeyValuePair<ContestLog, string>(contestLog, name));
+            }
+
+            return names;
+        }
+
+        private static string HeaderReportName(ContestLog contestLog)
+        {
+            return HeaderCall(contestLog).Replace("/", "-");
+        }
+
+        // the CALLSIGN: line as written, or the owner if it is missing
+        private static string HeaderCall(ContestLog contestLog)
+        {
+            string call = contestLog.LogHeader.CallSignAsSent;
+
+            if (string.IsNullOrEmpty(call) || call == "UNKNOWN")
+            {
+                call = contestLog.LogOwner;
+            }
+
+            return call;
+        }
+
+        // the usual report name: the call up to any "/"
+        private static string ReportFileCall(string callsign)
+        {
+            if (callsign.IndexOf(@"/") != -1)
+            {
+                callsign = callsign.Substring(0, callsign.IndexOf(@"/"));
+            }
+
+            return callsign;
+        }
+
         public void PrintLogSummaryReport(ContestLog contestLog, string callsign)
+        {
+            PrintLogSummaryReport(contestLog, ReportFileCall(callsign), null);
+        }
+
+        /// <summary>
+        /// Write one log's reject report.
+        /// </summary>
+        /// <param name="contestLog"></param>
+        /// <param name="callsign">The call shown in the report title.</param>
+        /// <param name="reportName">The report file name without ".rpt"; null to use the call.</param>
+        public void PrintLogSummaryReport(ContestLog contestLog, string callsign, string reportName)
         {
             string reportFileName = null;
             string message = null;
             var value = "";
             int session = contestLog.Session;
 
-            // strip "/" from callsign
-            if (callsign.IndexOf(@"/") != -1)
-            {
-                callsign = callsign.Substring(0, callsign.IndexOf(@"/"));
-            }
-
-            reportFileName = Path.Combine(ReportFolder, callsign + ".rpt");
+            reportFileName = Path.Combine(ReportFolder, (reportName ?? callsign) + ".rpt");
 
             // only look at invalid QSOs
             List<QSO> inValidQsoList = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.InvalidQSO).ToList();

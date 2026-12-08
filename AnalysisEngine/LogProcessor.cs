@@ -225,7 +225,8 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="isVersion3">Cabrillo 3 uses CATEGORY-OPERATOR: and has ADDRESS- lines, Cabrillo 2 uses CATEGORY:</param>
         private LogHeader BuildHeader(CabrilloFile file, string logFileName, string version, bool isVersion3)
         {
-            string callSign = ParseCallSign(HeaderValue(file, "CALLSIGN:", "UNKNOWN"), out string prefix, out string suffix).ToUpper();
+            string callSignAsSent = HeaderValue(file, "CALLSIGN:", "UNKNOWN");
+            string callSign = ParseCallSign(callSignAsSent, out string prefix, out string suffix).ToUpper();
             string operatorCategory = RawHeaderValue(file, isVersion3 ? "CATEGORY-OPERATOR:" : "CATEGORY:", "SINGLE-OP").ToUpper();
             string contestHeader = file.ContestLine == null ? null : ContestDetector.ReadContestHeader(new[] { file.ContestLine });
             // some guys do score as 52,000
@@ -257,7 +258,8 @@ namespace W6OP.ContestLogAnalyzer
                 nameSent: HeaderValue(file, "Name Sent:", "NONE"),
                 // need to work on address
                 operators: file.OperatorLines.ToArray(),
-                soapBox: HeaderValue(file, "SOAPBOX:", ""));
+                soapBox: HeaderValue(file, "SOAPBOX:", ""),
+                callSignAsSent: callSignAsSent.ToUpper());
         }
 
         /// <summary>

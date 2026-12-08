@@ -2223,10 +2223,7 @@ namespace W6OP.ContestLogAnalyzer
         {
             try
             {
-                foreach (ContestLog contestLog in ContestLogs)
-                {
-                    PrintManager.PrintLogSummaryReport(contestLog, contestLog.LogOwner);
-                }
+                PrintManager.PrintLogSummaryReports(ContestLogs);
             }
             catch (Exception ex)
             {
