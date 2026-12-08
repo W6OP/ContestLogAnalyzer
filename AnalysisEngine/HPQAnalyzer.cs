@@ -88,43 +88,23 @@ namespace W6OP.ContestLogAnalyzer
 
             // ======== GATHER MATCHING QSO LISTS ========
 
-            // Flatten the QSO collections from all matching logs into a single list
-            // for easier filtering and enumeration.
-            var allQsosForCall = tempLog.SelectMany(z => z.QSOCollection).ToList();
+            // Collect all QSOs that share the same callsign, regardless of what
+            // ContactEntity is recorded: each log's QSODictionary holds its QSOs by
+            // contact call, so look the call up instead of searching every QSO.
+            var matchingQSOsGeneral = new List<QSO>();
+            foreach (ContestLog contestLog in tempLog)
+            {
+                if (contestLog.QSODictionary.TryGetValue(qso.ContactCall, out List<QSO> qsosForCall))
+                {
+                    matchingQSOsGeneral.AddRange(qsosForCall);
+                }
+            }
 
-            // Collect only those QSOs that share BOTH the same callsign
-            // AND the same ContactEntity as the QSO under inspection.
-            var matchingQSOSpecific = allQsosForCall
-                .Where(q => q.ContactCall == qso.ContactCall && q.ContactEntity == qso.ContactEntity)
-                .ToList();
+            // If every QSO with this call has the same ContactEntity as the QSO
+            // under inspection, they all agree. No further checks are needed.
+            if (matchingQSOsGeneral.All(q => q.ContactEntity == qso.ContactEntity)) return;
 
-            // Collect all QSOs that share the same callsign,
-            // regardless of what ContactEntity is recorded.
-            var matchingQSOsGeneral = allQsosForCall
-                .Where(q => q.ContactCall == qso.ContactCall)
-                .ToList();
-
-            // If the counts are identical, then every QSO with this call agrees
-            // on the entity name. No further checks are needed.
-            if (matchingQSOsGeneral.Count == matchingQSOSpecific.Count) return;
-
-            // ======== 1) FIND ALL EXACT MATCHED PAIRS ========
-
-            // Create a list of all pairs of QSOs where both share the same ContactEntity.
-            // Each element of 'matchedPairs' is a tuple: (First, Second).
-            // This can be used later if a complete set of matching combinations is needed
-            // for statistical analysis or auditing.
-            var matchedPairs = (
-                from s in matchingQSOSpecific
-                join g in matchingQSOsGeneral
-                    on s.ContactEntity equals g.ContactEntity
-                select (First: s, Second: g)
-            ).ToList();
-
-            // (The matchedPairs list itself is not used later in this routine,
-            // but it is retained for potential reporting or debugging.)
-
-            // ======== 2) DETERMINE THE "MAJORITY" ENTITY ========
+            // ======== DETERMINE THE "MAJORITY" ENTITY ========
 
             // Group all QSOs for the call (ignoring any marked invalid) by ContactEntity,
             // then order the groups by descending count so that the most common entity
@@ -193,7 +173,7 @@ namespace W6OP.ContestLogAnalyzer
                 }
             }
 
-            // ======== 3) FLAG QSO IF ENTITY IS INCONSISTENT ========
+            // ======== FLAG QSO IF ENTITY IS INCONSISTENT ========
 
             // If the best-guess entity name does not contain the currently recorded
             // entity (case-insensitive), mark the QSO as invalid and store a message
@@ -447,7 +427,7 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             // there is no matching log for this call so we give him the qso
-            if (logAnalyzer.ContestLogList.Where(b => b.LogOwner == qso.ContactCall).Count() == 0)
+            if (logAnalyzer.LogsOwnedBy(qso.ContactCall).Count == 0)
             {
                 qso.NoMatchingLog = true;
                 qso.HasBeenMatched = true;
@@ -475,13 +455,10 @@ namespace W6OP.ContestLogAnalyzer
         {
             IEnumerable<QSO> enumerable;
             List<QSO> matches;
-            IEnumerable<KeyValuePair<string, List<QSO>>> qsos;
 
-            qsos = contestLogs.SelectMany(z => z.QSODictionary).Where(x => x.Key == qso.OperatorCall);
-
-            // this gets all the QSOs in a flattened list
-            // do these parameters up front and I don't have to do them for every subsequent query
-            IEnumerable<QSO> qsosFlattened = qsos.SelectMany(x => x.Value).Where(y => y.ContactCall == qso.OperatorCall && y.OperatorCall == qso.ContactCall);
+            // the QSOs that could be the other side of this one, found once by looking
+            // the call up in each log; every search level below filters this list
+            List<QSO> qsosFlattened = logAnalyzer.FindOtherSideQSOs(contestLogs, qso);
 
             // Start the search process
             enumerable = logAnalyzer.FullParameterSearch(qsosFlattened, qso);
@@ -852,24 +829,10 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns>double</returns>
         private double InspectPreviousQSOsForMode(QSO qso, ContestLog contestLog, string frequency)
         {
-            double counter = 0;
             double qsoPoints = 0;
-            QSO previousQSO = null;
 
-            while (counter < 10)
+            foreach (QSO previousQSO in LogAnalyzer.StepsBack(qso, contestLog.QSOCollection))
             {
-                counter += 1;
-
-                int index = contestLog.QSOCollection.IndexOf(qso);
-
-                if (index > 0)
-                {
-                    // https://stackoverflow.com/questions/24799820/get-previous-next-item-of-a-given-item-in-a-list
-                    previousQSO = contestLog.QSOCollection.TakeWhile(x => x != qso)
-                                                          .DefaultIfEmpty(contestLog.QSOCollection[contestLog.QSOCollection.Count - 1])
-                                                          .LastOrDefault();
-                }
-
                 if (previousQSO != null)
                 {
                     if (previousQSO.IsIncorrectMode == true)
@@ -918,24 +881,10 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns>double</returns>
         private double InspectNextQSOsForMode(QSO qso, ContestLog contestLog, string frequency)
         {
-            double counter = 0;
             double qsoPoints = 0;
-            QSO nextQSO = null;
 
-            while (counter < 10)
+            foreach (QSO nextQSO in LogAnalyzer.StepsForward(qso, contestLog.QSOCollection))
             {
-                counter += 1;
-
-                int index = contestLog.QSOCollection.IndexOf(qso);
-                if (index <= contestLog.QSOCollection.Count)
-                {
-                    // https://stackoverflow.com/questions/24799820/get-previous-next-item-of-a-given-item-in-a-list
-                    nextQSO = contestLog.QSOCollection.SkipWhile(x => x != qso)
-                        .Skip(1)
-                        .DefaultIfEmpty(defaultValue: null)
-                        .FirstOrDefault();
-                }
-
                 if (nextQSO != null)
                 {
                     if (nextQSO.IsIncorrectBand == true)

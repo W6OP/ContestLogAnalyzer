@@ -141,6 +141,41 @@ Every field of every QSO of all 282 logs came out the same, and so did a set
 of test logs with bad lines (tabs, missing columns, bad frequency, mode,
 time and serial numbers): the same logs failed with the same messages.
 
+### Analysis (2026-12-08)
+
+Measured with `LogAnalyzer.PreAnalyzeContestLogs()` on CW Open 2026 Session 3
+(282 logs, 37,828 QSOs) and the 2026 Hawaii QSO Party (218 logs, 4,931 QSOs,
+with its bad call and Hawaii call lists).
+
+- **Finding the other side of a QSO.** `FindCWOpenMatchingQsos` and the
+  Hawaii `SelectQSOs` went through every entry of every log's
+  `QSODictionary` to find one call, and because the result was not kept as a
+  list, did it again at each search level (serial number, name, band,
+  time). `LogAnalyzer.FindOtherSideQSOs()` now looks the call up in each log,
+  in the same log order, once.
+- **A station's own log.** `ContestLogList.Where(b => b.LogOwner == ...)`
+  searched all logs for every QSO. `LogAnalyzer.LogsOwnedBy()` uses a
+  dictionary built when analysis starts.
+- **Band and mode fault checks.** The checks that walk 10 QSOs back and 10
+  forward found the QSO's place in its log again at every step.
+  `LogAnalyzer.StepsBack()` and `StepsForward()` find it once and step by
+  index. They keep the old behaviour exactly, including one that may be a
+  bug: once the walk back reaches the first QSO of the log, the remaining
+  steps score that same QSO again. Not changed; to be looked at with the
+  organizer.
+- **Hawaii entity check.** `MarkIncorrectContactEntities` gathered every QSO
+  of every log that worked the contacted station, often most of the contest,
+  for each QSO, and built a list of pairs that was never used. It now looks
+  the call up in each log's `QSODictionary`.
+
+| Analysis | Before | After |
+|---|---|---|
+| CW Open Session 3 | 26 to 36 s | about 0.5 s |
+| Hawaii QSO Party 2026 | about 3.1 s | about 0.24 s |
+
+Every property of every QSO came out the same for both contests, and for CW
+Open with a bad call list loaded too.
+
 ## Pre-analysis report
 
 The **Pre-analysis report** button in Tools writes

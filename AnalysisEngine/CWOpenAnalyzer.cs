@@ -60,7 +60,6 @@ namespace W6OP.ContestLogAnalyzer
             IEnumerable<QSO> enumerable;
             List<QSO> matches;
             IEnumerable<ContestLog> contestLogs;
-            IEnumerable<KeyValuePair<string, List<QSO>>> qsos;
 
             // all logs with this operator call sign in them
             if (logAnalyzer.CallDictionary.ContainsKey(qso.OperatorCall))
@@ -108,7 +107,7 @@ namespace W6OP.ContestLogAnalyzer
 
             // there is no matching log for this call so we give him the qso
             // maybe should see if anyone else worked him?
-            if (logAnalyzer.ContestLogList.Where(b => b.LogOwner == qso.ContactCall).Count() == 0)
+            if (logAnalyzer.LogsOwnedBy(qso.ContactCall).Count == 0)
             {
                 switch (logAnalyzer.CheckBadCallList(qso))
                 {
@@ -132,12 +131,9 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            // list of key/value pairs from the list of contest logs that match this operator call sign
-            qsos = contestLogs.SelectMany(z => z.QSODictionary).Where(x => x.Key == qso.OperatorCall);
-
-            // this gets all the QSOs in a flattened list
-            // do these parameters up front and I don't have to do them for every subsequent query
-            IEnumerable<QSO> qsosFlattened = qsos.SelectMany(x => x.Value).Where(y => y.ContactCall == qso.OperatorCall && y.OperatorCall == qso.ContactCall);
+            // the QSOs that could be the other side of this one, found once by looking
+            // the call up in each log; every search level below filters this list
+            List<QSO> qsosFlattened = logAnalyzer.FindOtherSideQSOs(contestLogs, qso);
 
             enumerable = logAnalyzer.FullParameterSearch(qsosFlattened, qso);
 
@@ -388,24 +384,10 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns>double</returns>
         internal double InspectPreviousQSOsForFrequency(QSO qso, ContestLog contestLog, string frequency)
         {
-            double counter = 0;
             double qsoPoints = 0;
-            QSO previousQSO = null;
 
-            while (counter < 10)
+            foreach (QSO previousQSO in LogAnalyzer.StepsBack(qso, contestLog.QSOCollection))
             {
-                counter += 1;
-
-                int index = contestLog.QSOCollection.IndexOf(qso);
-
-                if (index > 0)
-                {
-                    // https://stackoverflow.com/questions/24799820/get-previous-next-item-of-a-given-item-in-a-list
-                    previousQSO = contestLog.QSOCollection.TakeWhile(x => x != qso)
-                                                          .DefaultIfEmpty(contestLog.QSOCollection[contestLog.QSOCollection.Count - 1])
-                                                          .LastOrDefault();
-                }
-
                 if (previousQSO != null)
                 {
                     if (previousQSO.IsIncorrectBand == true)
@@ -454,24 +436,10 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns>double</returns>
         internal double InspectNextQSOsForFrequency(QSO qso, ContestLog contestLog, string frequency)
         {
-            double counter = 0;
             double qsoPoints = 0;
-            QSO nextQSO = null;
 
-            while (counter < 10)
+            foreach (QSO nextQSO in LogAnalyzer.StepsForward(qso, contestLog.QSOCollection))
             {
-                counter += 1;
-
-                int index = contestLog.QSOCollection.IndexOf(qso);
-                if (index <= contestLog.QSOCollection.Count)
-                {
-                    // https://stackoverflow.com/questions/24799820/get-previous-next-item-of-a-given-item-in-a-list
-                    nextQSO = contestLog.QSOCollection.SkipWhile(x => x != qso)
-                       .Skip(1)
-                       .DefaultIfEmpty(defaultValue: null)
-                       .FirstOrDefault();
-                }
-
                 if (nextQSO != null)
                 {
                     if (nextQSO.IsIncorrectBand == true)

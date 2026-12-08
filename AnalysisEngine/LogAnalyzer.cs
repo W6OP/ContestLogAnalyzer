@@ -24,6 +24,14 @@ namespace W6OP.ContestLogAnalyzer
         public Dictionary<string, List<ContestLog>> CallDictionary;
         public Dictionary<string, List<Tuple<string, int>>> NameDictionary;
         public List<ContestLog> ContestLogList;
+
+        /// <summary>
+        /// The logs in ContestLogList by their owner's call sign, in list order.
+        /// Built at the start of PreAnalyzeContestLogs().
+        /// </summary>
+        private Dictionary<string, List<ContestLog>> logsByOwner = new Dictionary<string, List<ContestLog>>();
+        private static readonly List<ContestLog> NoLogs = new List<ContestLog>();
+
         readonly HPQAnalyzer hpqAnalyzer;
         readonly CWOpenAnalyzer cwOpenAnalyzer;
 
@@ -66,6 +74,23 @@ namespace W6OP.ContestLogAnalyzer
             CallDictionary = callDictionary;
             NameDictionary = nameDictionary;
             ContestLogList = contestLogList;
+
+            logsByOwner = new Dictionary<string, List<ContestLog>>();
+            foreach (ContestLog contestLog in contestLogList)
+            {
+                if (contestLog.LogOwner == null)
+                {
+                    continue;
+                }
+
+                if (!logsByOwner.TryGetValue(contestLog.LogOwner, out List<ContestLog> owned))
+                {
+                    owned = new List<ContestLog>();
+                    logsByOwner.Add(contestLog.LogOwner, owned);
+                }
+
+                owned.Add(contestLog);
+            }
 
             List<QSO> qsoList = new List<QSO>();
             string call = null;
@@ -164,6 +189,101 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The logs whose owner is this call (usually one, none if the station
+        /// sent no log), in ContestLogList order.
+        /// </summary>
+        /// <param name="call"></param>
+        /// <returns></returns>
+        internal List<ContestLog> LogsOwnedBy(string call)
+        {
+            return call != null && logsByOwner.TryGetValue(call, out List<ContestLog> owned) ? owned : NoLogs;
+        }
+
+        /// <summary>
+        /// The QSOs, in the logs given, that could be the other side of this QSO:
+        /// those with this QSO's operator as the contact and its contact as the
+        /// operator. The logs are searched in order and each log's QSOs are found
+        /// by looking the call up in its QSODictionary.
+        /// </summary>
+        /// <param name="contestLogs">the logs that worked this QSO's operator (CallDictionary)</param>
+        /// <param name="qso"></param>
+        /// <returns></returns>
+        internal List<QSO> FindOtherSideQSOs(IEnumerable<ContestLog> contestLogs, QSO qso)
+        {
+            List<QSO> found = new List<QSO>();
+
+            foreach (ContestLog contestLog in contestLogs)
+            {
+                if (contestLog.QSODictionary.TryGetValue(qso.OperatorCall, out List<QSO> qsos))
+                {
+                    foreach (QSO other in qsos)
+                    {
+                        if (other.ContactCall == qso.OperatorCall && other.OperatorCall == qso.ContactCall)
+                        {
+                            found.Add(other);
+                        }
+                    }
+                }
+            }
+
+            return found;
+        }
+
+        /// <summary>
+        /// The 10 steps the band and mode fault checks take back through the log
+        /// from this QSO, one QSO per step. A step is null while there is nothing
+        /// before the QSO; once the first QSO of the log is reached, the remaining
+        /// steps repeat it (the checks have always worked this way).
+        /// </summary>
+        /// <param name="qso"></param>
+        /// <param name="qsoCollection">the QSO's log</param>
+        /// <returns></returns>
+        internal static QSO[] StepsBack(QSO qso, List<QSO> qsoCollection)
+        {
+            QSO[] steps = new QSO[10];
+            int index = qsoCollection.IndexOf(qso);
+            QSO previous = null;
+
+            for (int step = 0; step < steps.Length; step++)
+            {
+                if (index > 0)
+                {
+                    index--;
+                    previous = qsoCollection[index];
+                }
+
+                steps[step] = previous;
+            }
+
+            return steps;
+        }
+
+        /// <summary>
+        /// The 10 steps the band and mode fault checks take forward through the log
+        /// from this QSO, one QSO per step. A step is null once the end of the log
+        /// is reached.
+        /// </summary>
+        /// <param name="qso"></param>
+        /// <param name="qsoCollection">the QSO's log</param>
+        /// <returns></returns>
+        internal static QSO[] StepsForward(QSO qso, List<QSO> qsoCollection)
+        {
+            QSO[] steps = new QSO[10];
+            int index = qsoCollection.IndexOf(qso);
+
+            for (int step = 0; step < steps.Length; step++)
+            {
+                if (index >= 0 && index + 1 < qsoCollection.Count)
+                {
+                    index++;
+                    steps[step] = qsoCollection[index];
+                }
+            }
+
+            return steps;
         }
 
         /// <summary>
@@ -281,9 +401,9 @@ namespace W6OP.ContestLogAnalyzer
             IEnumerable<QSO> qsosFlattened = null;
             int queryLevel = 6;
 
-            if (ContestLogList.Where(b => b.LogOwner == qso.ContactCall).Count() != 0)
+            if (LogsOwnedBy(qso.ContactCall).Count != 0)
             {
-                contestLogs = ContestLogList.Where(b => b.LogOwner == qso.ContactCall);
+                contestLogs = LogsOwnedBy(qso.ContactCall);
 
                 if (contestLogs.Count() > 0)
                 {
