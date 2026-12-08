@@ -373,6 +373,11 @@ namespace W6OP.ContestLogAnalyzer
                     // check for valid QSOs
                     CheckQSOCollection(fileName, contestLog);
 
+                    if (ActiveContest == ContestName.CW_OPEN)
+                    {
+                        CheckSentNameConsistency(contestLog);
+                    }
+
                     // now add the DXCC information some contests need for multipliers
                     if (ActiveContest == ContestName.HQP)
                     {
@@ -738,6 +743,39 @@ namespace W6OP.ContestLogAnalyzer
                 contestLog.IsValidLog = false;
                 throw new ContestLogException(fileInfo.Name); // don't want this added to collection
             }
+        }
+
+        /// <summary>
+        /// CW Open: the name sent on the first QSO of the session must be sent on
+        /// every QSO of the session. Collect the QSOs that send a different name so
+        /// the contest manager can review the log. The log is still loaded and scored.
+        /// Must run after CheckQSOCollection() has removed the out of session QSOs.
+        /// </summary>
+        /// <param name="contestLog"></param>
+        private void CheckSentNameConsistency(ContestLog contestLog)
+        {
+            contestLog.SessionSentName = null;
+            contestLog.SentNameMismatchQSOs = new List<QSO>();
+
+            // the first QSO is the earliest one the log claims; OrderBy is stable,
+            // so QSOs in the same minute keep their order in the file
+            QSO firstQSO = contestLog.QSOCollection
+                .Where(q => !q.IsXQSO)
+                .OrderBy(q => q.QSODateTime)
+                .FirstOrDefault();
+
+            if (firstQSO == null)
+            {
+                return;
+            }
+
+            contestLog.SessionSentName = (firstQSO.OperatorName ?? "").Trim();
+
+            // X-QSOs are in the log too, so they are checked as well
+            contestLog.SentNameMismatchQSOs = contestLog.QSOCollection
+                .Where(q => !string.Equals((q.OperatorName ?? "").Trim(), contestLog.SessionSentName, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(q => q.QSODateTime)
+                .ToList();
         }
 
         /// <summary>

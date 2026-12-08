@@ -581,18 +581,32 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Step 1. Reload the same folder, or browse when there is none yet.
+        /// Step 1. Browse for a log folder.
         /// </summary>
         private void ButtonLoadLogs_Click(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(LogSourceFolder) && Directory.Exists(LogSourceFolder))
-            {
-                OpenLogFolder(LogSourceFolder);
-            }
-            else
+            SelectLogFileSourceFolder();
+        }
+
+        /// <summary>
+        /// Load the same folder again, for example after a corrected log was copied into it.
+        /// </summary>
+        private void ButtonReloadLogs_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(LogSourceFolder))
             {
                 SelectLogFileSourceFolder();
+                return;
             }
+
+            if (!Directory.Exists(LogSourceFolder))
+            {
+                MessageBox.Show("The folder " + LogSourceFolder + " no longer exists.", "Unable to reload the logs",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            OpenLogFolder(LogSourceFolder);
         }
 
         /// <summary>
@@ -951,15 +965,74 @@ namespace W6OP.ContestLogAnalyzer
                 entry.Log = ContestLogs[ContestLogs.Count - 1];
                 entry.Kind = LogEntryKind.Loaded;
                 entry.Included = true;
-                entry.Message = "Loaded";
+
+                List<string> notes = new List<string>();
 
                 int outOfSession = entry.Log.OutOfSessionQSOs.Count;
                 if (outOfSession > 0)
                 {
-                    entry.HasWarning = true;
-                    entry.Message = "Loaded. " + outOfSession.ToString() + (outOfSession == 1 ? " QSO" : " QSOs")
-                        + " outside " + EnumHelper.GetDescription(Session) + " get no credit";
+                    notes.Add(outOfSession.ToString() + (outOfSession == 1 ? " QSO" : " QSOs")
+                        + " outside " + EnumHelper.GetDescription(Session) + " get no credit");
                 }
+
+                if (entry.Log.NeedsReview)
+                {
+                    // the contest manager decides: exclude the log, or correct it and reload
+                    notes.Add(SentNameNote(entry.Log) + CopyLogToReviewFolder(entry));
+                }
+
+                entry.HasWarning = notes.Count > 0;
+                entry.Message = notes.Count == 0 ? "Loaded" : "Loaded. " + string.Join(". ", notes);
+            }
+        }
+
+        /// <summary>
+        /// The Log status note for a log whose sent name changes during the session.
+        /// </summary>
+        private static string SentNameNote(ContestLog contestLog)
+        {
+            List<QSO> mismatches = contestLog.SentNameMismatchQSOs;
+            string otherNames = string.Join(", ", mismatches
+                .Select(q => q.OperatorName)
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+
+            return "Sent name not consistent: first QSO sent " + contestLog.SessionSentName + ", "
+                + mismatches.Count.ToString() + (mismatches.Count == 1 ? " QSO sent " : " QSOs sent ") + otherNames;
+        }
+
+        /// <summary>
+        /// Put a copy of a log that needs review in the Review folder, with a .txt
+        /// file next to it listing the QSOs to look at. Returns the note for Log status.
+        /// </summary>
+        private string CopyLogToReviewFolder(LogEntry entry)
+        {
+            ContestLog contestLog = entry.Log;
+
+            try
+            {
+                File.Copy(entry.File.FullName, Path.Combine(ReviewFolder, entry.FileName), true);
+
+                List<string> lines = new List<string>
+                {
+                    entry.FileName + " needs review.",
+                    "",
+                    "The name sent on the first QSO of the session must be sent on every QSO of the session.",
+                    "First QSO sent: " + contestLog.SessionSentName,
+                    "",
+                    contestLog.SentNameMismatchQSOs.Count.ToString()
+                        + (contestLog.SentNameMismatchQSOs.Count == 1 ? " QSO sent" : " QSOs sent") + " a different name:"
+                };
+                lines.AddRange(contestLog.SentNameMismatchQSOs.Select(q => q.RawQSO));
+                lines.Add("");
+                lines.Add("Exclude the log on Log status, or correct it, copy it to " + LogSourceFolder + " and reload.");
+
+                File.WriteAllLines(Path.Combine(ReviewFolder, entry.FileName + ".txt"), lines);
+
+                return ". Copy placed in Review";
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return ". Copy to Review failed: " + ex.Message;
             }
         }
 
@@ -1441,7 +1514,8 @@ namespace W6OP.ContestLogAnalyzer
             {
                 ButtonLoadLogs.State = hasFolder ? StepState.Done : StepState.Current;
             }
-            ButtonLoadLogs.Subtitle = hasFolder ? "Reload the same folder" : "Drop or browse for a folder";
+            ButtonLoadLogs.Subtitle = hasFolder ? "Choose another folder" : "Drop or browse for a folder";
+            ButtonReloadLogs.Enabled = hasFolder && !Busy;
 
             if (Busy || blocked || WorkflowStage < 1)
             {

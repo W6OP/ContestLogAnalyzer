@@ -88,6 +88,23 @@ namespace W6OP.ContestLogAnalyzer
         public List<QSO> OutOfSessionQSOs { get; set; } = new List<QSO>();
 
         /// <summary>
+        /// CW Open: the name sent on the first QSO of the session. Every QSO
+        /// in the session must send this name.
+        /// </summary>
+        public string SessionSentName { get; set; }
+
+        /// <summary>
+        /// CW Open: QSOs in the session whose sent name is not SessionSentName.
+        /// </summary>
+        public List<QSO> SentNameMismatchQSOs { get; set; } = new List<QSO>();
+
+        /// <summary>
+        /// The contest manager should look at this log before including it.
+        /// The app does not exclude it or change its score.
+        /// </summary>
+        public bool NeedsReview => SentNameMismatchQSOs.Count > 0;
+
+        /// <summary>
         /// Indicates the log meets the criteria necessary to be analysed.
         /// </summary>
         //private bool _IsValidLog;

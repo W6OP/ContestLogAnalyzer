@@ -59,6 +59,7 @@
             this.TableLayoutWorkflow = new System.Windows.Forms.TableLayoutPanel();
             this.FlowSteps = new System.Windows.Forms.FlowLayoutPanel();
             this.ButtonLoadLogs = new W6OP.ContestLogAnalyzer.StepButton();
+            this.ButtonReloadLogs = new W6OP.ContestLogAnalyzer.IconButton();
             this.LabelArrow1 = new System.Windows.Forms.Label();
             this.ButtonStartAnalysis = new W6OP.ContestLogAnalyzer.StepButton();
             this.LabelArrow2 = new System.Windows.Forms.Label();
@@ -442,6 +443,7 @@
             //
             this.FlowSteps.AutoSize = true;
             this.FlowSteps.Controls.Add(this.ButtonLoadLogs);
+            this.FlowSteps.Controls.Add(this.ButtonReloadLogs);
             this.FlowSteps.Controls.Add(this.LabelArrow1);
             this.FlowSteps.Controls.Add(this.ButtonStartAnalysis);
             this.FlowSteps.Controls.Add(this.LabelArrow2);
@@ -467,6 +469,19 @@
             this.ButtonLoadLogs.UseVisualStyleBackColor = true;
             this.ButtonLoadLogs.Click += new System.EventHandler(this.ButtonLoadLogs_Click);
             //
+            // ButtonReloadLogs
+            //
+            this.ButtonReloadLogs.AccessibleDescription = "Load the logs in the same folder again";
+            this.ButtonReloadLogs.Enabled = false;
+            this.ButtonReloadLogs.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
+            this.ButtonReloadLogs.Name = "ButtonReloadLogs";
+            this.ButtonReloadLogs.Size = new System.Drawing.Size(44, 56);
+            this.ButtonReloadLogs.TabIndex = 1;
+            this.ButtonReloadLogs.Text = "Reload logs";
+            this.ToolTipMain.SetToolTip(this.ButtonReloadLogs, "Reload the logs in the same folder");
+            this.ButtonReloadLogs.UseVisualStyleBackColor = true;
+            this.ButtonReloadLogs.Click += new System.EventHandler(this.ButtonReloadLogs_Click);
+            //
             // LabelArrow1
             //
             this.LabelArrow1.AutoSize = true;
@@ -475,7 +490,7 @@
             this.LabelArrow1.Margin = new System.Windows.Forms.Padding(0, 12, 4, 0);
             this.LabelArrow1.Name = "LabelArrow1";
             this.LabelArrow1.Size = new System.Drawing.Size(18, 28);
-            this.LabelArrow1.TabIndex = 1;
+            this.LabelArrow1.TabIndex = 2;
             this.LabelArrow1.Text = "›";
             //
             // ButtonStartAnalysis
@@ -487,7 +502,7 @@
             this.ButtonStartAnalysis.Size = new System.Drawing.Size(200, 56);
             this.ButtonStartAnalysis.State = W6OP.ContestLogAnalyzer.StepState.Locked;
             this.ButtonStartAnalysis.Subtitle = "Match QSOs across all logs";
-            this.ButtonStartAnalysis.TabIndex = 2;
+            this.ButtonStartAnalysis.TabIndex = 3;
             this.ButtonStartAnalysis.Title = "Start log analysis";
             this.ButtonStartAnalysis.UseVisualStyleBackColor = true;
             this.ButtonStartAnalysis.Click += new System.EventHandler(this.ButtonStartAnalysis_Click);
@@ -500,7 +515,7 @@
             this.LabelArrow2.Margin = new System.Windows.Forms.Padding(0, 12, 4, 0);
             this.LabelArrow2.Name = "LabelArrow2";
             this.LabelArrow2.Size = new System.Drawing.Size(18, 28);
-            this.LabelArrow2.TabIndex = 3;
+            this.LabelArrow2.TabIndex = 4;
             this.LabelArrow2.Text = "›";
             //
             // ButtonScoreLogs
@@ -512,7 +527,7 @@
             this.ButtonScoreLogs.Size = new System.Drawing.Size(200, 56);
             this.ButtonScoreLogs.State = W6OP.ContestLogAnalyzer.StepState.Locked;
             this.ButtonScoreLogs.Subtitle = "Total points and multipliers";
-            this.ButtonScoreLogs.TabIndex = 4;
+            this.ButtonScoreLogs.TabIndex = 5;
             this.ButtonScoreLogs.Title = "Score contest logs";
             this.ButtonScoreLogs.UseVisualStyleBackColor = true;
             this.ButtonScoreLogs.Click += new System.EventHandler(this.ButtonScoreLogs_Click);
@@ -1092,6 +1107,7 @@
         private System.Windows.Forms.TableLayoutPanel TableLayoutWorkflow;
         private System.Windows.Forms.FlowLayoutPanel FlowSteps;
         private StepButton ButtonLoadLogs;
+        private IconButton ButtonReloadLogs;
         private System.Windows.Forms.Label LabelArrow1;
         private StepButton ButtonStartAnalysis;
         private System.Windows.Forms.Label LabelArrow2;

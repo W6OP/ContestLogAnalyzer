@@ -864,6 +864,120 @@ namespace W6OP.ContestLogAnalyzer
     }
 
     /// <summary>
+    /// A square button showing one Segoe MDL2 Assets glyph, styled like a StepButton.
+    /// Text is used only as the accessible name.
+    /// </summary>
+    public class IconButton : Button
+    {
+        private const string IconFontFamily = "Segoe MDL2 Assets";
+
+        private string glyph = ""; // Refresh
+        private bool hover;
+        private Font glyphFont;
+
+        public IconButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw, true);
+            Cursor = Cursors.Hand;
+            AccessibleRole = AccessibleRole.PushButton;
+            CreateFonts();
+        }
+
+        private void CreateFonts()
+        {
+            glyphFont?.Dispose();
+            glyphFont = Theme.ControlFont(Font, IconFontFamily, 13f);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            CreateFonts();
+            base.OnFontChanged(e);
+        }
+
+        [DefaultValue("")]
+        public string Glyph
+        {
+            get => glyph;
+            set { glyph = value ?? ""; Invalidate(); }
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+            Invalidate();
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            hover = false;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? Theme.WindowBack);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Color back, border, fore;
+            if (!Enabled)
+            {
+                back = ColorTranslator.FromHtml("#F5F5F5");
+                border = ColorTranslator.FromHtml("#E0E0E0");
+                fore = Theme.TextMuted;
+            }
+            else
+            {
+                back = hover ? ColorTranslator.FromHtml("#F5F9FD") : Color.White;
+                border = Theme.ControlBorder;
+                fore = Theme.Text;
+            }
+
+            Rectangle box = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (GraphicsPath path = Theme.RoundedRect(box, LogicalToDeviceUnits(6)))
+            using (SolidBrush brush = new SolidBrush(back))
+            using (Pen pen = new Pen(border))
+            {
+                g.FillPath(brush, path);
+                g.DrawPath(pen, path);
+            }
+
+            if (Focused && ShowFocusCues)
+            {
+                int focusInset = LogicalToDeviceUnits(3);
+                using (Pen focus = new Pen(Theme.Accent, Theme.Scale(this, 1.5f)) { DashStyle = DashStyle.Dot })
+                using (GraphicsPath path = Theme.RoundedRect(Rectangle.Inflate(box, -focusInset, -focusInset), LogicalToDeviceUnits(4)))
+                {
+                    g.DrawPath(focus, path);
+                }
+            }
+
+            TextRenderer.DrawText(g, glyph, glyphFont, ClientRectangle, fore,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                glyphFont.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+
+    /// <summary>
     /// One page of a PageView. Its Text is the tab title.
     /// </summary>
     public class ViewPage : Panel

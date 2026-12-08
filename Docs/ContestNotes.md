@@ -1,0 +1,55 @@
+# Contest Log Analyzer notes
+
+Rules from the contest organizers, how the contest manager works with the app,
+and decisions about how the app applies the rules. Add a dated entry when a rule
+or a decision changes.
+
+## How the contest manager works
+
+1. **Load logs.** Drop a folder of Cabrillo logs on the window, or click
+   **Load logs** to browse for one. The app works out the contest, year and
+   session from the logs and lists every log on **Log status** with an
+   **Include** check box.
+2. **Read the notes on Log status.** A log with a problem is shown in amber or
+   red with a note. Logs the app could not read are excluded automatically and a
+   copy is placed in the **Inspect** folder. Logs that need review stay included
+   and a copy is placed in the **Review** folder.
+3. **Decide about each flagged log.** The app does not decide. The contest
+   manager either:
+   - unchecks **Include** to leave the log out, or
+   - opens the copy in the Review folder, corrects one or more entries, copies
+     the corrected log into the input folder and clicks the **Reload** button
+     (the circular arrow next to Load logs).
+4. **Start log analysis**, then **Score contest logs**.
+
+The Working, Inspect, Report, Review and Score folders under
+`Documents\W6OP\LogAnalyser\<Contest>_<Year>` are deleted and recreated every
+time logs are loaded, so corrected logs belong in the input folder, not in those
+folders.
+
+## CW Open
+
+### Sent name must not change during a session (2026-12-07)
+
+From the contest organizer: the name a contestant sends on their first QSO is
+the name they must send for the whole session. If any QSO in the log sends a
+different name, the log must be marked as needing review.
+
+How the app applies it:
+
+- Each CW Open log covers one session. QSOs outside the session are not
+  counted and are not checked.
+- The first QSO is the earliest in-session QSO by date and time. When two QSOs
+  share the earliest time, the one earlier in the file is first. X-QSOs are not
+  used to pick the first QSO.
+- Every in-session QSO, X-QSOs included, is compared with that name, ignoring
+  case and surrounding spaces.
+- The `Name Sent:` header line is not used for this check.
+- A log that fails the check is still loaded, included and scored. Log status
+  shows `Sent name not consistent: first QSO sent <name>, <n> QSOs sent <other
+  names>. Copy placed in Review`. The Review folder gets a copy of the log and a
+  `<log>.txt` file listing the QSOs that sent a different name.
+
+Code: `LogProcessor.CheckSentNameConsistency()` (AnalysisEngine),
+`ContestLog.NeedsReview` (Cabrillo), `MainForm.SentNameNote()` and
+`MainForm.CopyLogToReviewFolder()`.
