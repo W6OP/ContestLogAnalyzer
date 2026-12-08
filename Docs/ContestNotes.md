@@ -102,10 +102,40 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
 7. **Sent name rule details.** The app compares names ignoring upper and lower
    case, checks X-QSOs too, and ignores the `Name Sent:` header line. Is that
    how the organizer reads the rule?
+8. **Must every QSO's sent name match the header `NAME:`? (2026-12-08)** This
+   was relayed as the rule, replacing the first-QSO rule below. The app has not
+   been changed yet. `NAME:` is usually the operator's full name, while QSOs
+   send one word, often a nickname. Cabrillo 3 logs have no separate "name
+   sent" line; all 282 Session 3 logs have only `NAME:`. Comparing the sent
+   name with `NAME:`:
+
+   | Sent name compared with `NAME:` | Logs |
+   |---|---|
+   | Same as the whole `NAME:` (`NAME: BOB`, sends BOB) | 30 |
+   | Same as the first word (`NAME: TOM SMITH`, sends TOM) | 169 |
+   | Not a word of `NAME:`, usually a nickname | 76 |
+   | No `NAME:` line | 7 |
+
+   Examples of the 76: MICHAEL FALK sends MIKE, THOMAS MARTIN sends TOM,
+   ANDREW L. FABER sends ANDY, HIDEO SHIMIZU sends HIDE, FOLDI LASZLO sends
+   LACI, TODD BENDTSEN sends ED.
+
+   An exact match would put about 245 logs in review; a first-word match about
+   76 plus the 7 with no name. Questions:
+   - Which "header name" is meant, and how must the sent name match it (whole
+     name, first name, any word)?
+   - Are nicknames such as MIKE for MICHAEL allowed?
+   - What happens to a log with no `NAME:` line?
+   - Until this is settled the app keeps the first-QSO rule, which still
+     catches names that change mid-session (for example `BUDNT4QX`).
 
 ## CW Open
 
 ### Sent name must not change during a session (2026-12-07)
+
+> **Under question (2026-12-08):** the rule may instead be that every QSO's
+> sent name must match the header `NAME:`. See organizer question 8. The app
+> still applies the first-QSO rule described here.
 
 From the contest organizer: the name a contestant sends on their first QSO is
 the name they must send for the whole session. If any QSO in the log sends a
