@@ -166,6 +166,31 @@ Code: `PrintManager.PrintPreAnalysisReport()` (PrintEngine).
   are now counted in one pass: about 4 s down to about 0.55 s for Session 3.
   Every other row and count is the same as before.
 
+## Bad call list and Hawaii call list
+
+Both are text files with one call per line followed by a second value,
+separated by commas or spaces (the first line decides which). Blank lines are
+ignored. A line without a second value is skipped, and the status line says
+how many were skipped. Calls and values are trimmed and made upper case, as
+the calls in the QSOs are (2026-12-08; before, a blank line or a one-value
+line in the Hawaii file stopped it loading).
+
+- **Bad call list** (Tools, "Load bad call list"), both contests, optional:
+  `bad call,correct call`. Load it before Start log analysis; it lasts until
+  the app closes. During analysis it is checked only for a QSO whose call
+  matches no other log (a call in only one log, or a station that sent no
+  log). If the call is listed, the QSO is marked as a busted call with the
+  correct call as the guess; if not, the QSO is accepted as a unique call.
+  Code: `LogAnalyzer.CheckBadCallList()`.
+- **Hawaii call list** (Tools, "Hawaii call list…"), Hawaii QSO Party only,
+  required: `call,district`. Asked for on the first Hawaii load; loading a new
+  one reloads the folder. Used while loading, when a Hawaii station gives a
+  Hawaii grid square instead of a district: the list gives the district for
+  the multipliers. Code: `LogProcessor.GetHawaiinEntityFromGrid()`.
+
+Both look the call up directly (2026-12-08); before, every lookup searched
+the whole list. Code for reading the files: `MainForm.ReadCallPairFile()`.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):

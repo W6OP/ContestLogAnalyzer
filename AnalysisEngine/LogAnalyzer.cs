@@ -147,20 +147,16 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns></returns>
         internal bool CheckBadCallList(QSO qso)
         {
-            if (_BadCallList != null)
+            if (_BadCallList != null && qso.ContactCall != null)
             {
-                var uniqueResults = _BadCallList
-                    .Where(item => item.Key == qso.ContactCall) // filter the collection
-                    .SelectMany(item => item)                   // get the Values from KeyValuePairs
-                    .Distinct()                                   // remove duplicates
-                    .ToList();
+                // look the call up directly; a call that is not listed gives an empty list
+                string correctCall = _BadCallList[qso.ContactCall].FirstOrDefault();
 
-
-                if (uniqueResults.Count > 0)
+                if (correctCall != null)
                 {
                     qso.Status = QSOStatus.InvalidQSO;
                     qso.CallIsBusted = true;
-                    qso.BustedCallGuess = uniqueResults[0];
+                    qso.BustedCallGuess = correctCall;
                     qso.ReasonRejected = RejectReason.BustedCallSign;
 
                     return true;

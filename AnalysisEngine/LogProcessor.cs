@@ -1080,16 +1080,13 @@ namespace W6OP.ContestLogAnalyzer
             {
                 case bool _ when HawaiinGrids.Contains(entity):
 
-                    var entityList = HawaiiCallList
-                   .Where(item => item.Key == callSign)
-                   .SelectMany(item => item)
-                   .Distinct()
-                   .ToList();
+                    // look the call up directly; a call that is not listed gives an empty list
+                    string district = callSign == null ? null : HawaiiCallList[callSign].FirstOrDefault();
 
-                    // never more than one - if 0 then will try to fix later
-                    if (entityList.Count > 0)
+                    // never more than one - if none then will try to fix later
+                    if (district != null)
                     {
-                        entity = entityList[0];
+                        entity = district;
                         // this is here for when the first entry in a Hawaii log has a grid for the operator entity
                         qso.IsHQPEntity = true;
                     }

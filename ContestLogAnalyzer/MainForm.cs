@@ -2279,14 +2279,14 @@ namespace W6OP.ContestLogAnalyzer
 
             try
             {
-                badCallList = LoadBadCallFile();
+                badCallList = LoadBadCallFile(out int skipped);
                 if (badCallList == null)
                 {
                     return;
                 }
 
                 LogAnalyser.BadCallList = badCallList;
-                UpdateLabel("Loaded bad call file: " + badCallList.Count.ToString() + " entries.");
+                UpdateLabel("Loaded bad call file: " + badCallList.Count.ToString() + " entries." + SkippedLinesNote(skipped));
             }
             catch (Exception ex)
             {
@@ -2329,12 +2329,12 @@ namespace W6OP.ContestLogAnalyzer
 
             try
             {
-                hawaiiCallList = LoadHawaiiCallFile();
+                hawaiiCallList = LoadHawaiiCallFile(out int skipped);
 
                 if (hawaiiCallList != null)
                 {
                     LogProcessor.HawaiiCallList = hawaiiCallList;
-                    UpdateLabel("Loaded Hawaii call file: " + hawaiiCallList.Count.ToString() + " entries.");
+                    UpdateLabel("Loaded Hawaii call file: " + hawaiiCallList.Count.ToString() + " entries." + SkippedLinesNote(skipped));
                 }
             }
             catch (Exception ex)
@@ -2344,70 +2344,50 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// " 2 lines without two values were skipped." or nothing.
+        /// </summary>
+        private static string SkippedLinesNote(int skipped)
+        {
+            switch (skipped)
+            {
+                case 0:
+                    return "";
+                case 1:
+                    return " 1 line without two values was skipped.";
+                default:
+                    return " " + skipped.ToString() + " lines without two values were skipped.";
+            }
+        }
+
+        /// <summary>
         /// Load the bad call list.
         /// </summary>
         /// <returns></returns>
-        private ILookup<string, string> LoadBadCallFile()
+        private ILookup<string, string> LoadBadCallFile(out int skipped)
         {
-            List<string> lineList = new List<string>(100);
-            char[] SpaceDelimiter = new char[] { ' ' };
-            char[] commaDelimiter = new char[] { ',' };
-            ILookup<string, string> lines = null;
+            skipped = 0;
 
-            if (OpenCSVFileDialog.ShowDialog() == DialogResult.OK)
+            if (OpenCSVFileDialog.ShowDialog() == DialogResult.OK && File.Exists(OpenCSVFileDialog.FileName))
             {
-                if (File.Exists(OpenCSVFileDialog.FileName))
-                {
-                    // skip blank lines
-                    lineList = File.ReadAllLines(OpenCSVFileDialog.FileName)
-                        .Where(l => !string.IsNullOrWhiteSpace(l))
-                        .ToList();
-
-                    // the first line decides the delimiter
-                    char[] delimiter = lineList.Count > 0 && lineList[0].IndexOf(",") != -1 ? commaDelimiter : SpaceDelimiter;
-
-                    lines = lineList
-                      .Select(csvLine => csvLine.Split(delimiter, StringSplitOptions.RemoveEmptyEntries))
-                      .Distinct()
-                      .ToLookup(s => s[0], s => s[1]);
-                }
+                return ReadCallPairFile(OpenCSVFileDialog.FileName, out skipped);
             }
 
-            return lines;
+            return null;
         }
 
         /// <summary>
         /// Load the Hawaii call list.
         /// </summary>
         /// <returns></returns>
-        private ILookup<string, string> LoadHawaiiCallFile()
+        private ILookup<string, string> LoadHawaiiCallFile(out int skipped)
         {
-            List<string> lineList = new List<string>(100);
-            char[] SpaceDelimiter = new char[] { ' ' };
-            char[] commaDelimiter = new char[] { ',' };
-            ILookup<string, string> lines = null;
+            skipped = 0;
 
             if (OpenHawaiiCallFileDialog.ShowDialog() == DialogResult.OK)
             {
                 if (File.Exists(OpenHawaiiCallFileDialog.FileName))
                 {
-                    lineList = File.ReadAllLines(OpenHawaiiCallFileDialog.FileName).Select(i => i.ToString()).ToList();
-
-                    if (lineList[0].IndexOf(",") == -1)
-                    {
-                        lines = File.ReadLines(OpenHawaiiCallFileDialog.FileName)
-                      .Select(csvLine => csvLine.Split(SpaceDelimiter, StringSplitOptions.RemoveEmptyEntries))
-                      .Distinct()
-                      .ToLookup(s => s[0], s => s[1]);
-                    }
-
-                    if (lineList[0].IndexOf(",") != -1)
-                    {
-                        lines = File.ReadLines(OpenHawaiiCallFileDialog.FileName)
-                      .Select(csvLine => csvLine.Split(commaDelimiter, StringSplitOptions.RemoveEmptyEntries))
-                      .Distinct()
-                      .ToLookup(s => s[0], s => s[1]);
-                    }
+                    return ReadCallPairFile(OpenHawaiiCallFileDialog.FileName, out skipped);
                 }
             }
             else
@@ -2415,7 +2395,41 @@ namespace W6OP.ContestLogAnalyzer
                 MessageBox.Show("You must load the list of Hawaii calls to continue.", "Required File", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
-            return lines;
+            return null;
+        }
+
+        /// <summary>
+        /// Read a list of call sign pairs, one per line: the call, then a second
+        /// value (the correct call for the bad call list, the district for the
+        /// Hawaii call list). The first line decides whether commas or spaces
+        /// separate them. Blank lines are ignored; a line without two values is
+        /// skipped and counted. Both values are trimmed and upper case, as the
+        /// calls in the QSOs are.
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <param name="skipped">lines that were not blank but had no second value</param>
+        /// <returns>the second values looked up by call</returns>
+        private static ILookup<string, string> ReadCallPairFile(string fileName, out int skipped)
+        {
+            List<string> lineList = File.ReadAllLines(fileName)
+                .Where(l => !string.IsNullOrWhiteSpace(l))
+                .ToList();
+
+            // the first line decides the delimiter
+            char[] delimiter = lineList.Count > 0 && lineList[0].IndexOf(',') != -1 ? new[] { ',' } : new[] { ' ', '\t' };
+
+            List<string[]> pairs = lineList
+                .Select(line => line.Split(delimiter, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(value => value.Trim().ToUpperInvariant())
+                    .Where(value => value.Length > 0)
+                    .ToArray())
+                .ToList();
+
+            skipped = pairs.Count(p => p.Length < 2);
+
+            return pairs
+                .Where(p => p.Length >= 2)
+                .ToLookup(p => p[0], p => p[1]);
         }
 
         #endregion
