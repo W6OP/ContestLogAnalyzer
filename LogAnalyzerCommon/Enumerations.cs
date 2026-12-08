@@ -46,7 +46,12 @@ namespace W6OP.ContestLogAnalyzer
         [Description("Missing Column")]
         MissingColumn,
         [Description("None")]
-        None
+        None,
+        // new values go at the end so the existing values keep their numbers
+        [Description("This band is not used in this contest")]
+        InvalidBand,
+        [Description("The QSO is outside the contest period")]
+        OutsideContestPeriod
     }
 
     public enum QSOStatus

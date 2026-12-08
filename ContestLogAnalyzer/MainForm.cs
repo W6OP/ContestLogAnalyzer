@@ -861,6 +861,7 @@ namespace W6OP.ContestLogAnalyzer
             PrintManager = new PrintManager(ActiveContest, ContestYear);
             LogProcessor._PrintManager = PrintManager;
             LogProcessor.ActiveContest = ActiveContest;
+            LogProcessor.ContestYear = ContestYear;
             LogAnalyser.ActiveContest = ActiveContest;
         }
 

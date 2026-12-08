@@ -74,6 +74,8 @@ namespace W6OP.ContestLogAnalyzer
         public string InspectionFolder { get; set; }
         public string WorkingFolder { get; set; }
         public ContestName ActiveContest { get; set; }
+        // The contest year, from the most common QSO year. 0 means use each QSO's own year.
+        public int ContestYear { get; set; }
         private string WorkingLine = null;
         public CallLookUp CallLookUp;
 
@@ -390,6 +392,7 @@ namespace W6OP.ContestLogAnalyzer
 
                         contestLog.IsHQPEntity = isHQPEntity;
                         SetHQPDXCCInformation(contestLog.QSOCollection, isHQPEntity);
+                        MarkHQPBandAndPeriod(contestLog.QSOCollection);
                     }
 
                     // -----------------Performance upgrade---------------------------------------------------------------
@@ -929,6 +932,67 @@ namespace W6OP.ContestLogAnalyzer
             {
                 ProcessNonHawaiiOperators(qsoCollection);
             }
+        }
+
+        // HQP rule 2: only the 10, 15, 20, 40, 80 and 160 meter bands count.
+        private static readonly HashSet<int> HQPBands = new HashSet<int> { 10, 15, 20, 40, 80, 160 };
+
+        /// <summary>
+        /// HQP Only
+        /// Reject QSOs on a band the contest doesn't use or outside the contest period.
+        /// This runs after the load checks, so these QSOs are listed in the reject
+        /// report instead of failing the whole log. Other reject reasons are kept.
+        /// </summary>
+        /// <param name="qsoCollection"></param>
+        private void MarkHQPBandAndPeriod(List<QSO> qsoCollection)
+        {
+            foreach (QSO qso in qsoCollection)
+            {
+                if (qso.Status != QSOStatus.ValidQSO)
+                {
+                    continue;
+                }
+
+                if (!HQPBands.Contains(qso.Band))
+                {
+                    qso.Status = QSOStatus.InvalidQSO;
+                    qso.ReasonRejected = RejectReason.InvalidBand;
+                    continue;
+                }
+
+                // a date or time that can't be read is outside the period too
+                int year = ContestYear != 0 ? ContestYear : qso.QSODateTime.Year;
+                HQPContestPeriod(year, out DateTime start, out DateTime end);
+
+                if (qso.QSODateTime < start || qso.QSODateTime > end)
+                {
+                    qso.Status = QSOStatus.InvalidQSO;
+                    qso.ReasonRejected = RejectReason.OutsideContestPeriod;
+                }
+            }
+        }
+
+        /// <summary>
+        /// HQP rule 1: 36 hours from 1600 UTC on the fourth Saturday of August
+        /// to 0359 UTC on the Monday (6 am Saturday to 6 pm Sunday in Hawai'i).
+        /// In 2026 that is 1600 UTC Aug 22 to 0359 UTC Aug 24.
+        /// </summary>
+        public static void HQPContestPeriod(int year, out DateTime start, out DateTime end)
+        {
+            if (year < 1 || year > 9998)
+            {
+                // no usable year, so nothing can be in the period
+                start = DateTime.MaxValue;
+                end = DateTime.MinValue;
+                return;
+            }
+
+            DateTime firstOfAugust = new DateTime(year, 8, 1);
+            int daysToSaturday = ((int)DayOfWeek.Saturday - (int)firstOfAugust.DayOfWeek + 7) % 7;
+            DateTime fourthSaturday = firstOfAugust.AddDays(daysToSaturday + 21);
+
+            start = fourthSaturday.AddHours(16);
+            end = start.AddHours(36).AddMinutes(-1);
         }
 
         /// <summary>

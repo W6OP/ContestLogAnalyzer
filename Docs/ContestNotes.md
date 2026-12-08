@@ -420,6 +420,29 @@ P2P).
 
 **Score:** total QSO points times the number of multipliers earned.
 
+### Band and contest period checks (2026-12-08)
+
+Before this, nothing rejected an HQP QSO on another band or outside the
+contest period. `LogProcessor.MarkHQPBandAndPeriod()` now marks them invalid
+after the load checks, so they are listed in the log's reject report instead
+of failing the whole log. A QSO that already has another reject reason keeps
+it.
+
+- **Band** (rule 2): only 10, 15, 20, 40, 80 and 160 m count. Anything else,
+  including a frequency the app can't place on a band, is rejected with
+  "This band is not used in this contest".
+- **Contest period** (rule 1): `LogProcessor.HQPContestPeriod()` works it out
+  as 1600 UTC on the fourth Saturday of August to 0359 UTC on the Monday,
+  in the contest year (the most common QSO year). 2026: 1600 UTC Aug 22 to
+  0359 UTC Aug 24. A QSO outside it, or with a date or time that can't be
+  read, is rejected with "The QSO is outside the contest period". If the
+  contest is ever moved off the fourth Saturday, this has to change.
+
+In the 2026 logs this rejects one QSO: AH7RF with KZ2V at 0400 UTC Aug 24.
+AH7RF loses 3 points; nothing else changes, and CW Open results are
+unchanged. Tested with added QSOs on 17, 6 and 30 m, at 1559 and 1600 UTC
+Aug 22, at 0359 and 0400 UTC Aug 24, and dated 2025.
+
 ### Questions for the HQP organizer (2026-12-08)
 
 From checking the 2026 scores against the rules above (218 logs).
