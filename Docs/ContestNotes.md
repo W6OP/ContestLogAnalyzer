@@ -108,6 +108,39 @@ Every header field and QSO of all 282 logs came out the same. The header was
 under 4% of the load, so the remaining load time is in reading the QSOs and
 building the dictionaries: that is where to look next.
 
+### QSO loading (2026-12-08)
+
+Timed step by step, the load was mostly two steps: `BuildDictionaries`
+(930 ms) and `CollectQSOs` (730 ms).
+
+- **Lists 2000 long.** `BuildDictionaries` made a `List<QSO>(2000)` for every
+  call worked in every log: 29,876 lists of 16 KB, about 480 MB of empty space
+  kept for the whole session. Most hold one or two QSOs. The lists now grow
+  as needed, and so do `ContestLog.QSOCollection` and `QSODictionary`. The
+  smaller memory also made `CollectQSOs` faster, and should help analysis
+  and scoring.
+- **Serial numbers.** `ConvertSerialNumber` ran the regex `\d+` twice per
+  serial number. It now scans for the first run of digits (the same digits
+  the regex matched).
+- **`CollectQSOs`** is one loop instead of a LINQ query, cleans each line in
+  one pass (`CleanQSOLine`), and upper-cases with `ToUpperInvariant`. The
+  fields are still set in the same order, so a bad line fails at the same
+  field with the same message.
+- **`QSO.QSODateTime`** used to parse `QsoDate` and `QsoTime` every time it
+  was read, which sorting by time does many times. It is now parsed the
+  first time it is read, and again only if `QsoDate` or `QsoTime` change.
+
+| Session 3, 282 logs, 37,828 QSOs | Before | After |
+|---|---|---|
+| `CollectQSOs` | 730 ms | 300 ms |
+| `BuildDictionaries` | 930 ms | 120 ms |
+| Whole load | about 1.9 s | about 0.6 s |
+| Short garbage collections during the load | about 115 | about 21 |
+
+Every field of every QSO of all 282 logs came out the same, and so did a set
+of test logs with bad lines (tabs, missing columns, bad frequency, mode,
+time and serial numbers): the same logs failed with the same messages.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):

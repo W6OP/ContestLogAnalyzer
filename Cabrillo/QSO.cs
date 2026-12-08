@@ -57,16 +57,36 @@ namespace W6OP.ContestLogAnalyzer
         // CHANGE TO DATE AND TIME LATER
         // ARE THESE REALLY NEEDED SINCE WE HAVE COMBINDED DATE/TIME
         // </summary>
-        public string QsoDate { get; set; }
-        public string QsoTime { get; set; }
-        // Date/Time of the QSO.
+        public string QsoDate
+        {
+            get { return qsoDate; }
+            set { qsoDate = value; qsoDateTimeIsParsed = false; }
+        }
+
+        public string QsoTime
+        {
+            get { return qsoTime; }
+            set { qsoTime = value; qsoDateTimeIsParsed = false; }
+        }
+
+        private string qsoDate;
+        private string qsoTime;
+        private bool qsoDateTimeIsParsed;
+
+        // Date/Time of the QSO. Parsed from QsoDate and QsoTime the first time it
+        // is read, not on every read: sorting by time reads it many times.
         public DateTime QSODateTime
         {
             get
             {
-                string qtime = QsoTime.Insert(2, ":");
+                if (!qsoDateTimeIsParsed)
+                {
+                    string qtime = QsoTime.Insert(2, ":");
 
-                DateTime.TryParse(QsoDate + " " + qtime, out qsoDateTime);
+                    DateTime.TryParse(QsoDate + " " + qtime, out qsoDateTime);
+                    qsoDateTimeIsParsed = true;
+                }
+
                 return qsoDateTime;
             }
         }

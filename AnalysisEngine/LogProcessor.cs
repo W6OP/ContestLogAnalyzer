@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using W6OP.CallParser;
 using W6OP.PrintEngine;
@@ -500,14 +501,15 @@ namespace W6OP.ContestLogAnalyzer
             {
                 // The QSO Dictionary contains all QSOs in a log keyed by call sign
                 // this is internal to the ContestLog
-                if (contestLog.QSODictionary.ContainsKey(qso.ContactCall))
+                if (contestLog.QSODictionary.TryGetValue(qso.ContactCall, out qsos))
                 {
-                    qsos = contestLog.QSODictionary[qso.ContactCall];
                     qsos.Add(qso);
                 }
                 else
                 {
-                    qsos = new List<QSO>(2000)
+                    // most calls are worked once or twice per log, so let the list grow
+                    // (a capacity of 2000 here once held about 480 MB of empty space)
+                    qsos = new List<QSO>
                     {
                         qso
                     };
@@ -1638,55 +1640,49 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns></returns>
         private List<QSO> CollectQSOs(List<string> lineList, Session session)
         {
-            List<QSO> qsoList = null;
-            List<string> tempList = new List<string>();
-            string tempLine = null;
-            string prefix = string.Empty;
-            string suffix = string.Empty;
+            List<QSO> qsoList = new List<QSO>(lineList.Count);
 
             WorkingLine = "";
 
             try
             {
-                // first clean up QSOs - sometimes there are extra spaces
-                // later lets make a more elegant solution
-                foreach (string line in lineList)
+                foreach (string rawLine in lineList)
                 {
-                    tempLine = line.Replace("\t", "");
-                    tempList.Add(Utility.RemoveRepeatedSpaces(tempLine));
+                    // sometimes there are tabs and extra spaces
+                    string line = CleanQSOLine(rawLine);
+                    string[] split = CheckQSOLength(line.Split(' '));
+
+                    // the fields are set in the order the old LINQ query set them,
+                    // so a bad line fails at the same field with the same message
+                    QSO qso = new QSO
+                    {
+                        RawQSO = line,
+                        Status = CheckCompleteQSO(split, line),
+                        Frequency = CheckFrequency(split[1], line),
+                        OriginalMode = split[2],
+                        Mode = NormalizeMode(split[2]),
+                        QsoDate = split[3],
+                        QsoTime = CheckTime(split[4], line)
+                    };
+
+                    qso.OperatorCall = ParseCallSign(split[5], out string prefix, out string suffix).ToUpperInvariant();
+                    qso.OperatorPrefix = prefix;
+                    qso.OperatorSuffix = suffix;
+                    qso.SentSerialNumber = ConvertSerialNumber(split[6], line);
+                    qso.SentReport = split[6];
+                    qso.OperatorName = CheckActiveContest(split[7], "OperatorName").ToUpperInvariant();
+                    qso.OperatorEntity = CheckActiveContest(split[7], "OperatorEntity").ToUpperInvariant();
+                    qso.ContactCall = ParseCallSign(split[8], out prefix, out suffix).ToUpperInvariant();
+                    qso.ContactPrefix = prefix;
+                    qso.ContactSuffix = suffix;
+                    qso.ReceivedSerialNumber = ConvertSerialNumber(split[9], line);
+                    qso.ReceivedReport = split[9];
+                    qso.ContactName = CheckActiveContest(split[10], "ContactName").ToUpperInvariant();
+                    qso.ContactEntity = CheckActiveContest(split[10], "ContactEntity").ToUpperInvariant();
+                    qso.SessionIsValid = CheckForValidSession(session, split[4]);
+
+                    qsoList.Add(qso);
                 }
-
-                lineList = tempList;
-
-                IEnumerable<QSO> qsos =
-                     from line in lineList
-                     let split = CheckQSOLength(line.Split(' '))
-                     select new QSO()
-                     {
-                         RawQSO = line,
-                         Status = CheckCompleteQSO(split, line),
-                         Frequency = CheckFrequency(split[1], line),
-                         OriginalMode = split[2],
-                         Mode = NormalizeMode(split[2]),
-                         QsoDate = split[3],
-                         QsoTime = CheckTime(split[4], line),
-                         OperatorCall = ParseCallSign(split[5], out prefix, out suffix).ToUpper(),
-                         OperatorPrefix = prefix,
-                         OperatorSuffix = suffix,
-                         SentSerialNumber = ConvertSerialNumber(split[6], line),
-                         SentReport = split[6],
-                         OperatorName = CheckActiveContest(split[7], "OperatorName").ToUpper(),
-                         OperatorEntity = CheckActiveContest(split[7], "OperatorEntity").ToUpper(),
-                         ContactCall = ParseCallSign(split[8], out prefix, out suffix).ToUpper(),
-                         ContactPrefix = prefix,
-                         ContactSuffix = suffix,
-                         ReceivedSerialNumber = ConvertSerialNumber(split[9], line),
-                         ReceivedReport = split[9],
-                         ContactName = CheckActiveContest(split[10], "ContactName").ToUpper(),
-                         ContactEntity = CheckActiveContest(split[10], "ContactEntity").ToUpper(),
-                         SessionIsValid = CheckForValidSession(session, split[4])
-                     };
-                qsoList = qsos.ToList();
             }
             catch (Exception ex)
             {
@@ -1714,6 +1710,31 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             return qsoList;
+        }
+
+        /// <summary>
+        /// Remove tabs, collapse repeated spaces and trim, in one pass. Gives the
+        /// same result as Utility.RemoveRepeatedSpaces(line.Replace("\t", "")).
+        /// </summary>
+        /// <param name="line"></param>
+        /// <returns></returns>
+        private static string CleanQSOLine(string line)
+        {
+            StringBuilder sb = new StringBuilder(line.Length);
+            char lastChar = '\0';
+
+            foreach (char c in line)
+            {
+                if (c == '\t' || (c == ' ' && lastChar == ' '))
+                {
+                    continue;
+                }
+
+                sb.Append(c);
+                lastChar = c;
+            }
+
+            return sb.ToString().Trim();
         }
 
         /// <summary>
@@ -2033,22 +2054,28 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns></returns>
         private int ConvertSerialNumber(string serialNumber, string line)
         {
-            int number; // catches invalid serial number
+            // the first run of digits, as the regex \d+ used to find it
+            int start = 0;
+            while (start < serialNumber.Length && !char.IsDigit(serialNumber[start]))
+            {
+                start++;
+            }
 
             // catch when SN is swapped with Name - set serial number so it will never match
-            if (Regex.Match(serialNumber, @"\d+").Success)
-            {
-                serialNumber = Regex.Match(serialNumber, @"\d+").Value;
-                number = Convert.ToInt32(serialNumber);
-            }
-            else
+            if (start == serialNumber.Length)
             {
                 FailingLine += Environment.NewLine + "The Serial Number is not correctly formatted.";
                 FailingLine += Environment.NewLine + line;
                 throw new FormatException("Serial Number Format Incorrect.");
             }
 
-            return number;
+            int end = start;
+            while (end < serialNumber.Length && char.IsDigit(serialNumber[end]))
+            {
+                end++;
+            }
+
+            return Convert.ToInt32(start == 0 && end == serialNumber.Length ? serialNumber : serialNumber.Substring(start, end - start));
         }
 
         #endregion

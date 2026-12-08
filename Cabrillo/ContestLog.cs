@@ -14,8 +14,9 @@ namespace W6OP.ContestLogAnalyzer
             HQPMultipliers = 0;
             NonHQPMultipliers = 0;
 
-            QSOCollection = new List<QSO>(2000);
-            QSODictionary = new Dictionary<string, List<QSO>>(2000);
+            // both are filled when the log is loaded; let them grow as needed
+            QSOCollection = new List<QSO>();
+            QSODictionary = new Dictionary<string, List<QSO>>();
         }
 
         /// <summary>
