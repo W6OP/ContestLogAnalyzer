@@ -521,10 +521,9 @@ current code all give the same scores on the same logs (only AH7RF differs,
 by the one QSO the new contest period check rejects). The logs in the
 official Working folder are identical to `Documents\2026_HQP_Logs`. The
 official run can't be reproduced exactly: v2.8.8 is closer (51 rows differ)
-but not the same, so it probably came from an unreleased build. It also
-checked the QSOs in check logs, which none of these versions do.
+but not the same, so it probably came from an unreleased build.
 
-**What is wrong now: the entity check is a majority vote.**
+**What was wrong: the entity check was a majority vote** (fixed, see below).
 `HPQAnalyzer.MarkIncorrectContactEntities()` (added 2025-09-17, commit
 7708297) takes every QSO in every log with the same contact call and treats
 the most common entity as correct. It never looks at what the contacted
@@ -547,10 +546,29 @@ correctly (KG9X sent IL, WB4HRL sent SC); no score changes because check logs
 aren't scored. The rest of the differences in the reports are the WD6T/KH6
 report's new name (`WD6T-KH6.rpt`).
 
-**Proposed fix (not made yet):** when the contacted station sent a log, judge
-the logged entity by what it sent in the matching QSO of that log; use the
-majority vote only when there is no log or no matching QSO. To be applied
-together with the answers to the questions below.
+**Fixed (2026-12-08):** the entity check now uses the other station's own
+log first; see "How the contact entity check works" below. Results on the
+2026 logs, compared with before the fix:
+
+- 107 QSOs are no longer rejected. For every one, the other station's log
+  shows it sent what was logged (W1AW/KH6 96, WD6T 7, KN6VTC 2, and two more).
+- 16 QSOs are newly rejected. For every one, the other station's log shows
+  it sent something else (W1AW/KH6 sent MAU where LHN was logged, 12; KG9X,
+  WB4HRL, KN6VTC and AH6HY, 1 each).
+- Scores differing from the official run: 114 before, 54 now. Every
+  remaining difference that can be checked against a log now goes the
+  current code's way: the official run accepted 14 QSOs whose other side
+  shows a different entity, and rejected 6 whose other side confirms them
+  (4 by W1AW/KH6 sending MAU, AH6HY sending PRL, KN6VTC sending WA). The
+  other 44 QSOs rejected only now have no matching QSO in the other station's
+  log, so the vote decides them; most are W1AW/KH6 QSOs from the operators
+  whose logs weren't sent.
+- CW Open results are unchanged.
+
+QSOs in check logs are checked too, but only through other logs: when
+another station's QSO is matched to a check log's QSO, a check log QSO with
+the wrong entity is marked. (Corrects an earlier note here that said check
+log QSOs weren't checked.)
 
 ### The manager's note about W1AW/KH6 (2026-12-08)
 
@@ -567,11 +585,17 @@ together with the answers to the questions below.
   on the 2026 logs: AH7RF's QSOs in reverse order, and KH6TU's log split into
   two complete logs (each with its header and `END-OF-LOG:`) in one file,
   score exactly as before. The header lines are read from the first log, and
-  every `QSO:` line is used wherever it is. Each QSO carries its own sent
-  district, so one appended log works. Order only changes which of two dupes
-  is the one rejected and which QSO is listed as the multiplier, not the
-  score. Two separate logs with the same call also load, but are scored as
-  two entries, as WD6T was.
+  every `QSO:` line is used wherever it is. Order only changes which of two
+  dupes is the one rejected and which QSO is listed as the multiplier, not
+  the score. Two separate logs with the same call also load, but are scored
+  as two entries, as WD6T was.
+
+  **But an appended log from a station that moved doesn't work yet.**
+  `HPQAnalyzer.MarkIncorrectSentEntity()` takes the district a station sent
+  most often in its own log as right, and rejects every QSO where it sent
+  something else ("sent entity incorrect"). Tested: with the last third of
+  AH7RF's QSOs changed to send KON, 139 of those 140 QSOs were rejected. This
+  needs changing once the manager answers question 3 below.
 
 Follow-up questions from this note:
 
@@ -584,3 +608,37 @@ Follow-up questions from this note:
    now?
 3. **Which log is scored** when a station operates from two districts: one
    appended log, or two logs scored separately?
+
+### How the contact entity check works (2026-12-08)
+
+For every valid QSO in an HQP log, the app checks the entity the operator
+logged for the other station (its Hawai'i district, state, province or
+"DX"). Code: `HPQAnalyzer.MarkIncorrectContactEntities()`.
+
+1. **The other station sent a log and the QSO is in it.** The app finds the
+   same QSO in the other station's log: the two calls the other way round,
+   on the same band, within 10 minutes (one on the same mode is preferred,
+   then the nearest in time; `FindOtherSideForEntity()`). Its log says what it
+   sent:
+   - the logged entity matches what it sent: the QSO is accepted;
+   - it doesn't: the QSO is rejected, "The entity is incorrect - logged -->
+     sent".
+
+   This is the only direct evidence, so it always wins. It handles a station
+   that sends different districts during the contest (several operators on
+   one call, like W1AW/KH6, or one that moves) and two logs with the same
+   call (WD6T and WD6T/KH6): only the matching QSO is compared.
+
+2. **The other station sent no log, or the QSO isn't in it.** There is
+   nothing to compare with, so the app falls back to a majority vote: every
+   QSO in every log with that call is gathered, and the entity logged most
+   often is taken as right. If no entity was logged more than once, the call
+   is looked up (country, and state or province) instead. A logged entity
+   that doesn't match is rejected.
+
+A rejected QSO is listed in the operator's reject report with the logged and
+the expected entity.
+
+Before 2026-12-08 only step 2 existed, so a station's own log was never
+used, and correctly copied QSOs were rejected whenever most other stations
+logged something else (see "Compared with the official 2026 results").

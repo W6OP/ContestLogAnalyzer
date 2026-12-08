@@ -81,6 +81,30 @@ namespace W6OP.ContestLogAnalyzer
             // If the passed-in QSO is null, there is nothing to validate.
             if (qso is null) return;
 
+            // ======== 1) WHAT THE OTHER STATION SENT, FROM ITS OWN LOG ========
+
+            // If the other station sent a log and the same QSO is in it, its log says
+            // what it sent: the logged entity is right if it matches, wrong if not.
+            // This comes first because it is the only direct evidence; it handles a
+            // station that sends different districts (several operators, or one that
+            // moves) and two logs with the same call (WD6T and WD6T/KH6).
+            QSO theirQSO = FindOtherSideForEntity(qso);
+
+            if (theirQSO != null)
+            {
+                string sent = theirQSO.OperatorEntity;
+
+                if (!string.IsNullOrEmpty(sent) && !string.Equals(sent, qso.ContactEntity, StringComparison.OrdinalIgnoreCase))
+                {
+                    qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> {sent}";
+                    qso.IsInvalidEntity = true;
+                }
+
+                return;
+            }
+
+            // ======== 2) NO LOG OR NO MATCHING QSO: MAJORITY VOTE ========
+
             // Look up all contest logs that contain the same contact callsign.
             // TryGetValue avoids a KeyNotFoundException and returns false if
             // the callsign is not present in the dictionary.
@@ -184,6 +208,55 @@ namespace W6OP.ContestLogAnalyzer
                 qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> {entity}";
                 qso.IsInvalidEntity = true;
             }
+        }
+
+        /// <summary>
+        /// The other side of this QSO in the contacted station's own log(s), for the
+        /// entity check: a QSO with the two calls the other way round, on the same
+        /// band, within TimeInterval minutes. One on the same mode is preferred, then
+        /// the nearest in time.
+        /// </summary>
+        /// <returns>The QSO, or null if the station sent no log or the QSO isn't in it.</returns>
+        private QSO FindOtherSideForEntity(QSO qso)
+        {
+            QSO best = null;
+            bool bestSameMode = false;
+            double bestMinutes = double.MaxValue;
+
+            foreach (ContestLog contestLog in logAnalyzer.LogsOwnedBy(qso.ContactCall))
+            {
+                if (!contestLog.QSODictionary.TryGetValue(qso.OperatorCall, out List<QSO> theirQSOs))
+                {
+                    continue;
+                }
+
+                foreach (QSO theirs in theirQSOs)
+                {
+                    if (theirs.Band != qso.Band || theirs.ContactCall != qso.OperatorCall)
+                    {
+                        continue;
+                    }
+
+                    double minutes = Math.Abs(theirs.QSODateTime.Subtract(qso.QSODateTime).TotalMinutes);
+
+                    if (minutes > TimeInterval)
+                    {
+                        continue;
+                    }
+
+                    bool sameMode = theirs.Mode == qso.Mode;
+
+                    // same mode beats a different mode; then the nearer time wins
+                    if (best == null || (sameMode && !bestSameMode) || (sameMode == bestSameMode && minutes < bestMinutes))
+                    {
+                        best = theirs;
+                        bestSameMode = sameMode;
+                        bestMinutes = minutes;
+                    }
+                }
+            }
+
+            return best;
         }
 
         /// <summary>
