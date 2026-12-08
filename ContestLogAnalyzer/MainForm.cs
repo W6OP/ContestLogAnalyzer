@@ -712,17 +712,17 @@ namespace W6OP.ContestLogAnalyzer
 
             SetupContestProperties();
 
-            if (ActiveContest == ContestName.HQP && LogProcessor.HawaiiCallList == null)
-            {
-                LoadHawaiiCallList();
+            // the bad call list and, for the HQP, the Hawaii call list, from the folder;
+            // anything missing is asked for now
+            LoadCallListsFromFolder(folder);
 
-                if (LogProcessor.HawaiiCallList == null)
-                {
-                    ListLogsNotLoaded("Not loaded: the Hawaii call list is needed");
-                    UpdateDetails();
-                    UpdateWorkflow();
-                    return;
-                }
+            if (!AskForMissingCallLists(folder))
+            {
+                ListLogsNotLoaded("Not loaded: the Hawaii call list is needed");
+                UpdateDetails();
+                UpdateWorkflow();
+                UpdateLabel("Logs not loaded. The Hawaii call list is needed: put it in the log folder and click Reload, or use the Hawaii call list button in Tools.");
+                return;
             }
 
             LoadLogFiles();
@@ -1404,11 +1404,6 @@ namespace W6OP.ContestLogAnalyzer
                 return "No CW Open session has more than half of the QSOs that fall in a session window. Correct the logs and reload.";
             }
 
-            if (ActiveContest == ContestName.HQP && LogProcessor.HawaiiCallList == null)
-            {
-                return "The Hawaii call list is needed. Load it with the Hawaii call list button in Tools; the folder then reloads.";
-            }
-
             if (WorkflowStage < 1)
             {
                 return null;
@@ -1719,6 +1714,7 @@ namespace W6OP.ContestLogAnalyzer
         private void AnalyzeLogs()
         {
             UpdateListViewAnalysis("", "", "", true);
+            ShowCallListsInAnalysis();
             ResetProgressBar(true);
             ProgressBarLoad.Visible = true;
 
@@ -2282,32 +2278,252 @@ namespace W6OP.ContestLogAnalyzer
 
         #region Bad Call List and Hawaii Call List
 
-        private void ButtonLoadBadcalls_Click(object sender, EventArgs e)
+        // The call lists in use and where they came from. A list is found in the log
+        // folder when the folder is opened; a list chosen by hand belongs to the folder
+        // it was chosen for and is kept when that folder reloads.
+        private ILookup<string, string> BadCallList = null;
+        private string BadCallListFile = null;
+        private string BadCallListChosenFor = null;
+        // the folder where the user chose to analyze without a bad call list
+        private string BadCallListDeclinedFor = null;
+        private string HawaiiCallListFile = null;
+        private string HawaiiCallListChosenFor = null;
+
+        /// <summary>
+        /// The two kinds of call list a log folder can hold.
+        /// </summary>
+        internal enum CallListKind
         {
-            LoadBadCallList();
+            BadCalls,
+            HawaiiCalls
         }
 
         /// <summary>
-        /// Load a CSV file with a list of known bad calls.
+        /// Find a call list among the .csv files in the log folder, by name: a bad call
+        /// list has "bad" in its name (2026BadGood.csv), a Hawaii call list has "hicall"
+        /// or "hawaii" (2026_HiCalls.csv), ignoring case, digits and punctuation. If more
+        /// than one file matches, the one with the contest year in its name is used.
         /// </summary>
-        private void LoadBadCallList()
+        /// <returns>The file, or null if there is none or it isn't clear which one.</returns>
+        internal static string FindCallListFile(string folder, CallListKind kind, int year)
         {
-            ILookup<string, string> badCallList;
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+            {
+                return null;
+            }
 
+            List<string> matches = Directory.GetFiles(folder, "*.csv")
+                .Where(file => IsCallListName(Path.GetFileNameWithoutExtension(file), kind))
+                .OrderBy(file => file, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (matches.Count > 1)
+            {
+                matches = matches.Where(file => Path.GetFileName(file).Contains(year.ToString())).ToList();
+            }
+
+            return matches.Count == 1 ? matches[0] : null;
+        }
+
+        private static bool IsCallListName(string name, CallListKind kind)
+        {
+            string letters = new string(name.Where(char.IsLetter).ToArray()).ToUpperInvariant();
+
+            switch (kind)
+            {
+                case CallListKind.BadCalls:
+                    return letters.Contains("BAD");
+                case CallListKind.HawaiiCalls:
+                    return letters.Contains("HICALL") || letters.Contains("HAWAII");
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Load the call lists found in the log folder. A list chosen by hand for this
+        /// folder is kept; anything else is read again, so a changed file is picked up
+        /// and a list from another folder is not used. The Hawaii call list is only
+        /// for the HQP.
+        /// </summary>
+        private void LoadCallListsFromFolder(string folder)
+        {
+            List<string> notes = new List<string>();
+
+            if (!SameFolder(BadCallListChosenFor, folder))
+            {
+                SetBadCallList(null, null, null);
+                string file = FindCallListFile(folder, CallListKind.BadCalls, ContestYear);
+
+                if (file != null)
+                {
+                    notes.Add(LoadBadCallList(file, null));
+                }
+            }
+
+            if (ActiveContest != ContestName.HQP)
+            {
+                return;
+            }
+
+            if (!SameFolder(HawaiiCallListChosenFor, folder))
+            {
+                SetHawaiiCallList(null, null, null);
+                string file = FindCallListFile(folder, CallListKind.HawaiiCalls, ContestYear);
+
+                if (file != null)
+                {
+                    notes.Add(LoadHawaiiCallList(file, null));
+                }
+            }
+
+            if (notes.Count > 0)
+            {
+                UpdateLabel(string.Join(" ", notes.Where(n => n != null)));
+            }
+        }
+
+        private static bool SameFolder(string a, string b)
+        {
+            return a != null && b != null && string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void SetBadCallList(ILookup<string, string> list, string file, string chosenFor)
+        {
+            BadCallList = list;
+            BadCallListFile = file;
+            BadCallListChosenFor = chosenFor;
+            LogAnalyser.BadCallList = list;
+        }
+
+        private void SetHawaiiCallList(ILookup<string, string> list, string file, string chosenFor)
+        {
+            LogProcessor.HawaiiCallList = list;
+            HawaiiCallListFile = file;
+            HawaiiCallListChosenFor = chosenFor;
+        }
+
+        /// <summary>
+        /// Read a bad call list file and use it.
+        /// </summary>
+        /// <param name="file"></param>
+        /// <param name="chosenFor">the folder it was chosen for by hand, or null if it was found in the folder</param>
+        /// <returns>A status message.</returns>
+        private string LoadBadCallList(string file, string chosenFor)
+        {
             try
             {
-                badCallList = LoadBadCallFile(out int skipped);
-                if (badCallList == null)
-                {
-                    return;
-                }
-
-                LogAnalyser.BadCallList = badCallList;
-                UpdateLabel("Loaded bad call file: " + badCallList.Count.ToString() + " entries." + SkippedLinesNote(skipped));
+                ILookup<string, string> list = ReadCallPairFile(file, out int skipped);
+                SetBadCallList(list, file, chosenFor);
+                return "Loaded bad call list " + Path.GetFileName(file) + ": " + list.Count.ToString() + " entries." + SkippedLinesNote(skipped);
             }
             catch (Exception ex)
             {
-                UpdateLabel("Unable to load bad call file. " + ex.Message);
+                return "Unable to load bad call list " + Path.GetFileName(file) + ". " + ex.Message;
+            }
+        }
+
+        /// <summary>
+        /// Read a Hawaii call list file and use it.
+        /// </summary>
+        /// <param name="file"></param>
+        /// <param name="chosenFor">the folder it was chosen for by hand, or null if it was found in the folder</param>
+        /// <returns>A status message.</returns>
+        private string LoadHawaiiCallList(string file, string chosenFor)
+        {
+            try
+            {
+                ILookup<string, string> list = ReadCallPairFile(file, out int skipped);
+                SetHawaiiCallList(list, file, chosenFor);
+                return "Loaded Hawaii call list " + Path.GetFileName(file) + ": " + list.Count.ToString() + " entries." + SkippedLinesNote(skipped);
+            }
+            catch (Exception ex)
+            {
+                return "Unable to load Hawaii call list " + Path.GetFileName(file) + ". " + ex.Message;
+            }
+        }
+
+        /// <summary>
+        /// When the logs load, ask for any call list that wasn't found in the log folder.
+        /// The HQP can't load without the Hawaii call list: it is used while the logs
+        /// load. The bad call list is optional: the user can go on without it, and isn't
+        /// asked again for that folder.
+        /// </summary>
+        /// <returns>true if the logs can load</returns>
+        private bool AskForMissingCallLists(string folder)
+        {
+            if (ActiveContest == ContestName.HQP && LogProcessor.HawaiiCallList == null)
+            {
+                DialogResult answer = MessageBox.Show(this,
+                    "No Hawaii call list (for example 2026_HiCalls.csv) was found in the log folder. The Hawaii QSO Party logs can't be loaded without it." +
+                    Environment.NewLine + Environment.NewLine +
+                    "Choose the file now?",
+                    "Hawaii call list needed", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+
+                if (answer != DialogResult.OK || !ChooseCallListFile(OpenHawaiiCallFileDialog, out string file))
+                {
+                    return false;
+                }
+
+                UpdateLabel(LoadHawaiiCallList(file, folder));
+
+                if (LogProcessor.HawaiiCallList == null)
+                {
+                    return false;
+                }
+            }
+
+            if (BadCallList == null && !SameFolder(BadCallListDeclinedFor, folder))
+            {
+                DialogResult answer = MessageBox.Show(this,
+                    "No bad call list (for example 2026BadGood.csv) was found in the log folder." +
+                    Environment.NewLine + Environment.NewLine +
+                    "Choose the file now? Choose No to go on without a bad call list.",
+                    "Bad call list", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                if (answer == DialogResult.Yes && ChooseCallListFile(OpenCSVFileDialog, out string file))
+                {
+                    UpdateLabel(LoadBadCallList(file, folder));
+                }
+
+                if (BadCallList == null)
+                {
+                    // don't ask again each time this folder reloads
+                    BadCallListDeclinedFor = folder;
+                }
+            }
+
+            return true;
+        }
+
+        private bool ChooseCallListFile(OpenFileDialog dialog, out string file)
+        {
+            file = null;
+
+            if (!string.IsNullOrEmpty(LogSourceFolder) && Directory.Exists(LogSourceFolder))
+            {
+                dialog.InitialDirectory = LogSourceFolder;
+            }
+
+            if (dialog.ShowDialog(this) == DialogResult.OK && File.Exists(dialog.FileName))
+            {
+                file = dialog.FileName;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Lines for the analysis list showing which call lists are used.
+        /// </summary>
+        private void ShowCallListsInAnalysis()
+        {
+            UpdateListViewAnalysis("Bad call list: " + (BadCallListFile == null ? "none" : Path.GetFileName(BadCallListFile)), "", "", false);
+
+            if (ActiveContest == ContestName.HQP)
+            {
+                UpdateListViewAnalysis("Hawaii call list: " + (HawaiiCallListFile == null ? "none" : Path.GetFileName(HawaiiCallListFile)), "", "", false);
             }
         }
 
@@ -2321,13 +2537,22 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            ILookup<string, string> previous = LogProcessor.HawaiiCallList;
-            LogProcessor.HawaiiCallList = null;
-            LoadHawaiiCallList();
-
-            if (LogProcessor.HawaiiCallList == null)
+            if (!ChooseCallListFile(OpenHawaiiCallFileDialog, out string file))
             {
-                LogProcessor.HawaiiCallList = previous;
+                return;
+            }
+
+            // keep the current list if the new one can't be read
+            ILookup<string, string> previous = LogProcessor.HawaiiCallList;
+            string previousFile = HawaiiCallListFile;
+            string previousChosenFor = HawaiiCallListChosenFor;
+
+            string message = LoadHawaiiCallList(file, LogSourceFolder);
+
+            if (LogProcessor.HawaiiCallList == null || HawaiiCallListFile != file)
+            {
+                SetHawaiiCallList(previous, previousFile, previousChosenFor);
+                UpdateLabel(message);
                 return;
             }
 
@@ -2335,29 +2560,8 @@ namespace W6OP.ContestLogAnalyzer
             {
                 OpenLogFolder(LogSourceFolder);
             }
-        }
 
-        /// <summary>
-        /// Load a CSV file with a list of known Hawaiin calls.
-        /// </summary>
-        private void LoadHawaiiCallList()
-        {
-            ILookup<string, string> hawaiiCallList;
-
-            try
-            {
-                hawaiiCallList = LoadHawaiiCallFile(out int skipped);
-
-                if (hawaiiCallList != null)
-                {
-                    LogProcessor.HawaiiCallList = hawaiiCallList;
-                    UpdateLabel("Loaded Hawaii call file: " + hawaiiCallList.Count.ToString() + " entries." + SkippedLinesNote(skipped));
-                }
-            }
-            catch (Exception ex)
-            {
-                UpdateLabel("Unable to load Hawaii call file. " + ex.Message);
-            }
+            UpdateLabel(message);
         }
 
         /// <summary>
@@ -2374,45 +2578,6 @@ namespace W6OP.ContestLogAnalyzer
                 default:
                     return " " + skipped.ToString() + " lines without two values were skipped.";
             }
-        }
-
-        /// <summary>
-        /// Load the bad call list.
-        /// </summary>
-        /// <returns></returns>
-        private ILookup<string, string> LoadBadCallFile(out int skipped)
-        {
-            skipped = 0;
-
-            if (OpenCSVFileDialog.ShowDialog() == DialogResult.OK && File.Exists(OpenCSVFileDialog.FileName))
-            {
-                return ReadCallPairFile(OpenCSVFileDialog.FileName, out skipped);
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Load the Hawaii call list.
-        /// </summary>
-        /// <returns></returns>
-        private ILookup<string, string> LoadHawaiiCallFile(out int skipped)
-        {
-            skipped = 0;
-
-            if (OpenHawaiiCallFileDialog.ShowDialog() == DialogResult.OK)
-            {
-                if (File.Exists(OpenHawaiiCallFileDialog.FileName))
-                {
-                    return ReadCallPairFile(OpenHawaiiCallFileDialog.FileName, out skipped);
-                }
-            }
-            else
-            {
-                MessageBox.Show("You must load the list of Hawaii calls to continue.", "Required File", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-
-            return null;
         }
 
         /// <summary>

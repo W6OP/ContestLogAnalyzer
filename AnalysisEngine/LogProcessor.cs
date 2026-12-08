@@ -1147,7 +1147,8 @@ namespace W6OP.ContestLogAnalyzer
                 case bool _ when HawaiinGrids.Contains(entity):
 
                     // look the call up directly; a call that is not listed gives an empty list
-                    string district = callSign == null ? null : HawaiiCallList[callSign].FirstOrDefault();
+                    // without a Hawaii call list this is treated as a station that didn't send a log
+                    string district = callSign == null || HawaiiCallList == null ? null : HawaiiCallList[callSign].FirstOrDefault();
 
                     // never more than one - if none then will try to fix later
                     if (district != null)

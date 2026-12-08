@@ -68,7 +68,6 @@
             this.FlowTools = new System.Windows.Forms.FlowLayoutPanel();
             this.LabelTools = new System.Windows.Forms.Label();
             this.ButtonPreScoreReports = new System.Windows.Forms.Button();
-            this.ButtonLoadBadcalls = new System.Windows.Forms.Button();
             this.ButtonLoadHawaiiCalls = new System.Windows.Forms.Button();
             this.TabControlMain = new W6OP.ContestLogAnalyzer.PageView();
             this.TabPageLogStatus = new W6OP.ContestLogAnalyzer.ViewPage();
@@ -554,7 +553,6 @@
             this.FlowTools.AutoSize = true;
             this.FlowTools.Controls.Add(this.LabelTools);
             this.FlowTools.Controls.Add(this.ButtonPreScoreReports);
-            this.FlowTools.Controls.Add(this.ButtonLoadBadcalls);
             this.FlowTools.Controls.Add(this.ButtonLoadHawaiiCalls);
             this.FlowTools.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.FlowTools.Name = "FlowTools";
@@ -591,23 +589,6 @@
             this.ButtonPreScoreReports.Text = "Pre-analysis report";
             this.ButtonPreScoreReports.UseVisualStyleBackColor = false;
             this.ButtonPreScoreReports.Click += new System.EventHandler(this.ButtonPreScoreReports_Click);
-            //
-            // ButtonLoadBadcalls
-            //
-            this.ButtonLoadBadcalls.AutoSize = true;
-            this.ButtonLoadBadcalls.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.ButtonLoadBadcalls.BackColor = System.Drawing.Color.White;
-            this.ButtonLoadBadcalls.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
-            this.ButtonLoadBadcalls.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.ButtonLoadBadcalls.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
-            this.ButtonLoadBadcalls.MinimumSize = new System.Drawing.Size(0, 32);
-            this.ButtonLoadBadcalls.Name = "ButtonLoadBadcalls";
-            this.ButtonLoadBadcalls.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.ButtonLoadBadcalls.Size = new System.Drawing.Size(120, 32);
-            this.ButtonLoadBadcalls.TabIndex = 2;
-            this.ButtonLoadBadcalls.Text = "Load bad call list";
-            this.ButtonLoadBadcalls.UseVisualStyleBackColor = false;
-            this.ButtonLoadBadcalls.Click += new System.EventHandler(this.ButtonLoadBadcalls_Click);
             //
             // ButtonLoadHawaiiCalls
             //
@@ -1132,7 +1113,6 @@
         private System.Windows.Forms.FlowLayoutPanel FlowTools;
         private System.Windows.Forms.Label LabelTools;
         private System.Windows.Forms.Button ButtonPreScoreReports;
-        private System.Windows.Forms.Button ButtonLoadBadcalls;
         private System.Windows.Forms.Button ButtonLoadHawaiiCalls;
         private PageView TabControlMain;
         private ViewPage TabPageLogStatus;

@@ -245,21 +245,44 @@ how many were skipped. Calls and values are trimmed and made upper case, as
 the calls in the QSOs are (2026-12-08; before, a blank line or a one-value
 line in the Hawaii file stopped it loading).
 
-- **Bad call list** (Tools, "Load bad call list"), both contests, optional:
-  `bad call,correct call`. Load it before Start log analysis; it lasts until
-  the app closes. During analysis it is checked only for a QSO whose call
+- **Bad call list**, both contests, optional: `bad call,correct call`.
+  During analysis it is checked only for a QSO whose call
   matches no other log (a call in only one log, or a station that sent no
   log). If the call is listed, the QSO is marked as a busted call with the
   correct call as the guess; if not, the QSO is accepted as a unique call.
   Code: `LogAnalyzer.CheckBadCallList()`.
-- **Hawaii call list** (Tools, "Hawaii call list…"), Hawaii QSO Party only,
-  required: `call,district`. Asked for on the first Hawaii load; loading a new
-  one reloads the folder. Used while loading, when a Hawaii station gives a
-  Hawaii grid square instead of a district: the list gives the district for
-  the multipliers. Code: `LogProcessor.GetHawaiinEntityFromGrid()`.
+- **Hawaii call list**, Hawaii QSO Party only, required: `call,district`.
+  Used while loading, when a Hawaii station gives a Hawaii grid square
+  instead of a district: the list gives the district for the multipliers.
+  Code: `LogProcessor.GetHawaiinEntityFromGrid()`.
 
 Both look the call up directly (2026-12-08); before, every lookup searched
 the whole list. Code for reading the files: `MainForm.ReadCallPairFile()`.
+
+### Loaded from the log folder (2026-12-08)
+
+The lists are kept with the logs, named by year, for example
+`2026BadGood.csv` and `2026_HiCalls.csv`. When a folder is opened, the app
+looks at its .csv files: a name with "bad" in it is the bad call list, and a
+name with "hicall" or "hawaii" is the Hawaii call list (ignoring case, digits
+and punctuation). If more than one file matches, the one with the contest
+year in its name is used; if that still isn't one file, none is loaded. The
+Hawaii call list is only looked for in an HQP folder. Each reload reads the
+files again, and a list from another folder is never carried over.
+
+If a list wasn't found, the app asks right away, before the logs load:
+
+- **Hawaii call list missing (HQP):** choose the file, or the logs aren't
+  loaded (it is used while they load). Putting the file in the folder and
+  clicking Reload, or the Hawaii call list button in Tools, loads them later.
+- **Bad call list missing:** Yes chooses the file, No goes on without one.
+  It isn't asked again when the same folder reloads.
+
+A list chosen by hand is kept for its folder when it reloads. The "Load bad
+call list" button was removed; the Hawaii call list button in Tools stays,
+for loading a different file. The analysis list shows which files were used.
+Code: `MainForm.LoadCallListsFromFolder()`, `FindCallListFile()` and
+`AskForMissingCallLists()`.
 
 ## Questions for the CW Open organizer
 
