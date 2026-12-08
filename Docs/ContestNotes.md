@@ -642,3 +642,31 @@ the expected entity.
 Before 2026-12-08 only step 2 existed, so a station's own log was never
 used, and correctly copied QSOs were rejected whenever most other stations
 logged something else (see "Compared with the official 2026 results").
+
+### Waiting on the HQP manager (as of 2026-12-08)
+
+Nothing below is changed in the code until the manager answers.
+
+**Questions emailed on 2026-12-08** (see "Questions for the HQP organizer"):
+
+1. The extra multiplier for Hawai'i stations: remove the +1? It changes 11
+   Hawai'i logs.
+2. Lanai: which abbreviation is official, `LNI` or `LAN`, and should both be
+   accepted?
+3. WD6T's two logs: score them separately, combined, or count only one?
+
+**Questions from the manager's W1AW/KH6 note, not yet sent** (see "The
+manager's note about W1AW/KH6"):
+
+4. Dupes for a station that moves: is a second QSO on the same band and mode
+   allowed when the district changed?
+5. KAM: is it a district? The app rejects it as invalid.
+6. A station that operates from two districts: one appended log, or two logs
+   scored separately? The answer decides how to change
+   `HPQAnalyzer.MarkIncorrectSentEntity()`, which now rejects every QSO from
+   the district the station sent less often (139 of 140 in a test).
+
+**Logs to come:** the other W1AW/KH6 operators' logs. With them, most of the
+44 QSOs now decided by the majority vote (see "Compared with the official
+2026 results") can be checked against what W1AW/KH6 actually sent. Rerun the
+comparison with the official results when they arrive.
