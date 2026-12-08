@@ -126,7 +126,9 @@ namespace W6OP.ContestLogAnalyzer
         #region Build Headers
 
         /// <summary>
-        /// Check to see if a subset of fields in the header are valid.
+        /// Check the header fields a log can't be used without. A log that fails is
+        /// excluded. Category values are checked by CheckHeaderValues() instead,
+        /// which flags the log for review rather than excluding it.
         /// </summary>
         /// <param name="contestLog"></param>
         /// <param name="reason"></param>
@@ -142,23 +144,6 @@ namespace W6OP.ContestLogAnalyzer
                 return false;
             }
 
-            if (contestLog.LogHeader.OperatorCategory == CategoryOperator.Uknown)
-            {
-                reason = "Invalid operator category";
-                return false;
-            }
-
-            if (contestLog.LogHeader.Assisted == CategoryAssisted.Uknown)
-            {
-                reason = "Invalid assisted value";
-                return false;
-            }
-
-            if (contestLog.LogHeader.PrimaryName == "UNKNOWN" || contestLog.LogHeader.PrimaryName == "[BLANK]")
-            {
-                reason = "Invalid primary name";
-                return false;
-            }
             if (contestLog.LogHeader.NameSent == "UNKNOWN" || contestLog.LogHeader.NameSent == "[BLANK]")
             {
                 reason = "Invalid name sent";
@@ -166,6 +151,63 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             return headerIsValid;
+        }
+
+        /// <summary>
+        /// Flag header lines whose value is not a valid Cabrillo value. A missing or
+        /// empty line keeps its default (SINGLE-OP, ASSISTED) and is not flagged.
+        /// A missing operator name is noted but does not need review.
+        /// </summary>
+        /// <param name="contestLog"></param>
+        /// <param name="lineList"></param>
+        /// <param name="isVersion3">Cabrillo 3 uses CATEGORY-OPERATOR:, Cabrillo 2 uses CATEGORY:</param>
+        private void CheckHeaderValues(ContestLog contestLog, List<string> lineList, bool isVersion3)
+        {
+            contestLog.HeaderProblems = new List<string>();
+            contestLog.HeaderNotes = new List<string>();
+
+            CheckHeaderValue(contestLog, lineList, isVersion3 ? "CATEGORY-OPERATOR:" : "CATEGORY:", ValidOperatorCategories);
+            CheckHeaderValue(contestLog, lineList, "CATEGORY-ASSISTED:", ValidAssistedValues);
+
+            string name = contestLog.LogHeader.PrimaryName;
+            if (name == "NONE" || name == "UNKNOWN" || name == "[BLANK]")
+            {
+                contestLog.HeaderNotes.Add("No operator name (NAME:) in the header");
+            }
+        }
+
+        /// <summary>
+        /// CATEGORY-OPERATOR: values the app recognizes: every CategoryOperator description but Uknown's.
+        /// </summary>
+        private static readonly HashSet<string> ValidOperatorCategories = new HashSet<string>(
+            Enum.GetValues(typeof(CategoryOperator)).Cast<CategoryOperator>()
+                .Where(c => c != CategoryOperator.Uknown)
+                .Select(c => EnumHelper.GetDescription(c).ToUpperInvariant()));
+
+        /// <summary>
+        /// CATEGORY-ASSISTED: values in the Cabrillo 3 specification.
+        /// </summary>
+        private static readonly HashSet<string> ValidAssistedValues = new HashSet<string> { "ASSISTED", "NON-ASSISTED" };
+
+        /// <summary>
+        /// Flag one header line when it is present, has a value and the value is not valid.
+        /// </summary>
+        private static void CheckHeaderValue(ContestLog contestLog, List<string> lineList, string tag, HashSet<string> validValues)
+        {
+            string line = lineList.FirstOrDefault(l => l.StartsWith(tag, StringComparison.OrdinalIgnoreCase));
+
+            if (line == null)
+            {
+                return;
+            }
+
+            // normalize the same way Utility.GetValueFromDescription() does
+            string value = Regex.Replace(line.Substring(tag.Length).Replace("\t", " "), @"\s\s+", " ").Trim().ToUpperInvariant();
+
+            if (value.Length > 0 && !validValues.Contains(value))
+            {
+                contestLog.HeaderProblems.Add(tag + " " + value + " is not a valid value");
+            }
         }
 
         /// <summary>
@@ -915,6 +957,9 @@ namespace W6OP.ContestLogAnalyzer
             {
                 contestLog.LogHeader.HeaderIsValid = true;
                 FailReason = "Check the Inspect folder for details." + Environment.NewLine;
+
+                bool isVersion3 = version != null && version.Length > 2 && version.Substring(0, 1) == "3";
+                CheckHeaderValues(contestLog, lineList, isVersion3);
             }
             else
             {

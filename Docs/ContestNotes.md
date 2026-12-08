@@ -41,6 +41,68 @@ The Working, Inspect, Report, Review and Score folders in that folder are
 deleted and recreated every time logs are loaded, so corrected logs belong in
 the input folder, not in those folders.
 
+### Header checks (2026-12-08)
+
+When a log loads, the app checks its header:
+
+| Header line | Missing or empty | Value that is not valid |
+|---|---|---|
+| `CALLSIGN:` | Log excluded, copy in Inspect | n/a |
+| `CATEGORY-OPERATOR:` (`CATEGORY:` in Cabrillo 2) | `SINGLE-OP` is used | Log needs review (red) |
+| `CATEGORY-ASSISTED:` | `ASSISTED` is used | Log needs review (red) |
+| `NAME:` | Note on Log status, no review | n/a |
+
+A valid `CATEGORY-ASSISTED:` value is `ASSISTED` or `NON-ASSISTED`. A valid
+`CATEGORY-OPERATOR:` value is one the app recognizes: `SINGLE-OP`, `MULTI-OP`,
+`CHECKLOG` and the older combined forms such as `SINGLE-OP LOW`.
+
+A log that needs review is copied to the Review folder with a `.txt` file
+listing the problems, and analysis waits until it is unchecked or corrected
+and reloaded.
+
+Before this change an unrecognized category value was silently replaced with
+`SINGLE-OP` or `ASSISTED`, and only the literal values `UNKNOWN` and `[BLANK]`
+excluded a log.
+
+Code: `LogProcessor.AnalyzeHeader()` and `LogProcessor.CheckHeaderValues()`
+(AnalysisEngine), `ContestLog.HeaderProblems` and `ContestLog.HeaderNotes`
+(Cabrillo).
+
+## Questions for the CW Open organizer
+
+Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
+
+| Header line | Logs |
+|---|---|
+| `CATEGORY-OPERATOR: SINGLE-OP` | 276 |
+| `CATEGORY-OPERATOR: CHECKLOG` | 6 |
+| `CATEGORY-ASSISTED: ASSISTED` | 190 |
+| `CATEGORY-ASSISTED: NON-ASSISTED` | 66 |
+| `CATEGORY-ASSISTED:` line missing | 24 |
+| `CATEGORY-ASSISTED:` with no value | 2 |
+| `NAME:` missing or empty | 7 |
+| `CALLSIGN:` missing or empty | 0 |
+
+1. **Missing assisted category.** 26 logs (about 1 in 11) don't say whether
+   they were assisted. The app treats them as `ASSISTED`. Is that right, should
+   they be `NON-ASSISTED`, or should the log be reviewed?
+2. **Does the assisted category matter for CW Open results?** If results are
+   not split by assisted and non-assisted, question 1 doesn't matter.
+3. **Operator category.** An old note in the code says the organizer doesn't
+   care if the category is wrong and that CW Open is always single operator.
+   Is that still true? Should a `MULTI-OP` log be accepted?
+4. **Invalid category values.** A value that is not a Cabrillo value (for
+   example `CATEGORY-ASSISTED: YES`) now makes the log need review instead of
+   being silently replaced. Is that what the organizer wants?
+5. **Missing operator name.** 7 logs have no `NAME:` line. The app only notes
+   it, because the sent name comes from the QSOs. Is a name required on the
+   header?
+6. **Check logs.** 6 logs are `CHECKLOG`. They are loaded and used to match
+   other logs' QSOs but not scored. Is that right?
+7. **Sent name rule details.** The app compares names ignoring upper and lower
+   case, checks X-QSOs too, and ignores the `Name Sent:` header line. Is that
+   how the organizer reads the rule?
+
 ## CW Open
 
 ### Sent name must not change during a session (2026-12-07)

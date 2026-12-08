@@ -108,6 +108,8 @@ namespace W6OP.ContestLogAnalyzer
             public ContestLog Log;
             public bool Included;
             public bool HasWarning;
+            /// <summary>Shown in red: a header value is not valid.</summary>
+            public bool HasError;
 
             public string FileName => File.Name;
 
@@ -1066,13 +1068,24 @@ namespace W6OP.ContestLogAnalyzer
                         + " outside " + EnumHelper.GetDescription(Session) + " get no credit");
                 }
 
+                // invalid header values first: they are shown in red
+                notes.AddRange(entry.Log.HeaderProblems);
+
+                if (entry.Log.SentNameMismatchQSOs.Count > 0)
+                {
+                    notes.Add(SentNameNote(entry.Log));
+                }
+
+                notes.AddRange(entry.Log.HeaderNotes);
+
                 if (entry.Log.NeedsReview)
                 {
                     // the contest manager decides: exclude the log, or correct it and reload
-                    notes.Add(SentNameNote(entry.Log) + CopyLogToReviewFolder(entry));
+                    notes[notes.Count - 1] += CopyLogToReviewFolder(entry);
                 }
 
                 entry.HasWarning = notes.Count > 0;
+                entry.HasError = entry.Log.HeaderProblems.Count > 0;
                 entry.Message = notes.Count == 0 ? "Loaded" : "Loaded. " + string.Join(". ", notes);
             }
         }
@@ -1106,15 +1119,26 @@ namespace W6OP.ContestLogAnalyzer
                 List<string> lines = new List<string>
                 {
                     entry.FileName + " needs review.",
-                    "",
-                    "The name sent on the first QSO of the session must be sent on every QSO of the session.",
-                    "First QSO sent: " + contestLog.SessionSentName,
-                    "",
-                    contestLog.SentNameMismatchQSOs.Count.ToString()
-                        + (contestLog.SentNameMismatchQSOs.Count == 1 ? " QSO sent" : " QSOs sent") + " a different name:"
+                    ""
                 };
-                lines.AddRange(contestLog.SentNameMismatchQSOs.Select(q => q.RawQSO));
-                lines.Add("");
+
+                if (contestLog.HeaderProblems.Count > 0)
+                {
+                    lines.Add("Header lines with a value that is not valid:");
+                    lines.AddRange(contestLog.HeaderProblems);
+                    lines.Add("");
+                }
+
+                if (contestLog.SentNameMismatchQSOs.Count > 0)
+                {
+                    lines.Add("The name sent on the first QSO of the session must be sent on every QSO of the session.");
+                    lines.Add("First QSO sent: " + contestLog.SessionSentName);
+                    lines.Add("");
+                    lines.Add(contestLog.SentNameMismatchQSOs.Count.ToString()
+                        + (contestLog.SentNameMismatchQSOs.Count == 1 ? " QSO sent" : " QSOs sent") + " a different name:");
+                    lines.AddRange(contestLog.SentNameMismatchQSOs.Select(q => q.RawQSO));
+                    lines.Add("");
+                }
                 lines.Add("Exclude the log on Log status, or correct it, copy it to " + LogSourceFolder + " and reload.");
 
                 File.WriteAllLines(Path.Combine(ReviewFolder, entry.FileName + ".txt"), lines);
@@ -1265,7 +1289,7 @@ namespace W6OP.ContestLogAnalyzer
                     fore = entry.HasWarning ? Theme.Error : Theme.TextSecondary;
                     break;
                 default:
-                    fore = entry.HasWarning ? Theme.Warning : Theme.Text;
+                    fore = entry.HasError ? Theme.Error : entry.HasWarning ? Theme.Warning : Theme.Text;
                     break;
             }
 
@@ -1398,7 +1422,7 @@ namespace W6OP.ContestLogAnalyzer
             if (needReview > 0)
             {
                 return needReview.ToString() + (needReview == 1 ? " log needs" : " logs need")
-                    + " review: the sent name is not consistent. Uncheck Include on Log status to leave "
+                    + " review: see the notes on Log status. Uncheck Include to leave "
                     + (needReview == 1 ? "it" : "them") + " out, or correct the log from the Review folder, copy it to the log folder and reload.";
             }
 

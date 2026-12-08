@@ -99,10 +99,22 @@ namespace W6OP.ContestLogAnalyzer
         public List<QSO> SentNameMismatchQSOs { get; set; } = new List<QSO>();
 
         /// <summary>
-        /// The contest manager should look at this log before including it.
-        /// The app does not exclude it or change its score.
+        /// Header lines with a value that is not a valid Cabrillo value, for example
+        /// "CATEGORY-ASSISTED: YES". The log needs review.
         /// </summary>
-        public bool NeedsReview => SentNameMismatchQSOs.Count > 0;
+        public List<string> HeaderProblems { get; set; } = new List<string>();
+
+        /// <summary>
+        /// Header lines worth mentioning that do not need review, for example a missing NAME: line.
+        /// </summary>
+        public List<string> HeaderNotes { get; set; } = new List<string>();
+
+        /// <summary>
+        /// The contest manager should look at this log before including it.
+        /// The app does not exclude it or change its score, but analysis waits
+        /// until the log is excluded or corrected and reloaded.
+        /// </summary>
+        public bool NeedsReview => SentNameMismatchQSOs.Count > 0 || HeaderProblems.Count > 0;
 
         /// <summary>
         /// Indicates the log meets the criteria necessary to be analysed.
