@@ -887,56 +887,12 @@ namespace W6OP.PrintEngine
                 // Get the sheetData cell table.
                 SheetData sheetData = worksheetPart.Worksheet.GetFirstChild<SheetData>();
 
+                // row 1 is the headings, the pairs start on row 2
+                AppendRow(sheetData, 1, (header1, false), (header2, false));
+
                 for (int i = 0; i < distinctCallNamePairs.Count; i++)
                 {
-                    // Add a row to the cell table.
-                    Row row;
-                    row = new Row() { RowIndex = (uint)i + 1 };
-                    sheetData.Append(row);
-
-                    // In the new row, find the column location to insert a cell in A1.  
-                    Cell refCell = null;
-                    foreach (Cell cell in row.Elements<Cell>())
-                    {
-                        if (string.Compare(cell.CellReference.Value, "A1", true) > 0)
-                        {
-                            refCell = cell;
-                            break;
-                        }
-                    }
-
-                    // Add the cell to the cell table at A1.
-                    Cell newCell = new Cell() { CellReference = "A" + row.RowIndex.ToString() };
-                    row.InsertBefore(newCell, refCell);
-
-                    if (i == 0)
-                    {
-                        // Set the cell value to be a numeric value of 100.
-                        newCell.CellValue = new CellValue(header1);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-
-                        // Add the cell to the cell table at A2.
-                        newCell = new Cell() { CellReference = "B" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        // Set the cell value to be a numeric value of 100.
-                        newCell.CellValue = new CellValue(header2);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-                    }
-                    else
-                    {
-                        // Set the cell value to be a numeric value of 100.
-                        newCell.CellValue = new CellValue(distinctCallNamePairs[i].Item1);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-
-                        // Add the cell to the cell table at A2.
-                        newCell = new Cell() { CellReference = "B" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        // Set the cell value to be a numeric value of 100.
-                        newCell.CellValue = new CellValue(distinctCallNamePairs[i].Item2);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-                    }
+                    AppendRow(sheetData, (uint)i + 2, (distinctCallNamePairs[i].Item1, false), (distinctCallNamePairs[i].Item2, false));
                 }
 
                 ListCallNameOccurences(contestLogs, document, distinctCallNamePairs);
@@ -987,87 +943,46 @@ namespace W6OP.PrintEngine
 
                 SheetData sheetData = worksheetPart.Worksheet.GetFirstChild<SheetData>();
 
+                // row 1 is the headings, the counts start on row 2
+                AppendRow(sheetData, 1, (header1, false), (header2, false), (header3, false), (header4, false));
+
                 for (int i = 0; i < CallNameCountList.Count; i++)
                 {
-                    // Add a row to the cell table.
-                    Row row;
-                    row = new Row() { RowIndex = (uint)i + 1 };
-                    sheetData.Append(row);
+                    Tuple<string, int, string, int> callNameCount = CallNameCountList[i];
 
-                    // In the new row, find the column location to insert a cell in A1.  
-                    Cell refCell = null;
-                    foreach (Cell cell in row.Elements<Cell>())
-                    {
-                        if (string.Compare(cell.CellReference.Value, "A1", true) > 0)
-                        {
-                            refCell = cell;
-                            break;
-                        }
-                    }
-
-                    // Add the cell to the cell table at A1.
-                    Cell newCell = new Cell() { CellReference = "A" + row.RowIndex.ToString() };
-                    row.InsertBefore(newCell, refCell);
-
-                    if (i == 0)
-                    {
-                        // Set the cell value
-                        newCell.CellValue = new CellValue(header1);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-
-                        // Add the cell to the cell table at A2.
-                        newCell = new Cell() { CellReference = "B" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        newCell.CellValue = new CellValue(header2);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-
-                        // Add the cell to the cell table at A3.
-                        newCell = new Cell() { CellReference = "C" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        newCell.CellValue = new CellValue(header3);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-
-                        // Add the cell to the cell table at A4.
-                        newCell = new Cell() { CellReference = "D" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        newCell.CellValue = new CellValue(header4);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-                    }
-                    else
-                    {
-                        // Set the cell value
-                        newCell.CellValue = new CellValue(CallNameCountList[i].Item1);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-
-                        // Add the cell to the cell table at A2.
-                        newCell = new Cell() { CellReference = "B" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        // Set the cell value to be a numeric value.
-                        if (CallNameCountList[i].Item2 != 0)
-                        {
-                            newCell.CellValue = new CellValue(CallNameCountList[i].Item2.ToString());
-                        }
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.Number);
-
-                        // Add the cell to the cell table at A3.
-                        newCell = new Cell() { CellReference = "C" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        newCell.CellValue = new CellValue(CallNameCountList[i].Item3);
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.String);
-
-                        // Add the cell to the cell table at A4.
-                        newCell = new Cell() { CellReference = "D" + row.RowIndex.ToString() };
-                        row.InsertBefore(newCell, refCell);
-
-                        newCell.CellValue = new CellValue(CallNameCountList[i].Item4.ToString());
-                        newCell.DataType = new EnumValue<CellValues>(CellValues.Number);
-                    }
+                    // the total is only shown on the first row of each call
+                    AppendRow(sheetData, (uint)i + 2,
+                        (callNameCount.Item1, false),
+                        (callNameCount.Item2 != 0 ? callNameCount.Item2.ToString() : null, true),
+                        (callNameCount.Item3, false),
+                        (callNameCount.Item4.ToString(), true));
                 }
+            }
+        }
+
+        /// <summary>
+        /// Add a row with one cell per value, in columns A, B, C, ... A null
+        /// value leaves the cell empty.
+        /// </summary>
+        /// <param name="sheetData"></param>
+        /// <param name="rowIndex">1 based</param>
+        /// <param name="cells">the value and whether it is a number</param>
+        private static void AppendRow(SheetData sheetData, uint rowIndex, params (string Value, bool IsNumber)[] cells)
+        {
+            Row row = new Row() { RowIndex = rowIndex };
+            sheetData.Append(row);
+
+            for (int column = 0; column < cells.Length; column++)
+            {
+                Cell cell = new Cell() { CellReference = (char)('A' + column) + rowIndex.ToString() };
+
+                if (cells[column].Value != null)
+                {
+                    cell.CellValue = new CellValue(cells[column].Value);
+                }
+
+                cell.DataType = new EnumValue<CellValues>(cells[column].IsNumber ? CellValues.Number : CellValues.String);
+                row.Append(cell);
             }
         }
 
@@ -1165,20 +1080,30 @@ namespace W6OP.PrintEngine
 
             CallNameCountList = new List<Tuple<string, int, string, int>>();
 
-            List<Tuple<string, string>> allCallNamePairs = contestLogList.SelectMany(z => z.QSOCollection)
-                .Select(r => new Tuple<string, string>(r.ContactCall, r.ContactName))
-                .ToList();
+            // count every call and every call/name pair in one pass over the QSOs
+            // (this used to search all the QSOs twice for every pair)
+            Dictionary<string, int> callCounts = new Dictionary<string, int>();
+            Dictionary<(string Call, string Name), int> callNameCounts = new Dictionary<(string Call, string Name), int>();
+
+            foreach (QSO qso in contestLogList.SelectMany(z => z.QSOCollection))
+            {
+                callCounts.TryGetValue(qso.ContactCall, out int calls);
+                callCounts[qso.ContactCall] = calls + 1;
+
+                callNameCounts.TryGetValue((qso.ContactCall, qso.ContactName), out int names);
+                callNameCounts[(qso.ContactCall, qso.ContactName)] = names + 1;
+            }
 
             for (int i = 0; i < distinctCallNamePairs.Count; i++)
             {
-                IEnumerable<Tuple<string, string>> callCount = allCallNamePairs.Where(t => t.Item1 == distinctCallNamePairs[i].Item1);
-                IEnumerable<Tuple<string, string>> nameCount = allCallNamePairs.Where(t => t.Item1 == distinctCallNamePairs[i].Item1 && t.Item2 == distinctCallNamePairs[i].Item2);
+                string call = distinctCallNamePairs[i].Item1;
+                string name = distinctCallNamePairs[i].Item2;
 
-                if (previousCall != distinctCallNamePairs[i].Item1)
+                if (previousCall != call)
                 {
-                    previousCall = distinctCallNamePairs[i].Item1;
-                    currentCall = distinctCallNamePairs[i].Item1;
-                    count = callCount.Count();
+                    previousCall = call;
+                    currentCall = call;
+                    count = callCounts[call];
                 }
                 else
                 {
@@ -1186,7 +1111,7 @@ namespace W6OP.PrintEngine
                     count = 0;
                 }
 
-                Tuple<string, int, string, int> tuple = new Tuple<string, int, string, int>(currentCall, count, distinctCallNamePairs[i].Item2, nameCount.Count());
+                Tuple<string, int, string, int> tuple = new Tuple<string, int, string, int>(currentCall, count, name, callNameCounts[(call, name)]);
 
                 CallNameCountList.Add(tuple);
             }

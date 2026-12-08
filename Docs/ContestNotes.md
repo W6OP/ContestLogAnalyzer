@@ -141,6 +141,31 @@ Every field of every QSO of all 282 logs came out the same, and so did a set
 of test logs with bad lines (tabs, missing columns, bad frequency, mode,
 time and serial numbers): the same logs failed with the same messages.
 
+## Pre-analysis report
+
+The **Pre-analysis report** button in Tools writes
+`Unique_Call_Names_<session>.xlsx` (CW Open) or `Unique_Calls_Entities_.xlsx`
+(Hawaii) to the Report folder. Before analysis it covers the included logs. It
+uses what each station copied for the other station (contact call and name),
+X-QSOs included:
+
+- **Unique Call Name Pairs:** every distinct call and copied name, sorted by call.
+- **Call-Name Counts:** for each call, how many times it was worked, then each
+  name copied for it and how many times. A call worked once or twice may be
+  busted; a name copied once when everyone else copied another may be wrong.
+
+Code: `PrintManager.PrintPreAnalysisReport()` (PrintEngine).
+
+### Fixes (2026-12-08)
+
+- **First entry missing.** Row 1 of each sheet was given the column headings
+  instead of the first entry, so the first call in sort order never appeared
+  (in Session 3, `1N4BP BOB`, worked once). The headings are now row 1 and
+  the entries start on row 2.
+- **Speed.** The counts searched all 37,828 QSOs twice for every pair. They
+  are now counted in one pass: about 4 s down to about 0.55 s for Session 3.
+  Every other row and count is the same as before.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
