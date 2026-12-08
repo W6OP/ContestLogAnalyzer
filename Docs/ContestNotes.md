@@ -597,7 +597,8 @@ log QSOs weren't checked.)
   AH7RF's QSOs changed to send KON, 139 of those 140 QSOs were rejected. This
   needs changing once the manager answers question 3 below.
 
-Follow-up questions from this note:
+Follow-up questions from this note (emailed to the manager on 2026-12-08;
+waiting for answers):
 
 1. **Dupes for a station that moves.** The rules say a station can be worked
    once per band and mode. If AH7RF works K6XX on 20 m CW from KAM and again
@@ -655,7 +656,7 @@ Nothing below is changed in the code until the manager answers.
    accepted?
 3. WD6T's two logs: score them separately, combined, or count only one?
 
-**Questions from the manager's W1AW/KH6 note, not yet sent** (see "The
+**Questions from the manager's W1AW/KH6 note, emailed on 2026-12-08** (see "The
 manager's note about W1AW/KH6"):
 
 4. Dupes for a station that moves: is a second QSO on the same band and mode
