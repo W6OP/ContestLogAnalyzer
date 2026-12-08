@@ -50,6 +50,7 @@
             this.FactSession = new W6OP.ContestLogAnalyzer.FactView();
             this.FactYear = new W6OP.ContestLogAnalyzer.FactView();
             this.FactFolder = new W6OP.ContestLogAnalyzer.FactView();
+            this.FactOutput = new W6OP.ContestLogAnalyzer.FactView();
             this.PanelDetailsSeparator = new System.Windows.Forms.Panel();
             this.FactLogs = new W6OP.ContestLogAnalyzer.FactView();
             this.FactQsos = new W6OP.ContestLogAnalyzer.FactView();
@@ -277,7 +278,7 @@
             this.TableLayoutDetails.Controls.Add(this.FactLogs, 0, 3);
             this.TableLayoutDetails.Controls.Add(this.FactQsos, 1, 3);
             this.TableLayoutDetails.Controls.Add(this.FactStatus, 2, 3);
-            this.TableLayoutDetails.Controls.Add(this.ButtonLoadHawaiiCalls, 3, 3);
+            this.TableLayoutDetails.Controls.Add(this.FactOutput, 3, 3);
             this.TableLayoutDetails.Controls.Add(this.LabelRule, 0, 4);
             this.TableLayoutDetails.Dock = System.Windows.Forms.DockStyle.Fill;
             this.TableLayoutDetails.Location = new System.Drawing.Point(266, 0);
@@ -362,6 +363,21 @@
             this.FactFolder.TabIndex = 5;
             this.FactFolder.Value = "Not selected";
             //
+            // FactOutput
+            //
+            this.FactOutput.AccessibleName = "Output folder";
+            this.FactOutput.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            this.FactOutput.Caption = "Output folder";
+            this.FactOutput.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.FactOutput.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.FactOutput.Margin = new System.Windows.Forms.Padding(0);
+            this.FactOutput.Name = "FactOutput";
+            this.FactOutput.PathEllipsis = true;
+            this.FactOutput.Size = new System.Drawing.Size(178, 36);
+            this.FactOutput.TabIndex = 10;
+            this.FactOutput.Value = "Asked for on first load";
+            this.FactOutput.Click += new System.EventHandler(this.FactOutput_Click);
+            //
             // PanelDetailsSeparator
             //
             this.PanelDetailsSeparator.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
@@ -396,7 +412,7 @@
             //
             this.FactStatus.Caption = "Status";
             this.FactStatus.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.FactStatus.Margin = new System.Windows.Forms.Padding(0);
+            this.FactStatus.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
             this.FactStatus.Name = "FactStatus";
             this.FactStatus.Size = new System.Drawing.Size(178, 36);
             this.FactStatus.TabIndex = 9;
@@ -539,6 +555,7 @@
             this.FlowTools.Controls.Add(this.LabelTools);
             this.FlowTools.Controls.Add(this.ButtonPreScoreReports);
             this.FlowTools.Controls.Add(this.ButtonLoadBadcalls);
+            this.FlowTools.Controls.Add(this.ButtonLoadHawaiiCalls);
             this.FlowTools.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.FlowTools.Name = "FlowTools";
             this.FlowTools.Size = new System.Drawing.Size(364, 32);
@@ -599,7 +616,6 @@
             this.ButtonLoadHawaiiCalls.BackColor = System.Drawing.Color.White;
             this.ButtonLoadHawaiiCalls.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
             this.ButtonLoadHawaiiCalls.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.ButtonLoadHawaiiCalls.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.ButtonLoadHawaiiCalls.Margin = new System.Windows.Forms.Padding(0);
             this.ButtonLoadHawaiiCalls.MinimumSize = new System.Drawing.Size(0, 32);
             this.ButtonLoadHawaiiCalls.Name = "ButtonLoadHawaiiCalls";
@@ -1098,6 +1114,7 @@
         private FactView FactSession;
         private FactView FactYear;
         private FactView FactFolder;
+        private FactView FactOutput;
         private System.Windows.Forms.Panel PanelDetailsSeparator;
         private FactView FactLogs;
         private FactView FactQsos;

@@ -22,10 +22,22 @@ or a decision changes.
      (the circular arrow next to Load logs).
 4. **Start log analysis**, then **Score contest logs**.
 
-The Working, Inspect, Report, Review and Score folders under
-`Documents\W6OP\LogAnalyser\<Contest>_<Year>` are deleted and recreated every
-time logs are loaded, so corrected logs belong in the input folder, not in those
-folders.
+### Output folder (2026-12-08)
+
+The contest manager chooses where results are saved. The app asks the first
+time logs are loaded, and again if the saved folder no longer exists. The choice
+is saved between runs. **Output folder** in Contest details shows it; click it to
+change it. Changing it while logs are loaded loads them again, so analysis and
+scoring must be run again.
+
+Results go to `<output folder>\<CONTEST>_<Year>`, with a `<Session>` folder
+below that for CW Open, for example `D:\Contests\CW_OPEN_2026\Session 3`.
+Before 3.0 they went to `Documents\W6OP\LogAnalyser\<CONTEST>_<Year>`; results
+already there are not moved.
+
+The Working, Inspect, Report, Review and Score folders in that folder are
+deleted and recreated every time logs are loaded, so corrected logs belong in
+the input folder, not in those folders.
 
 ## CW Open
 

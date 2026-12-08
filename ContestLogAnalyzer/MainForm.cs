@@ -24,7 +24,6 @@ namespace W6OP.ContestLogAnalyzer
     public partial class MainForm : Form
     {
         // Constants to define the folders required by the application
-        private const string LOG_ANALYSER_BASE_FOLDER_PATH = @"W6OP\LogAnalyser\Contest";
         private const string LOG_ANALYSER_WORKING_FOLDER_PATH = @"Working";
         private const string LOG_ANALYSER_INSPECT_FOLDER_PATH = @"Inspect";
         private const string LOG_ANALYSER_REPORT_FOLDER_PATH = @"Report";
@@ -44,7 +43,8 @@ namespace W6OP.ContestLogAnalyzer
         private string ReviewFolder = null;
         private string ScoreFolder = null;
         private string LogSourceFolder = null;
-        private string BaseFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), LOG_ANALYSER_BASE_FOLDER_PATH);
+        // <output folder><CONTEST>_<Year>[<Session>], set when logs are loaded
+        private string BaseFolder = null;
 
         private LogProcessor LogProcessor;
         private LogAnalyzer LogAnalyser;
@@ -696,6 +696,15 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
+            if (!EnsureOutputFolder())
+            {
+                ListLogsNotLoaded("Not loaded: choose where contest results are saved");
+                UpdateDetails();
+                UpdateWorkflow();
+                UpdateLabel("Logs not loaded. Choose an output folder, then click Reload.");
+                return;
+            }
+
             ActiveContest = Detection.Contest;
             Session = Detection.Session;
 
@@ -718,6 +727,89 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// Make sure there is a saved output folder that still exists. The first time,
+        /// or when the saved folder is gone, ask for one. False when the user cancels.
+        /// </summary>
+        private bool EnsureOutputFolder()
+        {
+            string folder = Properties.Settings.Default.OutputFolder;
+
+            if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
+            {
+                return true;
+            }
+
+            string message = string.IsNullOrEmpty(folder)
+                ? "Choose where contest results are saved."
+                : "The output folder " + folder + " no longer exists. Choose where contest results are saved.";
+
+            return ChooseOutputFolder(message);
+        }
+
+        /// <summary>
+        /// Ask for the output folder and save it. False when the user cancels.
+        /// </summary>
+        private bool ChooseOutputFolder(string description)
+        {
+            string current = Properties.Settings.Default.OutputFolder;
+
+            using (FolderBrowserDialog dialog = new FolderBrowserDialog
+            {
+                Description = description + " A folder for each contest and year is made inside it.",
+                ShowNewFolderButton = true,
+                SelectedPath = !string.IsNullOrEmpty(current) && Directory.Exists(current)
+                    ? current
+                    : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dialog.SelectedPath))
+                {
+                    return false;
+                }
+
+                Properties.Settings.Default.OutputFolder = dialog.SelectedPath;
+                Properties.Settings.Default.Save();
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Change the output folder. Loaded logs are loaded again so every result
+        /// goes to the new folder.
+        /// </summary>
+        private void FactOutput_Click(object sender, EventArgs e)
+        {
+            if (Busy)
+            {
+                UpdateLabel("Wait for the current step to finish before changing the output folder.");
+                return;
+            }
+
+            bool logsLoaded = WorkflowStage >= 1 && !string.IsNullOrEmpty(LogSourceFolder) && Directory.Exists(LogSourceFolder);
+
+            if (logsLoaded && MessageBox.Show(this,
+                    "Changing the output folder loads the logs again. Analysis and scoring will need to be run again. Continue?",
+                    "Change output folder", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
+            {
+                return;
+            }
+
+            string previous = Properties.Settings.Default.OutputFolder;
+
+            if (!ChooseOutputFolder("Choose where contest results are saved."))
+            {
+                return;
+            }
+
+            UpdateDetails();
+
+            if (logsLoaded && !string.Equals(previous, Properties.Settings.Default.OutputFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                OpenLogFolder(LogSourceFolder);
+            }
+        }
+
+        /// <summary>
         /// Enable various controls.
         /// Create folder paths.
         /// </summary>
@@ -730,8 +822,7 @@ namespace W6OP.ContestLogAnalyzer
 
             PrintManager = null;
 
-            BaseFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), LOG_ANALYSER_BASE_FOLDER_PATH);
-            BaseFolder = BaseFolder.Replace("Contest", contestName) + "_" + ContestYear.ToString();
+            BaseFolder = Path.Combine(Properties.Settings.Default.OutputFolder, contestName + "_" + ContestYear.ToString());
 
             switch (ActiveContest)
             {
@@ -1290,7 +1381,7 @@ namespace W6OP.ContestLogAnalyzer
 
             if (ActiveContest == ContestName.HQP && LogProcessor.HawaiiCallList == null)
             {
-                return "The Hawaii call list is needed. Load it with the Hawaii call list button in Contest details; the folder then reloads.";
+                return "The Hawaii call list is needed. Load it with the Hawaii call list button in Tools; the folder then reloads.";
             }
 
             if (WorkflowStage < 1)
@@ -1348,6 +1439,18 @@ namespace W6OP.ContestLogAnalyzer
             {
                 FactFolder.Set(LogSourceFolder, FactStyle.Normal);
                 ToolTipMain.SetToolTip(FactFolder, LogSourceFolder);
+            }
+
+            string outputFolder = Properties.Settings.Default.OutputFolder;
+            if (string.IsNullOrEmpty(outputFolder))
+            {
+                FactOutput.Set("Asked for on first load", FactStyle.NotSet);
+                ToolTipMain.SetToolTip(FactOutput, "Click to choose where contest results are saved");
+            }
+            else
+            {
+                FactOutput.Set(outputFolder, Directory.Exists(outputFolder) ? FactStyle.Normal : FactStyle.Warning);
+                ToolTipMain.SetToolTip(FactOutput, (BaseFolder ?? outputFolder) + Environment.NewLine + "Click to change where contest results are saved");
             }
 
             if (Detection == null)
