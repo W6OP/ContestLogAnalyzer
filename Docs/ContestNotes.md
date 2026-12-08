@@ -360,3 +360,88 @@ How the app applies it:
 Code: `LogProcessor.CheckSentNameConsistency()` (AnalysisEngine),
 `ContestLog.NeedsReview` (Cabrillo), `MainForm.SentNameNote()` and
 `MainForm.CopyLogToReviewFolder()`.
+
+## Hawaii QSO Party
+
+### Rules for 2026 (saved 2026-12-08)
+
+The published rules, as provided, kept here to check the analyzer against.
+
+**Purpose:** promote contacts between as many Hawai'i and non-Hawai'i
+stations as possible.
+
+**Rules**
+
+1. The operating period is 36 hours, from 1600 UTC Aug 22 to 0359 UTC Aug
+   24, 2026. In Hawai'i that is 6 am Saturday to 6 pm Sunday. (The rules as
+   pasted said Aug 21 to Aug 23, but Aug 21, 2026 is a Friday; the logs run
+   from 1600 UTC Aug 22 to 0359 UTC Aug 24.)
+2. Only the 10, 15, 20, 40, 80 and 160 meter bands count.
+3. A station can be worked only once per band and mode (CW, SSB, digital).
+4. Digital includes all digital modes (RTTY, PSK, QPSK, FT-x, VarAC and so
+   on).
+5. Spotting networks are allowed and encouraged.
+6. Operation must follow home country regulations.
+7. Logs must be submitted electronically within 14 days after the event.
+
+**Exchange**
+
+- Hawai'i stations send a signal report and their Hawai'i multiplier.
+- Non-Hawai'i stations send a signal report and their state or province.
+- Stations outside the USA and Canada send "DX".
+- If the mode can't send the QTH name, a 4-character grid square is allowed.
+
+**Categories**
+
+| Category | Limit |
+|---|---|
+| S/O QRP | Single operator, 5 W or less |
+| S/O LP | Single operator, 100 W or less |
+| S/O HP | Single operator, 1500 W or the legal maximum, whichever is less |
+| M/M LP | Multiple operators, multiple stations, 100 W maximum |
+| M/M HP | Multiple operators, multiple stations, 1500 W or the legal limit |
+
+**Contacts:** Hawai'i stations work anyone; non-Hawai'i stations work only
+Hawai'i stations. Each station can be worked three times per band: once each
+on CW, SSB and digital (any binary mode, including RTTY, FT8, FT4 and Winlink
+P2P).
+
+**Points:** SSB 2, CW 3, digital 3.
+
+**Multipliers**
+
+- Non-Hawai'i stations: the 14 Hawai'i districts, per band. At most 84 (6
+  bands × 14 districts).
+- Hawai'i stations: the 14 Hawai'i districts, plus US states (including DC),
+  Canadian provinces and DXCC entities. Once only, not per band.
+- A grid square is allowed when the mode can't send a multiplier name (FT8,
+  for example). Log checking works out the most likely multiplier and uses it
+  in the final score.
+
+**Score:** total QSO points times the number of multipliers earned.
+
+### Questions for the HQP organizer (2026-12-08)
+
+From checking the 2026 scores against the rules above (218 logs).
+
+1. **Extra multiplier for Hawai'i stations.** `ScoreHQP` adds one multiplier
+   to every Hawai'i station that worked at least one Hawai'i district. The
+   code calls it "a little bit of a hack": Hawai'i stations weren't getting a
+   multiplier the first time they worked a Hawai'i station, and it asks
+   whether that is now handled elsewhere. The rules give no bonus, and the
+   check found the district is already counted, so the +1 looks like an extra.
+   In 2026 it raised 11 Hawai'i logs by one multiplier: AH6HY, AH6K, AH7RF,
+   KH6HAM, KH6KB, KH6ML, KH6TU, KN6BAZ, WH6EY, WH6R and WH7T (for example
+   KH6TU 82 instead of 81, KN6BAZ 3 instead of 2). Should the +1 be removed?
+2. **Lanai abbreviation.** The app's district list has `LNI` for Lanai.
+   `LAN`, `LANI` and `LANAI` are listed as alternates, but a 3-letter
+   exchange skips the alternate check, so a QSO sending `LAN` would likely
+   be rejected as an invalid district. Which abbreviation is official, and
+   should both be accepted? The 2026 logs have one `LNI` and no `LAN`.
+3. **One operator, two logs: WD6T.** WD6T sent a California log (`WD6T`,
+   12 QSOs) and a Hawai'i log (`WD6T/KH6`, 377 QSOs). The app scores both
+   separately: as a mainland station and as a Hawai'i station. Both have the
+   log owner `WD6T`, so the reject report for one overwrites the other's
+   `WD6T.rpt`; that is a bug to fix either way. Are two logs from one
+   operator allowed, and should they be scored separately, combined, or
+   should only one count?
