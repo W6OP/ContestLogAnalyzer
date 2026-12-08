@@ -508,3 +508,79 @@ Code: `PrintManager.PrintLogSummaryReports()` and `ReportNames()`, and the new
 `LogHeader.CallSignAsSent`. In 2026 HQP only the WD6T reports change; CW Open
 output is unchanged. Tested with a third WD6T log copied under another file
 name: 219 logs gave 219 reports.
+
+### Compared with the official 2026 results (2026-12-08)
+
+The official 2026 scoring (`Documents\HQP_Scoring_2026\HQP_2026`, run
+2026-09-10 with the 2.x version) differs from the current code on 114 of 218
+scores. Most of the difference is in the contact entity check.
+
+**The 3.0 work didn't cause it.** v2.8.8.1, the installed 2.x program
+(`Program Files (x86)\W6OP\Contest Log Analzer`, built 2025-09-17) and the
+current code all give the same scores on the same logs (only AH7RF differs,
+by the one QSO the new contest period check rejects). The logs in the
+official Working folder are identical to `Documents\2026_HQP_Logs`. The
+official run can't be reproduced exactly: v2.8.8 is closer (51 rows differ)
+but not the same, so it probably came from an unreleased build. It also
+checked the QSOs in check logs, which none of these versions do.
+
+**What is wrong now: the entity check is a majority vote.**
+`HPQAnalyzer.MarkIncorrectContactEntities()` (added 2025-09-17, commit
+7708297) takes every QSO in every log with the same contact call and treats
+the most common entity as correct. It never looks at what the contacted
+station sent in its own log. For each QSO only the current code rejects, the
+contacted station's own log was checked (same calls, same band, within 10
+minutes):
+
+| Contact | QSOs | What happened |
+|---|---|---|
+| W1AW/KH6 | 92 | Worked from two districts: others logged LHN 232 times and MAU 155 times. Its own log (the MAU station) shows it sent MAU in these QSOs. Wrongly rejected. |
+| WD6T | 7 | The California log and the WD6T/KH6 log are pooled as one call, so MAU outvotes CA. The California log shows it sent CA. Wrongly rejected. |
+| KN6VTC | 1 | Others logged CA; its own log shows it sent WA. Wrongly rejected. |
+| W1AW/KH6 as OR, HIL | 4 | OR can't be right for a Hawai'i station. HIL has no QSO in its log to check. Probably right. |
+| AH6WP as HIL | 3 | No log; the Hawaii call list says KON. Probably right. |
+| W1AW/KH6 as MAU, AJ2Y, KL2A | about 40 | No QSO in the contacted station's log to compare with (most likely the W1AW/KH6 operators whose logs weren't included). Can't be decided from the logs. |
+
+The 100 wrong rejections cost 88 scored logs one QSO or more. Two QSOs were
+rejected only by the official run, both in the W1AW/KH6 check log, and both
+correctly (KG9X sent IL, WB4HRL sent SC); no score changes because check logs
+aren't scored. The rest of the differences in the reports are the WD6T/KH6
+report's new name (`WD6T-KH6.rpt`).
+
+**Proposed fix (not made yet):** when the contacted station sent a log, judge
+the logged entity by what it sent in the matching QSO of that log; use the
+majority vote only when there is no log or no matching QSO. To be applied
+together with the answers to the questions below.
+
+### The manager's note about W1AW/KH6 (2026-12-08)
+
+- **"W1AW-KH6.log wasn't matched with W1AW/KH6 in the IX1CKN log, so it
+  scored as log not found."** Not what happens in 2026: the app identifies a
+  log by its `CALLSIGN:` line, not its file name, and both IX1CKN QSOs with
+  W1AW/KH6 are accepted, in the official results and now. Neither review
+  report mentions IX1CKN or W1AW/KH6. A file name with "-" for "/" is fine.
+- **The W1AW/KH6 log is missing many QSOs; the other operators' logs will be
+  sent.** This should also settle most of the "can't be decided" W1AW/KH6
+  QSOs above, once those QSOs can be matched.
+- **One station in two districts (AH7RF in 2024: KAM one day, KOH the next).
+  Can one log be appended to the other, and does QSO order matter?** Tested
+  on the 2026 logs: AH7RF's QSOs in reverse order, and KH6TU's log split into
+  two complete logs (each with its header and `END-OF-LOG:`) in one file,
+  score exactly as before. The header lines are read from the first log, and
+  every `QSO:` line is used wherever it is. Each QSO carries its own sent
+  district, so one appended log works. Order only changes which of two dupes
+  is the one rejected and which QSO is listed as the multiplier, not the
+  score. Two separate logs with the same call also load, but are scored as
+  two entries, as WD6T was.
+
+Follow-up questions from this note:
+
+1. **Dupes for a station that moves.** The rules say a station can be worked
+   once per band and mode. If AH7RF works K6XX on 20 m CW from KAM and again
+   from KOH, the app marks the second as a dupe, in both logs. Is the second
+   QSO allowed because the district changed?
+2. **KAM.** KAM is not in the app's district list, so a QSO sending it is
+   rejected as an invalid district. Was it a district in 2024, and is it one
+   now?
+3. **Which log is scored** when a station operates from two districts: one
+   appended log, or two logs scored separately?
