@@ -447,6 +447,8 @@ Aug 22, at 0359 and 0400 UTC Aug 24, and dated 2025.
 
 From checking the 2026 scores against the rules above (218 logs).
 
+Emailed to the HQP manager on 2026-12-08. Waiting for answers.
+
 1. **Extra multiplier for Hawai'i stations.** `ScoreHQP` adds one multiplier
    to every Hawai'i station that worked at least one Hawai'i district. The
    code calls it "a little bit of a hack": Hawai'i stations weren't getting a
