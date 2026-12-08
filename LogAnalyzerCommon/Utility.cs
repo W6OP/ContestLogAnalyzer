@@ -13,15 +13,7 @@ namespace W6OP.ContestLogAnalyzer
     {
         public static string GetDescription(Enum value)
         {
-            var enumMember = value.GetType().GetMember(value.ToString()).FirstOrDefault();
-            var descriptionAttribute =
-                enumMember == null
-                    ? default(DescriptionAttribute)
-                    : enumMember.GetCustomAttribute(typeof(DescriptionAttribute)) as DescriptionAttribute;
-            return
-                descriptionAttribute == null
-                    ? value.ToString()
-                    : descriptionAttribute.Description;
+            return EnumHelper.GetDescription(value);
         }
 
         public static T GetValueFromDescriptionEx<T>(string description) where T : Enum

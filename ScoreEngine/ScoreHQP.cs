@@ -68,52 +68,62 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="contestLog"></param>
         private void TotalMultipliersForHPQContestant(ContestLog contestLog)
         {
-            List<QSO> qsoList = contestLog.QSOCollection;
-            List<QSO> multiList;
+            List<QSO> validQSOs = contestLog.QSOCollection.Where(item => item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO).ToList();
             string entity;
             string contactCallSign;
             string band;
             string mode;
 
-            var query = qsoList.Where(item => item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO);
+            // the first valid QSO for each country and for each entity, found in one pass
+            Dictionary<string, QSO> firstByCountry = new Dictionary<string, QSO>();
+            Dictionary<string, QSO> firstByEntity = new Dictionary<string, QSO>();
 
-            foreach (var qso in query)
+            foreach (QSO qso in validQSOs)
+            {
+                if (!firstByCountry.ContainsKey(KeyFor(qso.ContactCountry)))
+                {
+                    firstByCountry[KeyFor(qso.ContactCountry)] = qso;
+                }
+
+                if (!firstByEntity.ContainsKey(KeyFor(qso.ContactEntity)))
+                {
+                    firstByEntity[KeyFor(qso.ContactEntity)] = qso;
+                }
+            }
+
+            foreach (var qso in validQSOs)
             {
                 contactCallSign = qso.ContactCall;
                 band = qso.Band.ToString();
                 mode = qso.OriginalMode;
 
+                QSO firstQSO;
+
                 if (qso.ContactEntity == "DX")
                 {
-                    multiList = qsoList.Where(item => item.ContactCountry == qso.ContactCountry && (item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO)).ToList();
+                    firstQSO = firstByCountry[KeyFor(qso.ContactCountry)];
                     entity = qso.ContactCountry;
                 }
                 else
                 {
-                    multiList = qsoList.Where(item => item.ContactEntity == qso.ContactEntity && (item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO)).ToList();
+                    firstQSO = firstByEntity[KeyFor(qso.ContactEntity)];
                     entity = qso.ContactEntity;
                 }
 
-                if (multiList.Any())
+                if (!contestLog.Entities.Contains(entity) && !qso.IsXQSO)
                 {
-                    if (!contestLog.Entities.Contains(entity))
+                    contestLog.Entities.Add(entity);
+                    contestLog.EntitiesList[entity] = contactCallSign + "\t" + entity + " -- " + band + "m " + mode;
+                    // now set the first one as a multiplier
+                    firstQSO.IsMultiplier = true;
+                    // for debugging
+                    if (Enum.IsDefined(typeof(HQPMults), entity))
                     {
-                        if (!qso.IsXQSO)
-                        {
-                            contestLog.Entities.Add(entity);
-                            contestLog.EntitiesList[entity] = contactCallSign + "\t" + entity + " -- " + band + "m " + mode;
-                            // now set the first one as a multiplier
-                            multiList.First().IsMultiplier = true;
-                            // for debugging
-                            if (Enum.IsDefined(typeof(HQPMults), entity))
-                            {
-                                contestLog.HQPMultipliers += 1;
-                            }
-                            else
-                            {
-                                contestLog.NonHQPMultipliers += 1;
-                            }
-                        }
+                        contestLog.HQPMultipliers += 1;
+                    }
+                    else
+                    {
+                        contestLog.NonHQPMultipliers += 1;
                     }
                 }
             }
@@ -126,6 +136,13 @@ namespace W6OP.ContestLogAnalyzer
             }
         }
 
+        // Dictionary keys can't be null, but the old search matched a null country or entity
+        // to other nulls, so null gets a stand-in key.
+        private static string KeyFor(string value)
+        {
+            return value ?? "\0null";
+        }
+
         /// <summary>
         /// Multipliers are awarded for working each Hawai‘i Multiplier on each band, regardless 
         /// of mode.The maximum possible is 84 (6 Bands × 14 Hawai‘i Multipliers = 84).
@@ -133,39 +150,42 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="contestLog"></param>
         private void TotalMultipliersForNonHPQContestant(ContestLog contestLog)
         {
-            List<QSO> qsoList = contestLog.QSOCollection;
-            List<QSO> multiList;
+            List<QSO> validQSOs = contestLog.QSOCollection.Where(item => item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO).ToList();
             string entity;
 
-            var query = qsoList.GroupBy(x => new { x.ContactEntity, x.Status, x.Band, x.OperatorCall })
-             .Where(g => g.Count() >= 1)
-             .Select(y => y.Key).Where(item => (item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO))
-             .ToList();
+            // the first valid QSO on each band
+            Dictionary<int, QSO> firstByBand = new Dictionary<int, QSO>();
 
-            foreach (var qso in query)
+            foreach (QSO qso in validQSOs)
             {
-                multiList = qsoList.Where(item => item.Band == qso.Band && (item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO)).ToList();
-
-                if (multiList.Any())
+                if (!firstByBand.ContainsKey(qso.Band))
                 {
-                   // Console.WriteLine(qso.OperatorCall + " " + qso.ContactEntity);
-                    if (Enum.IsDefined(typeof(HQPMults), qso.ContactEntity))
+                    firstByBand[qso.Band] = qso;
+                }
+            }
+
+            // Visiting every valid QSO in order gives the same result as visiting each
+            // entity/band/status/call group once, because a repeat finds its entity and
+            // band already counted.
+            foreach (var qso in validQSOs)
+            {
+                if (Enum.IsDefined(typeof(HQPMults), qso.ContactEntity))
+                {
+                    entity = qso.ContactEntity;
+
+                    if (!contestLog.Entities.Contains(entity + qso.Band))
                     {
-                        entity = qso.ContactEntity;
+                        // if not in hashset, add it
+                        contestLog.Entities.Add(entity + qso.Band);
+                        contestLog.EntitiesList[entity + qso.Band] = entity + " -- " + qso.Band.ToString() + "m ";
+                        // now set the first one as a multiplier
+                        // (as before, this marks the first valid QSO on the band, which may not be this entity)
+                        firstByBand[qso.Band].IsMultiplier = true;
+                        contestLog.HQPMultipliers += 1;
 
-                        if (!contestLog.Entities.Contains(entity + qso.Band))
+                        if (contestLog.HQPMultipliers > 84)
                         {
-                            // if not in hashset, add it
-                            contestLog.Entities.Add(entity + qso.Band);
-                            contestLog.EntitiesList[entity + qso.Band] = entity + " -- " + qso.Band.ToString() + "m ";
-                            // now set the first one as a multiplier
-                            multiList.First().IsMultiplier = true;
-                            contestLog.HQPMultipliers += 1;
-
-                            if (contestLog.HQPMultipliers > 84)
-                            {
-                                contestLog.HQPTotalMultipliers = 84;
-                            }
+                            contestLog.HQPTotalMultipliers = 84;
                         }
                     }
                 }

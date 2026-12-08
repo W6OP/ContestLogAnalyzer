@@ -1853,6 +1853,23 @@ namespace W6OP.ContestLogAnalyzer
                     HQP.ScoreContestLogs(ContestLogs);
                     break;
             }
+
+            // Write the reports here too, so the window stays responsive while they are written.
+            UpdateListViewAnalysis("-----------------------", "", "", false);
+            UpdateListViewScore("Log scoring complete.", false);
+            UpdateLabel("Writing the score reports");
+
+            PrintQSORejectReport();
+            UpdateListViewAnalysis("-----------------------", "", "", false);
+            UpdateListViewScore("Rejected QSO report has been generated.", false);
+
+            PrintQSOReviewReport();
+            UpdateListViewAnalysis("-----------------------", "", "", false);
+            UpdateListViewScore("Review QSO report has been generated.", false);
+
+            PrintFinalScoreReport();
+            UpdateListViewAnalysis("-----------------------", "", "", false);
+            UpdateListViewScore("Final score report has been generated.", false);
         }
 
         private void CWOpen_OnProgressUpdate(ContestLog contestLog, int progress)
@@ -1884,21 +1901,6 @@ namespace W6OP.ContestLogAnalyzer
             }
             else
             {
-                UpdateListViewAnalysis("-----------------------", "", "", false);
-                UpdateListViewScore("Log scoring complete.", false);
-
-                PrintQSORejectReport();
-                UpdateListViewAnalysis("-----------------------", "", "", false);
-                UpdateListViewScore("Rejected QSO report has been generated.", false);
-
-                PrintQSOReviewReport();
-                UpdateListViewAnalysis("-----------------------", "", "", false);
-                UpdateListViewScore("Review QSO report has been generated.", false);
-
-                PrintFinalScoreReport();
-                UpdateListViewAnalysis("-----------------------", "", "", false);
-                UpdateListViewScore("Final score report has been generated.", false);
-
                 WorkflowStage = 3;
                 UpdateLabel("Log scoring completed. Reports are in " + BaseFolder);
             }
@@ -2197,6 +2199,23 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// Show a report error on the UI thread. The reports are written by the
+        /// scoring background worker, so this may be called from that thread.
+        /// </summary>
+        /// <param name="message"></param>
+        private void ShowReportError(string message)
+        {
+            if (InvokeRequired)
+            {
+                // wait for the user to close it, as before
+                Invoke(new Action<string>(ShowReportError), message);
+                return;
+            }
+
+            MessageBox.Show(this, message);
+        }
+
+        /// <summary>
         ///
         /// </summary>
         private void PrintQSORejectReport()
@@ -2211,7 +2230,7 @@ namespace W6OP.ContestLogAnalyzer
             catch (Exception ex)
             {
                 // later just return a message to show in listview
-                MessageBox.Show(ex.Message);
+                ShowReportError(ex.Message);
             }
         }
 
@@ -2227,7 +2246,7 @@ namespace W6OP.ContestLogAnalyzer
             catch (Exception ex)
             {
                 // later just return a message to show in listview
-                MessageBox.Show(ex.Message);
+                ShowReportError(ex.Message);
             }
         }
 
@@ -2257,7 +2276,7 @@ namespace W6OP.ContestLogAnalyzer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ShowReportError(ex.Message);
             }
         }
 

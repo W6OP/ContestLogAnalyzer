@@ -92,21 +92,14 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="qsoList"></param>
         private void MarkMultipliers(ContestLog contestLog)
         {
-            List<QSO> qsoList = contestLog.QSOCollection;
+            HashSet<string> callsSeen = new HashSet<string>();
 
-            var query = qsoList.GroupBy(x => new { x.ContactCall, x.Status })
-             .Where(g => g.Count() >= 1)
-             .Select(y => y.Key)
-             .ToList();
-
-            foreach (var qso in query)
+            // the first valid QSO with each call is the multiplier
+            foreach (QSO qso in contestLog.QSOCollection)
             {
-                List<QSO> multiList = qsoList.Where(item => item.ContactCall == qso.ContactCall && (item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO)).ToList();
-
-                if (multiList.Any())
+                if ((qso.Status == QSOStatus.ValidQSO || qso.Status == QSOStatus.ReviewQSO) && callsSeen.Add(qso.ContactCall))
                 {
-                    // now set the first one as a multiplier
-                    multiList.First().IsMultiplier = true;
+                    qso.IsMultiplier = true;
                 }
             }
         }

@@ -702,17 +702,42 @@ namespace W6OP.PrintEngine
             int totalPoints;
 
             totalQSOs = contestLog.QSOCollection.Count;
-            totalValidQSOs = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList().Count();
-            totalInvalidQSOs = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.InvalidQSO).ToList().Count();
-            totalDupeQSOs = contestLog.QSOCollection.Where(q => q.IsDuplicateMatch == true).ToList().Count();
 
-            totalPhoneQSOS = contestLog.QSOCollection.Where(q => EnumHelper.GetDescription(q.Mode) == "PH").ToList().Count();
-            totalCWQSOs = contestLog.QSOCollection.Where(q => EnumHelper.GetDescription(q.Mode) == "CW").ToList().Count();
-            totalDigiQSOS = contestLog.QSOCollection.Where(q => EnumHelper.GetDescription(q.Mode) == "DG").ToList().Count();
+            // count everything in one pass over the log
+            foreach (QSO qso in contestLog.QSOCollection)
+            {
+                bool isValid = qso.Status == QSOStatus.ValidQSO || qso.Status == QSOStatus.ReviewQSO;
 
-            totalValidPhoneQSOS = contestLog.QSOCollection.Where(q => (q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO) && EnumHelper.GetDescription(q.Mode) == "PH").ToList().Count();
-            totalValidCWQSOs = contestLog.QSOCollection.Where(q => (q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO) && EnumHelper.GetDescription(q.Mode) == "CW").ToList().Count();
-            totalValidDigiQSOS = contestLog.QSOCollection.Where(q => (q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO) && EnumHelper.GetDescription(q.Mode) == "DG").ToList().Count();
+                if (isValid)
+                {
+                    totalValidQSOs++;
+                }
+                else if (qso.Status == QSOStatus.InvalidQSO)
+                {
+                    totalInvalidQSOs++;
+                }
+
+                if (qso.IsDuplicateMatch)
+                {
+                    totalDupeQSOs++;
+                }
+
+                switch (EnumHelper.GetDescription(qso.Mode))
+                {
+                    case "PH":
+                        totalPhoneQSOS++;
+                        if (isValid) { totalValidPhoneQSOS++; }
+                        break;
+                    case "CW":
+                        totalCWQSOs++;
+                        if (isValid) { totalValidCWQSOs++; }
+                        break;
+                    case "DG":
+                        totalDigiQSOS++;
+                        if (isValid) { totalValidDigiQSOS++; }
+                        break;
+                }
+            }
 
             switch (ActiveContest)
             {

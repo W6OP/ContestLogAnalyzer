@@ -176,6 +176,41 @@ with its bad call and Hawaii call lists).
 Every property of every QSO came out the same for both contests, and for CW
 Open with a bad call list loaded too.
 
+### Scoring and reports (2026-12-08)
+
+Measured on the same two contests, from scoring through every report.
+
+- **Reject reports were slow because of the totals at the end.** `AddFooter`
+  in `PrintManager` went through the whole log 9 times, and for most QSOs it
+  looked up the mode's text 6 times. Each lookup read the enum's
+  `[Description]` attribute through reflection, about 5 microseconds a call.
+  `EnumHelper.GetDescription` now remembers each answer, and
+  `Utility.GetDescription` uses it. The footer counts in one pass.
+- **Multipliers.** `ScoreCWOpen.MarkMultipliers` and the two `ScoreHQP`
+  multiplier counts searched the whole log again for each call or entity.
+  They now find the first valid QSO for each call, country, entity or band in
+  one pass. They mark the same QSOs as before, including one that may be a
+  bug: for a station outside Hawaii, the QSO marked as a multiplier is the
+  first valid QSO on that band, which may be a different entity. Only the
+  `IsMultiplier` flag is affected; the multiplier count is right. Not
+  changed.
+- **Reports run in the background.** The reject, review and score reports
+  and the PDF were written in `RunWorkerCompleted`, on the window's thread,
+  so the window froze while they ran. They are now written at the end of
+  `BackgroundWorkerScoreLogs_DoWork`. A report error is still shown in a
+  message box.
+- **PDF.** Most of the PDF time is iText starting up: a second PDF in the same
+  run takes about 1 s. Nothing changed there.
+
+| Step | CW Open before | CW Open after | Hawaii before | Hawaii after |
+|---|---|---|---|---|
+| Scoring | 233 ms | 18 ms | 66 ms | 25 ms |
+| Reject reports | 1.4 to 1.5 s | 0.1 s | 268 ms | 78 ms |
+| Score PDF (first in the run) | 2.2 to 4.6 s | same | 2.1 s | same |
+
+The scores, every QSO and every report file (compared by hash) came out the
+same for both contests. The PDFs were compared by size only.
+
 ## Pre-analysis report
 
 The **Pre-analysis report** button in Tools writes

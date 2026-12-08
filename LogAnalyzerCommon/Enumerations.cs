@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
@@ -436,6 +437,15 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="en">The Enumeration</param>
         /// <returns>A string representing the friendly name</returns>
         public static string GetDescription(Enum en)
+        {
+            return descriptions.GetOrAdd(en, ReadDescription);
+        }
+
+        // Reading the attribute uses reflection, which is slow when done for every QSO,
+        // so each value's description is read once and remembered.
+        private static readonly ConcurrentDictionary<Enum, string> descriptions = new ConcurrentDictionary<Enum, string>();
+
+        private static string ReadDescription(Enum en)
         {
             Type type = en.GetType();
 
