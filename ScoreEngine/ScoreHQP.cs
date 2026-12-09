@@ -110,7 +110,8 @@ namespace W6OP.ContestLogAnalyzer
                     entity = qso.ContactEntity;
                 }
 
-                if (!contestLog.Entities.Contains(entity) && !qso.IsXQSO)
+                // a contact that sent a grid and has no state or province found earns no multiplier
+                if (!contestLog.Entities.Contains(entity) && !qso.IsXQSO && !qso.ContactLocationUnknown)
                 {
                     contestLog.Entities.Add(entity);
                     contestLog.EntitiesList[entity] = contactCallSign + "\t" + entity + " -- " + band + "m " + mode;

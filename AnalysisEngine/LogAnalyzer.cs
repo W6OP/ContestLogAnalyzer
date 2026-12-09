@@ -95,6 +95,19 @@ namespace W6OP.ContestLogAnalyzer
             if (ActiveContest == ContestName.HQP)
             {
                 MarkHQPOutsideContestPeriod(contestLogList);
+
+                // settle the entity of every QSO that logged a grid before any matching,
+                // because matching compares entities across logs
+                foreach (ContestLog contestLog in contestLogList)
+                {
+                    foreach (QSO qso in contestLog.QSOCollection)
+                    {
+                        if (!string.IsNullOrEmpty(qso.ContactGrid))
+                        {
+                            hpqAnalyzer.SetEntityFromGrid(qso);
+                        }
+                    }
+                }
             }
 
             List<QSO> qsoList = new List<QSO>();
@@ -143,12 +156,20 @@ namespace W6OP.ContestLogAnalyzer
                                         if (qso.Status == QSOStatus.ValidQSO) {
                                             hpqAnalyzer.FindHQPMatchingQsos(qso);
                                         }
+
+                                        // a unique call that sent a grid and isn't on QRZ.com may be
+                                        // busted: it is scored, and listed on the Review report
+                                        if (qso.Status == QSOStatus.ValidQSO && qso.IsUniqueCall && qso.ContactNotOnQrz)
+                                        {
+                                            qso.Status = QSOStatus.ReviewQSO;
+                                            qso.ReasonRejected = RejectReason.UniqueCallNotOnQrz;
+                                        }
                                         break;
                                 }
                             }
                         }
 
-                        validQsoCount = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO).Count();
+                        validQsoCount = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).Count();
 
 #if DEBUG
                         if (contestLog.LogOwner == "AH6KO")

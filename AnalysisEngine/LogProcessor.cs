@@ -65,8 +65,6 @@ namespace W6OP.ContestLogAnalyzer
         public Lookup<string, string> CountryPrefixes { get; set; }
         public Lookup<string, string> Kansas { get; set; }
         public Lookup<string, string> Ohio { get; set; }
-        public Dictionary<string, List<string>> GridSquares = new Dictionary<string, List<string>>();
-        public Dictionary<string, string> ULSStateData = new Dictionary<string, string>();
 
         public string FailReason { get; set; }
         public string FailingLine { get; set; }
@@ -1031,7 +1029,8 @@ namespace W6OP.ContestLogAnalyzer
                 // at this point we have the country info
                 SetContactCountry(qso);
 
-                if (qso.ContactCountry == HQPCanadaLiteral || qso.ContactCountry == HQPUSALiteral)
+                // (a contact whose state wasn't found from its grid keeps the grid)
+                if ((qso.ContactCountry == HQPCanadaLiteral || qso.ContactCountry == HQPUSALiteral) && !qso.ContactLocationUnknown)
                 {
                     SetHQPEntityInfo(qso);
                 }
@@ -1209,7 +1208,12 @@ namespace W6OP.ContestLogAnalyzer
                     {
                         qso.ContactGrid = contactEntity;
                         ConvertGridToEntity(contactEntity.Substring(0, 4).ToUpper(), contactFullCall, qso, false);
-                        SetContactEntity(qso, qso.ContactEntity, contactFullCall);
+
+                        // a station with no state or province found keeps the grid as its entity
+                        if (!qso.ContactLocationUnknown)
+                        {
+                            SetContactEntity(qso, qso.ContactEntity, contactFullCall);
+                        }
                     }
                     else
                     {
@@ -1228,15 +1232,24 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Convert the grid square to an entity we can use.
+        /// Convert a grid square sent instead of a state, province or "DX"
+        /// (FT8 and other digital modes send a grid).
+        ///
+        /// A Hawai'i grid is left to GetHawaiinEntityFromGrid(). Otherwise the
+        /// call is looked up on QRZ.com: a US or Canadian record gives the state or
+        /// province. When QRZ.com has no record, or no state, the call sign prefix
+        /// gives the country, as before, and the entity stays "DX". A contact QRZ.com
+        /// has no record of is flagged (ContactNotOnQrz); if it turns out to be a
+        /// unique call, the analysis puts it on the Review report.
+        ///
+        /// The QRZ.com state is where the station is licensed, which can differ
+        /// from the grid it operated from.
         /// </summary>
         /// <param name="gridSquare">string</param>
         /// <param name="fullCall">string</param>
         /// <returns></returns>
         private void ConvertGridToEntity(string gridSquare, string fullCall, QSO qso, bool isOperator)
         {
-            IEnumerable<Hit> hitCollection;
-            List<Hit> hitList;
             string entity = "DX";
             string country = string.Empty;
 
@@ -1246,55 +1259,55 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            if (GridSquares.ContainsKey(gridSquare))
-            {
-                List<string> grids = GridSquares[gridSquare];
+            QrzRecord record = LookUpQrz(fullCall, qso, out bool notOnQrz);
 
-                switch (grids.Count)
-                {
-                    case 1:
-                        entity = grids[0].Trim();
-                        country = HQPUSALiteral;
-                        break;
-                    default:
-                        // use ULS Data
-                        if (ULSStateData.ContainsKey(fullCall))
-                        {
-                            entity = ULSStateData[fullCall];
-                            country = HQPUSALiteral;
-                        }
-                        else // may be Canada
-                        {
-                            hitCollection = CallLookUp.LookUpCall(callSign: fullCall);
-                            hitList = hitCollection.ToList();
-                            if (hitList.Count != 0)
-                            {
-                                if (hitList[0].Country.ToUpper() == HQPCanadaLiteral)
-                                {
-                                    // this is province ID
-                                    entity = hitList[0].Admin1;
-                                    country = HQPCanadaLiteral;
-                                }
-                            }
-                        }
-                        break;
-                }
-            }
-            else // could be Canadian
+            if (!isOperator && notOnQrz)
             {
-                hitCollection = CallLookUp.LookUpCall(callSign: fullCall);
-                hitList = hitCollection.ToList();
-                if (hitList.Count != 0)
+                qso.ContactNotOnQrz = true;
+            }
+
+            if (record != null && IsUSARecord(record) && States.Contains(record.State.ToUpper()))
+            {
+                entity = record.State.ToUpper();
+                country = HQPUSALiteral;
+            }
+            else if (record != null && IsCanadaRecord(record) && Provinces.Contains(record.State.ToUpper()))
+            {
+                entity = record.State.ToUpper();
+                country = HQPCanadaLiteral;
+            }
+            else
+            {
+                // DX, or no state from QRZ.com: the country from the call sign prefix
+                Hit hit = CallLookUp.LookUpCall(callSign: fullCall).FirstOrDefault();
+
+                if (hit != null)
                 {
-                    switch (hitList[0].Country.ToUpper())
+                    switch (hit.Country.ToUpper())
                     {
                         case HQPCanadaLiteral:
                             country = HQPCanadaLiteral;
-                            entity = hitList[0].Admin1;
+                            entity = hit.Admin1;
+                            break;
+                        case "ALASKA":
+                            // one state, so the prefix is enough
+                            country = HQPUSALiteral;
+                            entity = "AK";
                             break;
                         default:
-                            country = hitList[0].Country;
+                            country = hit.Country;
                             break;
+                    }
+
+                    // a US or Canadian contact without a state or province keeps the grid as
+                    // its entity, so it isn't counted as a DX country; the analysis may still
+                    // find its state (HQPAnalyzer.SetEntityFromGrid), or it gets no multiplier
+                    if (!isOperator && ((country.ToUpper() == HQPUSALiteral && entity != "AK")
+                        || (country == HQPCanadaLiteral && !Provinces.Contains((entity ?? "").ToUpper()))))
+                    {
+                        country = country.ToUpper();
+                        entity = gridSquare.ToUpper();
+                        qso.ContactLocationUnknown = true;
                     }
                 }
             }
@@ -1323,6 +1336,56 @@ namespace W6OP.ContestLogAnalyzer
                     qso.ContactCountry = country;
                     qso.ContactEntity = entity;
                     break;
+            }
+        }
+
+        // DXCC entity numbers QRZ.com sends
+        private const int DxccUSA = 291;
+        private const int DxccAlaska = 6;
+        private const int DxccCanada = 1;
+
+        private static bool IsUSARecord(QrzRecord record)
+        {
+            return record.Dxcc == DxccUSA || record.Dxcc == DxccAlaska
+                || (record.Dxcc == 0 && string.Equals(record.Country, "United States", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool IsCanadaRecord(QrzRecord record)
+        {
+            return record.Dxcc == DxccCanada
+                || (record.Dxcc == 0 && string.Equals(record.Country, "Canada", StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// Look a call up on QRZ.com. Returns null when QRZ.com has no record
+        /// (notOnQrz is then true) or the lookup failed. A failure (not logged on,
+        /// no network, QRZ.com refused) is noted once on the log's Log status line,
+        /// and the call sign prefix is used instead.
+        /// </summary>
+        private QrzRecord LookUpQrz(string fullCall, QSO qso, out bool notOnQrz)
+        {
+            notOnQrz = false;
+
+            // QRZ.com knows the home call: W1ABC for W1ABC/7 or KH6/W1ABC
+            string call = fullCall.Split('/').OrderByDescending(part => part.Length).First();
+
+            try
+            {
+                QrzRecord record = CallLookUp.LookUpQrz(call);
+                notOnQrz = record == null;
+                return record;
+            }
+            catch (QrzException ex)
+            {
+                ContestLog contestLog = qso.ParentLog;
+                string note = "QRZ.com lookup failed, so grids were converted from the call sign prefix (" + ex.Message + ")";
+
+                if (contestLog != null && !contestLog.HeaderNotes.Any(n => n.StartsWith("QRZ.com lookup failed", StringComparison.Ordinal)))
+                {
+                    contestLog.HeaderNotes.Add(note);
+                }
+
+                return null;
             }
         }
 

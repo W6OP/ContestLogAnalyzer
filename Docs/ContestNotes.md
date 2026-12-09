@@ -814,41 +814,62 @@ the original to Review and reload. A choice, not automatic, because a few
 QSOs with a mistyped district would otherwise become a tiny log. Until then
 such a log is split by hand.
 
-### Grids to states through QRZ.com (planned, 2026-12-09)
+### Grids to states through QRZ.com (2026-12-09)
 
-**Now:** a grid sent in an HQP exchange (when the mode can't send a name, FT8
-for example) is turned into a state or province by `LogProcessor.ConvertGridToEntity()`,
-using two files built into the program as embedded resources (changing them
-means rebuilding):
+A grid sent in an HQP exchange (when the mode can't send a state, FT8 for
+example) is turned into a state or province while the logs load, by
+`LogProcessor.ConvertGridToEntity()`:
 
-- `ContestLogAnalyzer\EmbedHQPGrids.csv`: 546 grids, each with the states or
-  provinces it covers (359 cover one, 154 two, 32 three, 1 four).
-- `ContestLogAnalyzer\EmbedULSCallData.txt`: about 837,000 US calls and
-  their licensed state, from the FCC ULS, added in 2021 and not refreshed
-  since.
+1. A Hawai'i grid becomes a district, as before (a fixed grid list and the
+   Hawaii call list).
+2. Otherwise the call is looked up on QRZ.com through the CallParser
+   (`CallLookUp.LookUpQrz()`, the home call without /P, /7 or KH6/). A US
+   record (DXCC 291, or 6 for Alaska) gives its state, a Canadian one (DXCC 1)
+   its province.
+3. When QRZ.com has no record (LookUpQrz returns null, so the analyzer can
+   tell), or the record has no state, the call sign prefix gives the country,
+   as before: a DX station is DX, Canada may give its province, Alaska is AK.
+4. A US or Canadian contact still without a state or province keeps the grid
+   as its entity (`QSO.ContactLocationUnknown`): the QSO scores, but earns no
+   multiplier (before, it could count as a DX country).
 
-A Hawai'i grid becomes a district (a fixed grid list and the Hawaii call
-list). A grid with one state gets it. A grid with several takes the call's
-licensed state from the ULS file, even when it isn't one of the grid's
-states; failing that the call parser (a Canadian province), else DX. A grid
-not in the table goes to the call parser (province or country). This is
-inaccurate: the ULS state is the license address, the file is out of date,
-and US grids missing from the table get no state.
+Then, at the start of the analysis and before any matching
+(`HQPAnalyzer.SetEntityFromGrid()`), the entity is corrected from the other
+station's own log when it sent one and the QSO is in it: that is what the
+station actually sent, and it covers a station operating away from home,
+where QRZ.com has its licensed state. With no such log, a contact without a
+state takes the one most other logs have for that call. A QSO that logged a
+grid is never marked as having the wrong entity, because the operator logged
+a grid, not an entity.
 
-**Plan:** replace this with a QRZ.com lookup through the CallParser for every
-QSO that has a grid, while the logs load.
+A unique call (in no other log) that logged a grid and that QRZ.com has no
+record of may be busted. It still scores, but is marked as a Review QSO
+(`RejectReason.UniqueCallNotOnQrz`) and listed in `Review.rpt`, written with
+the other reports at scoring.
 
-- The CallParser needs work first; that is done separately (see below).
-- The user must log on to QRZ.com to run the program (done 2026-12-09, see
-  "QRZ.com logon" below).
+If a lookup fails (no network, QRZ.com refuses), the prefix is used and the
+log's Log status line says "QRZ.com lookup failed".
+
+The two embedded files the old conversion used were removed:
+`EmbedHQPGrids.csv` (546 grids and the states each covers) and
+`EmbedULSCallData.txt` (about 837,000 US calls and their state from the FCC
+ULS, from 2021). The unused code that built the ULS file went too. One thing
+is lost: a grid entirely inside one state used to give that state even for a
+call nobody else logged and that isn't on QRZ.com; now that QSO gets no
+multiplier.
+
+Tested 2026-12-09: the 2026 logs score exactly as before (no Hawai'i log
+received a mainland grid; the 12 grids in them are Hawai'i grids sent to
+KE8FT). A test copy with grids put into WH6EY's log, run without a QRZ.com
+logon: K6GHA took CA from its own log, VA3PVK took ON from its prefix, JE1LFX
+stayed DX, and a made-up call scored with no multiplier. The lookups that
+need a QRZ.com logon still have to be tried in the app.
+
 - The QRZ session key is not saved; it is requested at each run.
 - The CallParser caches lookups (one per call per run). Throttling is added
   if QRZ needs it.
-- QRZ's state is usually the operator's home address. For a station
-  operating away from home, the grid in the log may be more accurate, so
-  compare the two and keep the grid in mind when they disagree.
-- To check: which fields (grid, state) a QRZ XML lookup returns without an
-  XML Data subscription.
+- To check: which fields (state) a QRZ XML lookup returns without an XML Data
+  subscription. Without a state the prefix is used (step 3).
 
 **Working on the CallParser:** it is its own repository,
 `C:\Users\pbourget\source\repos\CallParser` (`CallParser.sln`, GitHub

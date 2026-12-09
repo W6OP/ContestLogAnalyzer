@@ -28,6 +28,11 @@ namespace W6OP.ContestLogAnalyzer
         // Indicates a log for this call does not exist
         public bool NoMatchingLog { get; set; }
         public bool IsUniqueCall { get; set; }
+        // HQP: the contact sent a grid and QRZ.com has no record of the call
+        public bool ContactNotOnQrz { get; set; }
+        // HQP: the contact sent a grid and no US state or Canadian province was found
+        // for it; the grid is kept as its entity and it earns no multiplier
+        public bool ContactLocationUnknown { get; set; }
         // Indicates a QSO this operator does not get credit for but others do.
         public bool IsXQSO { get; set; }
         // The log reference for a particuler QSO.

@@ -79,6 +79,13 @@ namespace W6OP.ContestLogAnalyzer
             // If the passed-in QSO is null, there is nothing to validate.
             if (qso is null) return;
 
+            // A grid was logged, not an entity, so there is nothing to mark wrong
+            // (its entity was settled by SetEntityFromGrid() before the analysis).
+            if (!string.IsNullOrEmpty(qso.ContactGrid))
+            {
+                return;
+            }
+
             // ======== 1) WHAT THE OTHER STATION SENT, FROM ITS OWN LOG ========
 
             // If the other station sent a log and the same QSO is in it, its log says
@@ -206,6 +213,74 @@ namespace W6OP.ContestLogAnalyzer
                 qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> {entity}";
                 qso.IsInvalidEntity = true;
             }
+        }
+
+        /// <summary>
+        /// HQP: a Hawai'i station logged a grid for the contact (FT8 and other
+        /// digital modes send one). The entity was worked out from it at load, from
+        /// QRZ.com or the call sign prefix, so it is never marked incorrect. It is
+        /// replaced by what the other station sent in its own log, which is direct
+        /// evidence (a station operating away from home sends where it is, while
+        /// QRZ.com gives where it is licensed). With no such log, a contact whose
+        /// state or province wasn't found takes the one most other logs have for it.
+        /// </summary>
+        internal void SetEntityFromGrid(QSO qso)
+        {
+            string entity = null;
+            QSO theirQSO = FindOtherSideForEntity(qso);
+
+            if (theirQSO != null && IsEntity(theirQSO.OperatorEntity))
+            {
+                entity = theirQSO.OperatorEntity.ToUpper();
+            }
+            else if (qso.ContactLocationUnknown && logAnalyzer.CallDictionary.TryGetValue(qso.ContactCall, out List<ContestLog> logs))
+            {
+                entity = logs
+                    .SelectMany(l => l.QSODictionary.TryGetValue(qso.ContactCall, out List<QSO> qsos) ? qsos : new List<QSO>())
+                    .Where(q => q != qso && string.IsNullOrEmpty(q.ContactGrid) && !q.IsInvalidEntity
+                        && (States.Contains(q.ContactEntity) || Provinces.Contains(q.ContactEntity)))
+                    .GroupBy(q => q.ContactEntity)
+                    .OrderByDescending(g => g.Count())
+                    .ThenBy(g => g.Key)
+                    .FirstOrDefault()?.Key;
+            }
+
+            if (entity == null || entity == qso.ContactEntity)
+            {
+                return;
+            }
+
+            switch (entity)
+            {
+                case string _ when States.Contains(entity):
+                    qso.ContactCountry = "UNITED STATES OF AMERICA";
+                    break;
+                case string _ when Provinces.Contains(entity):
+                    qso.ContactCountry = "CANADA";
+                    break;
+                case string _ when Enum.IsDefined(typeof(HQPMults), entity):
+                    qso.ContactCountry = "HAWAII";
+                    break;
+                default:
+                    // "DX": the country from the call sign prefix
+                    Hit hit = logAnalyzer.CallLookUp.LookUpCall(qso.ContactCall)?.FirstOrDefault();
+                    if (hit == null)
+                    {
+                        return;
+                    }
+                    qso.ContactCountry = hit.Country;
+                    break;
+            }
+
+            qso.ContactEntity = entity;
+            qso.ContactLocationUnknown = false;
+        }
+
+        private bool IsEntity(string value)
+        {
+            return !string.IsNullOrEmpty(value)
+                && (value.ToUpper() == "DX" || States.Contains(value.ToUpper()) || Provinces.Contains(value.ToUpper())
+                    || Enum.IsDefined(typeof(HQPMults), value.ToUpper()));
         }
 
         /// <summary>

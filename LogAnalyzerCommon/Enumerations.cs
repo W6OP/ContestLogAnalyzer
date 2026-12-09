@@ -51,7 +51,9 @@ namespace W6OP.ContestLogAnalyzer
         [Description("This band is not used in this contest")]
         InvalidBand,
         [Description("The QSO is outside the contest period")]
-        OutsideContestPeriod
+        OutsideContestPeriod,
+        [Description("FYI: unique call that sent a grid, and QRZ.com has no record of it - scored, but check the call")]
+        UniqueCallNotOnQrz
     }
 
     public enum QSOStatus

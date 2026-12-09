@@ -141,7 +141,6 @@
     <EmbeddedResource Include="QSOForm.resx">
       <DependentUpon>QSOForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="EmbedHQPGrids.csv" />
     <None Include="License.rtf" />
     <None Include="packages.config" />
     <None Include="Properties\DataSources\QSO.datasource" />
@@ -192,7 +191,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="EmbedStatePrefixes.txt" />
-    <EmbeddedResource Include="EmbedULSCallData.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
