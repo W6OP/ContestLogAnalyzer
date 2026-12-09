@@ -653,7 +653,9 @@ logged something else (see "Compared with the official 2026 results").
 
 ### The manager's answers (2026-12-08)
 
-The HQP manager answered all six questions on 2026-12-08.
+The HQP manager answered all six questions on 2026-12-08. The reply, with
+what changed, was emailed the same day; it also asked whether the multiplier
+change applies when 2026 is re-scored or only from 2027.
 
 | Question | Answer | What changed |
 |---|---|---|
@@ -725,3 +727,14 @@ affected.
   logs. For the station that works it in both places, the app now counts both
   QSOs, reading that from his county-line note ("both get counted because
   they are different mult names"). Asked to confirm in the reply.
+- **Does the multiplier change apply to 2026?** He is changing the rule;
+  asked in the reply whether it applies when 2026 is re-scored or only from
+  2027. The code applies it now.
+
+**Idea, not built:** a "Split by location" action on Log status for a log
+flagged as sending more than one location. It would show how many QSOs sent
+each location, and on OK write one log per location into the log folder (the
+original header, only that location's QSOs, named like `AH7RF-KON.log`), move
+the original to Review and reload. A choice, not automatic, because a few
+QSOs with a mistyped district would otherwise become a tiny log. Until then
+such a log is split by hand.
