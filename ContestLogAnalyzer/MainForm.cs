@@ -278,6 +278,11 @@ namespace W6OP.ContestLogAnalyzer
             ListViewColumnSorter.Attach(ListViewScore, (item, column) =>
                 column == 0 && item.Tag is ContestLog log ? log.LogOwner : (column < item.SubItems.Count ? item.SubItems[column].Text : ""));
 
+            // Log status sorts the same way: the check box column puts excluded logs first
+            // (the first click is A to Z), and ties go by file name
+            ListViewColumnSorter.Attach(ListViewLoad, (item, column) =>
+                column == 0 ? (item.Checked ? "included" : "excluded") : (column < item.SubItems.Count ? item.SubItems[column].Text : ""), 1);
+
             ListViewLoad.Resize += (s, args) => FillLastColumn(ListViewLoad);
             FillLastColumn(ListViewLoad);
 

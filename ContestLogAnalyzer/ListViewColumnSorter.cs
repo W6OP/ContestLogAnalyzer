@@ -28,24 +28,27 @@ namespace W6OP.ContestLogAnalyzer
 
         private readonly ListView listView;
         private readonly Func<ListViewItem, int, string> sortText;
+        private readonly int tieColumn;
 
         public int Column { get; private set; } = -1;
         public SortOrder Order { get; private set; } = SortOrder.None;
 
         /// <param name="listView">The list to sort.</param>
         /// <param name="sortText">The text to sort a row by in a column, or null for the cell text.</param>
-        private ListViewColumnSorter(ListView listView, Func<ListViewItem, int, string> sortText)
+        /// <param name="tieColumn">The column that orders rows that are equal in the sorted column.</param>
+        private ListViewColumnSorter(ListView listView, Func<ListViewItem, int, string> sortText, int tieColumn)
         {
             this.listView = listView;
             this.sortText = sortText;
+            this.tieColumn = tieColumn;
         }
 
         /// <summary>
         /// Make the list sortable by clicking a column header.
         /// </summary>
-        public static ListViewColumnSorter Attach(ListView listView, Func<ListViewItem, int, string> sortText = null)
+        public static ListViewColumnSorter Attach(ListView listView, Func<ListViewItem, int, string> sortText = null, int tieColumn = 0)
         {
-            ListViewColumnSorter sorter = new ListViewColumnSorter(listView, sortText);
+            ListViewColumnSorter sorter = new ListViewColumnSorter(listView, sortText, tieColumn);
             listView.ColumnClick += sorter.ListView_ColumnClick;
             return sorter;
         }
@@ -112,10 +115,10 @@ namespace W6OP.ContestLogAnalyzer
                 result = string.Compare(textA, textB, StringComparison.CurrentCultureIgnoreCase);
             }
 
-            if (result == 0 && Column != 0)
+            if (result == 0 && Column != tieColumn)
             {
-                // ties in the order of the first column
-                result = string.Compare(TextOf(a, 0), TextOf(b, 0), StringComparison.CurrentCultureIgnoreCase);
+                // ties in the order of the tie column, A to Z
+                result = string.Compare(TextOf(a, tieColumn), TextOf(b, tieColumn), StringComparison.CurrentCultureIgnoreCase);
                 return result;
             }
 
