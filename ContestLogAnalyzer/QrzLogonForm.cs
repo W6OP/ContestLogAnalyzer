@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using W6OP.CallParser;
@@ -12,13 +13,21 @@ namespace W6OP.ContestLogAnalyzer
     /// The dialog closes with OK only when QRZ.com accepts the logon. With
     /// "Remember" checked, the logon is saved in Windows Credential Manager
     /// (QrzCredentialStore); unchecked, any saved logon is removed.
-    /// Built in code, so it has no designer file.
+    ///
+    /// Built in code, so it has no designer file. Sizes are given in 96 DPI
+    /// pixels and converted with S() for the monitor the dialog opens on;
+    /// fonts are in points, so Windows scales them itself.
     /// </summary>
     internal class QrzLogonForm : Form
     {
+        // the width of the text and the fields, in 96 DPI pixels
+        private const int ContentWidth = 400;
+
+        private static readonly Color AccentHover = ColorTranslator.FromHtml("#1975C5");
+        private static readonly Color AccentPressed = ColorTranslator.FromHtml("#005BA9");
+
         private readonly QrzSession qrzSession;
 
-        private readonly Label LabelIntro = new Label();
         private readonly TextBox TextBoxUserId = new TextBox();
         private readonly TextBox TextBoxPassword = new TextBox();
         private readonly CheckBox CheckBoxRemember = new CheckBox();
@@ -38,10 +47,11 @@ namespace W6OP.ContestLogAnalyzer
         {
             this.qrzSession = qrzSession;
 
-            Text = "Log on to QRZ.com";
+            SuspendLayout();
+
+            Text = "QRZ.com";
             Font = new Font("Segoe UI", 9F);
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            AutoScaleMode = AutoScaleMode.Dpi;
+            AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -50,86 +60,217 @@ namespace W6OP.ContestLogAnalyzer
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             BackColor = Theme.CardBack;
-            Padding = new Padding(16);
 
-            TableLayoutPanel table = new TableLayoutPanel
+            TableLayoutPanel root = new TableLayoutPanel
             {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 2,
-                Dock = DockStyle.Fill
+                ColumnCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0)
             };
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-            LabelIntro.AutoSize = true;
-            LabelIntro.MaximumSize = new Size(380, 0);
-            LabelIntro.Margin = new Padding(0, 0, 0, 12);
-            LabelIntro.ForeColor = Theme.Text;
-            LabelIntro.Text = "The analyzer looks up stations on QRZ.com, so it needs your QRZ.com logon. "
-                + "An XML Data subscription gives the most information.";
-            table.Controls.Add(LabelIntro, 0, 0);
-            table.SetColumnSpan(LabelIntro, 2);
+            root.Controls.Add(BuildContent(userId, message), 0, 0);
 
-            table.Controls.Add(FieldLabel("User name"), 0, 1);
-            TextBoxUserId.Width = 240;
-            TextBoxUserId.Margin = new Padding(0, 0, 0, 8);
-            TextBoxUserId.Text = userId ?? "";
-            table.Controls.Add(TextBoxUserId, 1, 1);
+            // a hairline between the content and the buttons
+            root.Controls.Add(new Panel
+            {
+                BackColor = Theme.CardBorder,
+                Dock = DockStyle.Fill,
+                Height = Math.Max(1, S(1)),
+                Margin = new Padding(0)
+            }, 0, 1);
 
-            table.Controls.Add(FieldLabel("Password"), 0, 2);
-            TextBoxPassword.Width = 240;
-            TextBoxPassword.Margin = new Padding(0, 0, 0, 8);
+            root.Controls.Add(BuildButtons(), 0, 2);
+
+            Controls.Add(root);
+
+            AcceptButton = ButtonLogon;
+            CancelButton = ButtonCancel;
+
+            ResumeLayout(true);
+        }
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        // the DPI the sizes are built for; see S()
+        private int dpi;
+
+        /// <summary>
+        /// A length in 96 DPI pixels for the monitor the dialog is on.
+        /// </summary>
+        private int S(int logical)
+        {
+            if (dpi == 0)
+            {
+                // DeviceDpi still says 96 while the dialog is being built, so ask
+                // Windows for the window's DPI (this creates the window handle)
+                try
+                {
+                    dpi = (int)GetDpiForWindow(Handle);
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    // before Windows 10 version 1607
+                }
+
+                if (dpi <= 0)
+                {
+                    using (Graphics graphics = CreateGraphics())
+                    {
+                        dpi = (int)graphics.DpiX;
+                    }
+                }
+            }
+
+            return (int)Math.Round(logical * dpi / 96f);
+        }
+
+        private Control BuildContent(string userId, string message)
+        {
+            TableLayoutPanel content = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(S(24), S(20), S(24), S(12)),
+                BackColor = Theme.CardBack
+            };
+
+            content.Controls.Add(new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI Semibold", 13F),
+                ForeColor = Theme.Text,
+                Margin = new Padding(0, 0, 0, S(6)),
+                Text = "Log on to QRZ.com"
+            });
+
+            content.Controls.Add(new Label
+            {
+                AutoSize = true,
+                MaximumSize = new Size(S(ContentWidth), 0),
+                ForeColor = Theme.TextSecondary,
+                Margin = new Padding(0, 0, 0, S(18)),
+                Text = "The analyzer looks up stations on QRZ.com, so it needs your QRZ.com logon. "
+                    + "An XML Data subscription gives the most information."
+            });
+
+            content.Controls.Add(FieldLabel("User name"));
+            StyleField(TextBoxUserId);
+            // QRZ.com user names are call signs
+            TextBoxUserId.CharacterCasing = CharacterCasing.Upper;
+            TextBoxUserId.Text = (userId ?? "").ToUpperInvariant();
+            content.Controls.Add(TextBoxUserId);
+
+            content.Controls.Add(FieldLabel("Password"));
+            StyleField(TextBoxPassword);
             TextBoxPassword.UseSystemPasswordChar = true;
-            table.Controls.Add(TextBoxPassword, 1, 2);
+            content.Controls.Add(TextBoxPassword);
 
             CheckBoxRemember.AutoSize = true;
             CheckBoxRemember.Checked = true;
-            CheckBoxRemember.Margin = new Padding(0, 0, 0, 8);
-            CheckBoxRemember.Text = "Remember on this computer (Windows Credential Manager)";
-            table.Controls.Add(CheckBoxRemember, 0, 3);
-            table.SetColumnSpan(CheckBoxRemember, 2);
+            CheckBoxRemember.ForeColor = Theme.Text;
+            CheckBoxRemember.Margin = new Padding(0, S(2), 0, 0);
+            CheckBoxRemember.Text = "Remember on this computer";
+            content.Controls.Add(CheckBoxRemember);
+
+            content.Controls.Add(new Label
+            {
+                AutoSize = true,
+                MaximumSize = new Size(S(ContentWidth), 0),
+                Font = new Font("Segoe UI", 8.25F),
+                ForeColor = Theme.TextMuted,
+                // line up with the check box text
+                Margin = new Padding(S(18), S(2), 0, S(8)),
+                Text = "Saved in Windows Credential Manager, for your Windows account only."
+            });
 
             LabelMessage.AutoSize = true;
-            LabelMessage.MaximumSize = new Size(380, 0);
-            LabelMessage.Margin = new Padding(0, 0, 0, 8);
+            LabelMessage.MaximumSize = new Size(S(ContentWidth), 0);
+            LabelMessage.Margin = new Padding(0, S(4), 0, S(4));
             LabelMessage.ForeColor = Theme.Error;
             LabelMessage.Text = message ?? "";
             LabelMessage.Visible = !string.IsNullOrEmpty(message);
-            table.Controls.Add(LabelMessage, 0, 4);
-            table.SetColumnSpan(LabelMessage, 2);
+            content.Controls.Add(LabelMessage);
 
+            return content;
+        }
+
+        private Control BuildButtons()
+        {
             FlowLayoutPanel buttons = new FlowLayoutPanel
             {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                FlowDirection = FlowDirection.RightToLeft,
+                BackColor = Theme.WindowBack,
                 Dock = DockStyle.Fill,
-                Margin = new Padding(0, 8, 0, 0),
+                FlowDirection = FlowDirection.RightToLeft,
+                Margin = new Padding(0),
+                Padding = new Padding(S(24), S(14), S(24), S(14)),
                 WrapContents = false
             };
 
-            ButtonCancel.Text = "Cancel";
-            ButtonCancel.AutoSize = true;
-            ButtonCancel.MinimumSize = new Size(88, 30);
-            ButtonCancel.Margin = new Padding(8, 0, 0, 0);
+            StyleButton(ButtonCancel, "Cancel", primary: false);
             ButtonCancel.DialogResult = DialogResult.Cancel;
+            ButtonCancel.Margin = new Padding(S(8), 0, 0, 0);
 
-            ButtonLogon.Text = "Log on";
-            ButtonLogon.AutoSize = true;
-            ButtonLogon.MinimumSize = new Size(88, 30);
+            StyleButton(ButtonLogon, "Log on", primary: true);
             ButtonLogon.Margin = new Padding(0);
             ButtonLogon.Click += ButtonLogon_Click;
 
             buttons.Controls.Add(ButtonCancel);
             buttons.Controls.Add(ButtonLogon);
-            table.Controls.Add(buttons, 0, 5);
-            table.SetColumnSpan(buttons, 2);
+            return buttons;
+        }
 
-            Controls.Add(table);
+        private Label FieldLabel(string text)
+        {
+            return new Label
+            {
+                AutoSize = true,
+                ForeColor = Theme.Text,
+                Margin = new Padding(0, 0, 0, S(4)),
+                Text = text
+            };
+        }
 
-            AcceptButton = ButtonLogon;
-            CancelButton = ButtonCancel;
+        private void StyleField(TextBox textBox)
+        {
+            textBox.Font = new Font("Segoe UI", 10.5F);
+            textBox.Width = S(ContentWidth);
+            textBox.Margin = new Padding(0, 0, 0, S(14));
+        }
+
+        private void StyleButton(Button button, string text, bool primary)
+        {
+            button.Text = text;
+            button.AutoSize = true;
+            button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            button.MinimumSize = new Size(S(96), S(32));
+            button.Padding = new Padding(S(10), 0, S(10), 0);
+            button.FlatStyle = FlatStyle.Flat;
+            button.UseVisualStyleBackColor = false;
+            button.Cursor = Cursors.Hand;
+
+            if (primary)
+            {
+                button.BackColor = Theme.Accent;
+                button.ForeColor = Color.White;
+                button.FlatAppearance.BorderColor = Theme.Accent;
+                button.FlatAppearance.MouseOverBackColor = AccentHover;
+                button.FlatAppearance.MouseDownBackColor = AccentPressed;
+            }
+            else
+            {
+                button.BackColor = Theme.CardBack;
+                button.ForeColor = Theme.Text;
+                button.FlatAppearance.BorderColor = Theme.ControlBorder;
+                button.FlatAppearance.MouseOverBackColor = ColorTranslator.FromHtml("#F6F6F6");
+                button.FlatAppearance.MouseDownBackColor = ColorTranslator.FromHtml("#EDEDED");
+            }
         }
 
         protected override void OnShown(EventArgs e)
@@ -146,21 +287,9 @@ namespace W6OP.ContestLogAnalyzer
             }
         }
 
-        private static Label FieldLabel(string text)
-        {
-            return new Label
-            {
-                AutoSize = true,
-                Anchor = AnchorStyles.Left,
-                Margin = new Padding(0, 0, 12, 8),
-                ForeColor = Theme.TextSecondary,
-                Text = text
-            };
-        }
-
         private async void ButtonLogon_Click(object sender, EventArgs e)
         {
-            string userId = TextBoxUserId.Text.Trim();
+            string userId = TextBoxUserId.Text.Trim().ToUpperInvariant();
             string password = TextBoxPassword.Text;
 
             if (userId.Length == 0 || password.Length == 0)
