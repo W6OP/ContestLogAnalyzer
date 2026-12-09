@@ -798,3 +798,52 @@ original header, only that location's QSOs, named like `AH7RF-KON.log`), move
 the original to Review and reload. A choice, not automatic, because a few
 QSOs with a mistyped district would otherwise become a tiny log. Until then
 such a log is split by hand.
+
+### Grids to states through QRZ.com (planned, 2026-12-09)
+
+**Now:** a grid sent in an HQP exchange (when the mode can't send a name, FT8
+for example) is turned into a state or province by `LogProcessor.ConvertGridToEntity()`,
+using two files built into the program as embedded resources (changing them
+means rebuilding):
+
+- `ContestLogAnalyzer\EmbedHQPGrids.csv`: 546 grids, each with the states or
+  provinces it covers (359 cover one, 154 two, 32 three, 1 four).
+- `ContestLogAnalyzer\EmbedULSCallData.txt`: about 837,000 US calls and
+  their licensed state, from the FCC ULS, added in 2021 and not refreshed
+  since.
+
+A Hawai'i grid becomes a district (a fixed grid list and the Hawaii call
+list). A grid with one state gets it. A grid with several takes the call's
+licensed state from the ULS file, even when it isn't one of the grid's
+states; failing that the call parser (a Canadian province), else DX. A grid
+not in the table goes to the call parser (province or country). This is
+inaccurate: the ULS state is the license address, the file is out of date,
+and US grids missing from the table get no state.
+
+**Plan:** replace this with a QRZ.com lookup through the CallParser for every
+QSO that has a grid, while the logs load.
+
+- The CallParser needs work first; that is done separately (see below).
+- The user must log on to QRZ.com to run the program. Saving the
+  credentials (Windows Credential Manager is the likely choice, never plain
+  text in the settings) is on hold until we see what QRZ returns.
+- The QRZ session key is not saved; it is requested at each run.
+- The CallParser caches lookups (one per call per run). Throttling is added
+  if QRZ needs it.
+- QRZ's state is usually the operator's home address. For a station
+  operating away from home, the grid in the log may be more accurate, so
+  compare the two and keep the grid in mind when they disagree.
+- To check: which fields (grid, state) a QRZ XML lookup returns without an
+  XML Data subscription.
+
+**Working on the CallParser:** it is its own repository,
+`C:\Users\pbourget\source\repos\CallParser` (`CallParser.sln`, GitHub
+W6OP/CallParser, branch `master`), worked on in its own Visual Studio and
+Claude session. The analyzer doesn't reference that project: it uses a copy
+of the DLL, `Support\CallParser.dll` (last updated July 2021). To use a new
+version, build CallParser in Release, copy `CallParser.dll` over
+`Support\CallParser.dll`, rebuild the analyzer, and commit the new DLL. The
+CallParser repository has build files (`.vs`, `obj\Debug`) committed by
+mistake that Visual Studio keeps changing; keep them out of commits. The
+analyzer's history has a 2020 commit "Checkpoint. Removed all qrz.com
+calls", which may hold the old QRZ logon and lookup code.
