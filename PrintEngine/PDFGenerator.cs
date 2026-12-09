@@ -105,7 +105,7 @@ namespace W6OP.PrintEngine
                 if (contestlog != null)
                 {
                     // only look at valid QSOs
-                    validQsoList = contestlog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList();
+                    validQsoList = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
                     table.AddCell(contestlog.LogOwner).SetFontSize(10);
                     table.AddCell(contestlog.Operator).SetFontSize(10);
                     table.AddCell(contestlog.Station).SetFontSize(10);
@@ -179,7 +179,7 @@ namespace W6OP.PrintEngine
                 if (contestlog != null)
                 {
                     // only look at valid QSOs
-                    validQsoList = contestlog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList();
+                    validQsoList = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
                     table.AddCell(contestlog.LogOwner).SetFontSize(columnFontSize);
                     table.AddCell(contestlog.Operator).SetFontSize(columnFontSize);
                     table.AddCell(contestlog.Station).SetFontSize(columnFontSize);

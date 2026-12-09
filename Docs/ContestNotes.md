@@ -307,6 +307,28 @@ folder itself still wins, so a corrected list for one session is used for
 that session. The Hawaii call list could work the same way, though HQP has
 only one folder a year.
 
+## X-QSOs (2026-12-09)
+
+An `X-QSO:` line is a QSO the log's owner says shouldn't count for them,
+while the other station still gets credit for it. Rule confirmed by the user
+on 2026-12-09: an X-QSO earns the log that marked it nothing.
+
+- X-QSOs are loaded and marked `IsXQSO`, and other logs are matched against
+  them as before, so the other station keeps its credit.
+- `QSO.CountsForScore` is a valid or review QSO that isn't an X-QSO. Scoring
+  (points, QSO totals and multipliers for both contests), the score sheet,
+  the PDFs, the reject report footer and the Analysis list use it.
+- Before, an X-QSO earned its QSO points in the HQP (only its multiplier was
+  withheld), and in the CW Open it counted as a QSO and could be a
+  multiplier.
+
+Tested: the 2026 HQP logs have no X-QSOs, and every score is unchanged. In
+CW Open 2026 Session 3, W4WF has three X-QSOs; the one with K4RO was valid
+and had been counted, so W4WF drops from 333 QSOs, 239 multipliers and
+79,587 to 332, 238 and 79,016. K4RO still gets credit for the QSO. Every
+other log is unchanged. A test copy of WH6EY's HQP log with an added
+digital X-QSO scores the same as without it (1,596 points).
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):

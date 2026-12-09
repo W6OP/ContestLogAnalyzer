@@ -97,7 +97,7 @@ namespace W6OP.ContestLogAnalyzer
             // the first valid QSO with each call is the multiplier
             foreach (QSO qso in contestLog.QSOCollection)
             {
-                if ((qso.Status == QSOStatus.ValidQSO || qso.Status == QSOStatus.ReviewQSO) && callsSeen.Add(qso.ContactCall))
+                if (qso.CountsForScore && callsSeen.Add(qso.ContactCall))
                 {
                     qso.IsMultiplier = true;
                 }
@@ -115,8 +115,8 @@ namespace W6OP.ContestLogAnalyzer
             int multiplierCount = 0;
             int totalValidQSOs = 0;
 
-            totalValidQSOs = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList().Count();
-            multiplierCount = contestLog.QSOCollection.Where(q => q.IsMultiplier == true && (q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO)).ToList().Count();
+            totalValidQSOs = contestLog.QSOCollection.Where(q => q.CountsForScore).ToList().Count();
+            multiplierCount = contestLog.QSOCollection.Where(q => q.IsMultiplier == true && (q.CountsForScore)).ToList().Count();
 
             contestLog.TotalPoints = totalValidQSOs;
             contestLog.CWOpenTotalMultipliers = multiplierCount;

@@ -68,7 +68,7 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="contestLog"></param>
         private void TotalMultipliersForHPQContestant(ContestLog contestLog)
         {
-            List<QSO> validQSOs = contestLog.QSOCollection.Where(item => item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO).ToList();
+            List<QSO> validQSOs = contestLog.QSOCollection.Where(item => item.CountsForScore).ToList();
             string entity;
             string contactCallSign;
             string band;
@@ -147,7 +147,7 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="contestLog"></param>
         private void TotalMultipliersForNonHPQContestant(ContestLog contestLog)
         {
-            List<QSO> validQSOs = contestLog.QSOCollection.Where(item => item.Status == QSOStatus.ValidQSO || item.Status == QSOStatus.ReviewQSO).ToList();
+            List<QSO> validQSOs = contestLog.QSOCollection.Where(item => item.CountsForScore).ToList();
             string entity;
 
             // the first valid QSO on each band
@@ -195,7 +195,7 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="contestLog"></param>
         private void ScoreContestant(ContestLog contestLog)
         {
-            int pointTotal = contestLog.QSOCollection.Where(x => x.Status == QSOStatus.ValidQSO || x.Status == QSOStatus.ReviewQSO).Sum(item => item.HQPPoints);
+            int pointTotal = contestLog.QSOCollection.Where(x => x.CountsForScore).Sum(item => item.HQPPoints);
             int multipliers = contestLog.HQPMultipliers + contestLog.NonHQPMultipliers;
 
             contestLog.TotalPoints = pointTotal;
@@ -212,7 +212,7 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="contestLog"></param>
         private void SetReportProperties(ContestLog contestLog)
         {
-            List<QSO> query = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList();
+            List<QSO> query = contestLog.QSOCollection.Where(q => q.CountsForScore).ToList();
 
             // use IEnumerable and get count directly without ToList()
             List<QSO> phoneTotal = query.Where(q => q.Mode == QSOMode.PH).ToList();

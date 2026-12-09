@@ -112,7 +112,7 @@ namespace W6OP.PrintEngine
                     if (contestlog != null)
                     {
                         // only look at valid QSOs
-                        validQsoList = contestlog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList();
+                        validQsoList = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
                         string line = contestlog.LogOwner
                                       + ";"
                                       + contestlog.Operator

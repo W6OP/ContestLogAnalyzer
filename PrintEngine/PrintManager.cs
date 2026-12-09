@@ -87,7 +87,7 @@ namespace W6OP.PrintEngine
                     assisted = "N";
 
                     // only look at valid QSOs
-                    validQsoList = contestlog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList();
+                    validQsoList = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
 
                     if (contestlog.LogHeader.Assisted == CategoryAssisted.Assisted)
                     {
@@ -177,9 +177,9 @@ namespace W6OP.PrintEngine
                     string operatorPower = Utility.GetDescription(contestlog.LogHeader.Power);
 
                     // only look at valid QSOs
-                    validQsoList = contestlog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList();
+                    validQsoList = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
 
-                    //List<QSO> query = contestlog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList();
+                    //List<QSO> query = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
                     //List<QSO> digiTotal = query.Where(q => q.Mode == QSOMode.DG).ToList();
                     //contestlog.DIGITotal = digiTotal.Count;
 
@@ -807,7 +807,7 @@ namespace W6OP.PrintEngine
             // count everything in one pass over the log
             foreach (QSO qso in contestLog.QSOCollection)
             {
-                bool isValid = qso.Status == QSOStatus.ValidQSO || qso.Status == QSOStatus.ReviewQSO;
+                bool isValid = qso.CountsForScore;
 
                 if (isValid)
                 {

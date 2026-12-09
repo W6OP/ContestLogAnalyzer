@@ -35,6 +35,9 @@ namespace W6OP.ContestLogAnalyzer
         public bool ContactLocationUnknown { get; set; }
         // Indicates a QSO this operator does not get credit for but others do.
         public bool IsXQSO { get; set; }
+        // The QSO counts toward this log's QSOs, points and multipliers: it is valid
+        // (or valid but listed for review) and not an X-QSO.
+        public bool CountsForScore => (Status == QSOStatus.ValidQSO || Status == QSOStatus.ReviewQSO) && !IsXQSO;
         // The log reference for a particuler QSO.
         // TODO: could use the parent log ID instead of a pointer to the log - what would I gain?
         public ContestLog ParentLog { get; set; }

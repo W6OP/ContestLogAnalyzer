@@ -169,7 +169,7 @@ namespace W6OP.ContestLogAnalyzer
                             }
                         }
 
-                        validQsoCount = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).Count();
+                        validQsoCount = contestLog.QSOCollection.Where(q => q.CountsForScore).Count();
 
 #if DEBUG
                         if (contestLog.LogOwner == "AH6KO")

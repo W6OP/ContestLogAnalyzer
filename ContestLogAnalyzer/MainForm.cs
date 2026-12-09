@@ -2020,7 +2020,7 @@ namespace W6OP.ContestLogAnalyzer
             }
             else
             {
-                validQsoCount = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.ValidQSO || q.Status == QSOStatus.ReviewQSO).ToList().Count();
+                validQsoCount = contestLog.QSOCollection.Where(q => q.CountsForScore).ToList().Count();
 
                 ListViewItem item = new ListViewItem(contestLog.LogOwner + "     -     " + contestLog.LogHeader.PrimaryName);
                 item.SubItems.Add(contestLog.Operator);
