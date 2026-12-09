@@ -274,6 +274,10 @@ namespace W6OP.ContestLogAnalyzer
                 Theme.UseExplorerStyle(listView);
             }
 
+            // the Scoring list sorts by the column clicked; the call column by call sign
+            ListViewColumnSorter.Attach(ListViewScore, (item, column) =>
+                column == 0 && item.Tag is ContestLog log ? log.LogOwner : (column < item.SubItems.Count ? item.SubItems[column].Text : ""));
+
             ListViewLoad.Resize += (s, args) => FillLastColumn(ListViewLoad);
             FillLastColumn(ListViewLoad);
 
@@ -2018,6 +2022,7 @@ namespace W6OP.ContestLogAnalyzer
                 }
                 item.SubItems.Add(contestLog.ClaimedScore.ToString());
                 item.SubItems.Add(contestLog.ActualScore.ToString());
+                item.Tag = contestLog;
                 ListViewScore.Items.Insert(0, item);
             }
         }
@@ -2042,6 +2047,7 @@ namespace W6OP.ContestLogAnalyzer
             else
             {
                 ListViewItem item = new ListViewItem(message);
+                item.Tag = new ListViewColumnSorter.Message();
                 _ = ListViewScore.Items.Insert(0, item);
             }
         }
@@ -2163,15 +2169,10 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="e"></param>
         private void ListViewScore_DoubleClick(object sender, EventArgs e)
         {
-            List<ContestLog> logList = new List<ContestLog>();
-            string callsign = null;
-
-            if (ListViewScore.SelectedItems.Count > 0)
+            // a log row carries its log; status lines carry none
+            if (ListViewScore.SelectedItems.Count > 0 && ListViewScore.SelectedItems[0].Tag is ContestLog contestLog)
             {
-                callsign = ListViewScore.SelectedItems[0].Text;
-                logList = ContestLogs.Where(a => a.LogOwner == callsign).ToList();
-
-                QSOForm form = new QSOForm(logList);
+                QSOForm form = new QSOForm(new List<ContestLog> { contestLog });
                 form.Show();
             }
         }
