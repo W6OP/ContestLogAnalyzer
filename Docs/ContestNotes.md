@@ -873,7 +873,7 @@ need a QRZ.com logon still have to be tried in the app.
 
 **Working on the CallParser:** it is its own repository,
 `C:\Users\pbourget\source\repos\CallParser` (`CallParser.sln`, GitHub
-W6OP/CallParser, branch `master`), worked on in its own Visual Studio and
+W6OP/CallParser, branch `main`, renamed from `master` on 2026-12-09), worked on in its own Visual Studio and
 Claude session. The analyzer doesn't reference that project: it uses a copy
 of the DLL, `Support\CallParser.dll` (last updated July 2021). To use a new
 version, build CallParser in Release, copy `CallParser.dll` over

@@ -283,6 +283,9 @@ namespace W6OP.ContestLogAnalyzer
             ListViewColumnSorter.Attach(ListViewLoad, (item, column) =>
                 column == 0 ? (item.Checked ? "included" : "excluded") : (column < item.SubItems.Count ? item.SubItems[column].Text : ""), 1);
 
+            // and Analysis: log rows by call or QSO counts, status lines stay on top
+            ListViewColumnSorter.Attach(ListViewAnalysis);
+
             ListViewLoad.Resize += (s, args) => FillLastColumn(ListViewLoad);
             FillLastColumn(ListViewLoad);
 
@@ -1984,6 +1987,14 @@ namespace W6OP.ContestLogAnalyzer
                 ListViewItem item = new ListViewItem(message);
                 item.SubItems.Add(count);
                 item.SubItems.Add(validCount);
+
+                // a log row has its two QSO counts; anything else is a status line, which
+                // stays above the logs when the list is sorted
+                if (!int.TryParse(count, out _) || !int.TryParse(validCount, out _))
+                {
+                    item.Tag = new ListViewColumnSorter.Message();
+                }
+
                 ListViewAnalysis.Items.Insert(0, item);
             }
         }
