@@ -474,20 +474,41 @@ P2P).
 ### Band and contest period checks (2026-12-08)
 
 Before this, nothing rejected an HQP QSO on another band or outside the
-contest period. `LogProcessor.MarkHQPBandAndPeriod()` now marks them invalid
-after the load checks, so they are listed in the log's reject report instead
-of failing the whole log. A QSO that already has another reject reason keeps
-it.
+contest period. Now they are marked invalid, so they are listed in the log's
+reject report instead of failing the whole log. A QSO that already has
+another reject reason keeps it.
 
 - **Band** (rule 2): only 10, 15, 20, 40, 80 and 160 m count. Anything else,
   including a frequency the app can't place on a band, is rejected with
-  "This band is not used in this contest".
-- **Contest period** (rule 1): `LogProcessor.HQPContestPeriod()` works it out
-  as 1600 UTC on the fourth Saturday of August to 0359 UTC on the Monday,
-  in the contest year (the most common QSO year). 2026: 1600 UTC Aug 22 to
-  0359 UTC Aug 24. A QSO outside it, or with a date or time that can't be
-  read, is rejected with "The QSO is outside the contest period". If the
-  contest is ever moved off the fourth Saturday, this has to change.
+  "This band is not used in this contest". Checked when the log loads
+  (`LogProcessor.MarkHQPBand()`).
+- **Contest period** (rule 1): 36 hours, 1600 UTC Saturday to 0359 UTC
+  Monday. A QSO outside it, or with a date or time that can't be read, is
+  rejected with "The QSO is outside the contest period". Checked when
+  analysis starts (`LogAnalyzer.MarkHQPOutsideContestPeriod()`), because it
+  needs every log.
+
+  **Which weekend comes from the logs (changed 2026-12-08).** The date itself
+  doesn't matter, only a log that differs from the majority. Each log votes
+  for the weekend most of its valid QSOs fall in, and the weekend most logs
+  vote for is the contest (`LogAnalyzer.HQPContestPeriodFromLogs()`). So a
+  log with a wrong date or year, or a clock a whole weekend off, has those
+  QSOs rejected, and the check works whatever weekend the contest is held.
+  Check logs vote and are checked too. A QSO a day off but still inside the
+  weekend (Saturday logged as Sunday) can't be caught this way.
+
+  Before, the period was worked out from a calendar rule (the fourth
+  Saturday of August in the contest year), which would have rejected every
+  log if the contest moved. For 2026 both give 1600 UTC Aug 22 to 0359 UTC
+  Aug 24, and the results are identical. Tested: every log moved a week
+  later scores exactly as before; one log moved a week and one dated 2025
+  have all their QSOs rejected and nothing else in them changes.
+
+  A side effect of rejecting a whole log's QSOs (the same before): another
+  station's busted call for that log is no longer caught, because the bust
+  is found by looking in the log for the real call. In the test, K0DTJ's and
+  N6RO's QSOs with WH6T, a bust of WH7T, were accepted when WH7T's log was a
+  week off.
 
 In the 2026 logs this rejects one QSO: AH7RF with KZ2V at 0400 UTC Aug 24.
 AH7RF loses 3 points; nothing else changes, and CW Open results are
@@ -757,10 +778,18 @@ the official results because of the rule change, not a fault.
   them, most of the 44 QSOs now decided by the majority vote (see "Compared
   with the official 2026 results") can be checked against what W1AW/KH6
   actually sent, to confirm the entity check.
-- **Confirm the dupe reading.** His answer covered the moving station's own
-  logs. For the station that works it in both places, the app now counts both
-  QSOs, reading that from his county-line note ("both get counted because
-  they are different mult names"). Asked to confirm in the reply.
+
+Confirmed (2026-12-08): a station that works a moving station in two
+districts on the same band and mode gets both QSOs, as the app now does.
+
+**Multiplier flag for mainland stations.** Each district counts once per
+band, which is right. But the QSO flagged as the multiplier
+(`QSO.IsMultiplier`) is the first valid QSO on the band, not the first QSO
+with that district, so on a band with three districts one QSO carries the
+flag three times and the other two carry none. Nothing reads the flag (no
+report or score uses it), so it changes nothing. The QSOs are taken in the
+order they are in the log file. The user doesn't mind, as long as each
+district counts once per band.
 
 **Idea, not built:** a "Split by location" action on Log status for a log
 flagged as sending more than one location. It would show how many QSOs sent

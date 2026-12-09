@@ -92,6 +92,11 @@ namespace W6OP.ContestLogAnalyzer
                 owned.Add(contestLog);
             }
 
+            if (ActiveContest == ContestName.HQP)
+            {
+                MarkHQPOutsideContestPeriod(contestLogList);
+            }
+
             List<QSO> qsoList = new List<QSO>();
             string call = null;
             int progress = 0;
@@ -162,6 +167,95 @@ namespace W6OP.ContestLogAnalyzer
             {
                 OnProgressUpdate?.Invoke("Error" + ex.Message, "", "", 0);
             }
+        }
+
+        /// <summary>
+        /// HQP rule 1: the contest runs 36 hours, 1600 UTC Saturday to 0359 UTC Monday.
+        /// Which weekend is taken from the logs (HQPContestPeriodFromLogs()), so a
+        /// log whose dates differ from the majority (a wrong date, or a clock a day
+        /// off) has those QSOs rejected, whatever weekend the contest is held.
+        /// Check logs are marked too, because they are used for matching.
+        /// </summary>
+        private void MarkHQPOutsideContestPeriod(List<ContestLog> contestLogList)
+        {
+            if (!HQPContestPeriodFromLogs(contestLogList, out DateTime start, out DateTime end))
+            {
+                // no readable QSO date in any log, so there is nothing to compare with
+                return;
+            }
+
+            foreach (ContestLog contestLog in contestLogList)
+            {
+                foreach (QSO qso in contestLog.QSOCollection)
+                {
+                    // a date or time that can't be read is outside the period too
+                    if (qso.Status == QSOStatus.ValidQSO && (qso.QSODateTime < start || qso.QSODateTime > end))
+                    {
+                        qso.Status = QSOStatus.InvalidQSO;
+                        qso.ReasonRejected = RejectReason.OutsideContestPeriod;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// The HQP contest period the logs agree on. Each log votes for the contest
+        /// weekend most of its valid QSOs fall in; the weekend most logs vote for
+        /// wins (then the one with more QSOs, then the earlier one). The period is
+        /// 1600 UTC that Saturday to 0359 UTC the Monday.
+        /// </summary>
+        /// <returns>False if no log has a readable QSO date.</returns>
+        public static bool HQPContestPeriodFromLogs(IEnumerable<ContestLog> contestLogs, out DateTime start, out DateTime end)
+        {
+            Dictionary<DateTime, (int Logs, int QSOs)> votes = new Dictionary<DateTime, (int Logs, int QSOs)>();
+
+            foreach (ContestLog contestLog in contestLogs)
+            {
+                var weekend = contestLog.QSOCollection
+                    .Where(q => q.Status == QSOStatus.ValidQSO && q.QSODateTime >= EarliestReadableDate)
+                    .GroupBy(q => HQPWeekendStart(q.QSODateTime))
+                    .OrderByDescending(g => g.Count())
+                    .ThenBy(g => g.Key)
+                    .FirstOrDefault();
+
+                if (weekend == null)
+                {
+                    continue;
+                }
+
+                votes.TryGetValue(weekend.Key, out (int Logs, int QSOs) count);
+                votes[weekend.Key] = (count.Logs + 1, count.QSOs + weekend.Count());
+            }
+
+            if (votes.Count == 0)
+            {
+                start = DateTime.MinValue;
+                end = DateTime.MaxValue;
+                return false;
+            }
+
+            start = votes
+                .OrderByDescending(v => v.Value.Logs)
+                .ThenByDescending(v => v.Value.QSOs)
+                .ThenBy(v => v.Key)
+                .First().Key;
+            end = start.AddHours(36).AddMinutes(-1);
+            return true;
+        }
+
+        // QSO dates before this are taken as unreadable, not as a contest weekend
+        private static readonly DateTime EarliestReadableDate = new DateTime(1900, 1, 1);
+
+        /// <summary>
+        /// The start (1600 UTC Saturday) of the contest weekend a time falls in:
+        /// the last Saturday 1600 UTC at or before it. A time after 0359 UTC Monday
+        /// still gives that weekend; it is simply outside the period.
+        /// </summary>
+        public static DateTime HQPWeekendStart(DateTime time)
+        {
+            DateTime shifted = time.AddHours(-16);
+            int daysBack = ((int)shifted.DayOfWeek - (int)DayOfWeek.Saturday + 7) % 7;
+            return shifted.Date.AddDays(-daysBack).AddHours(16);
         }
 
         /// <summary>
