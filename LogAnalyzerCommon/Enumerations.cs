@@ -53,7 +53,9 @@ namespace W6OP.ContestLogAnalyzer
         [Description("The QSO is outside the contest period")]
         OutsideContestPeriod,
         [Description("FYI: unique call that sent a grid, and QRZ.com has no record of it - scored, but check the call")]
-        UniqueCallNotOnQrz
+        UniqueCallNotOnQrz,
+        [Description("Not in log: the other station sent a log and this QSO is not in it")]
+        NotInLog
     }
 
     public enum QSOStatus

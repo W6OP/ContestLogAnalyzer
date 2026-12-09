@@ -170,6 +170,27 @@ namespace W6OP.ContestLogAnalyzer
             }
         }
 
+        // HQP: the other station sent a log and this QSO is not in it
+        public bool IsNotInLog
+        {
+            set
+            {
+                if (value == true)
+                {
+                    ReasonRejected = RejectReason.NotInLog;
+                    Status = QSOStatus.InvalidQSO;
+                }
+                else
+                {
+                    if (ReasonRejected == RejectReason.NotInLog)
+                    {
+                        ReasonRejected = RejectReason.None;
+                        Status = QSOStatus.ValidQSO;
+                    }
+                }
+            }
+        }
+
         // Call sign of the operator.
         public string OperatorCall { get; set; }
         // Name of the operator.

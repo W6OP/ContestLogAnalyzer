@@ -646,6 +646,16 @@ namespace W6OP.ContestLogAnalyzer
             {
                 case 0:
                     logAnalyzer.LastChanceMatch(qso);
+
+                    // nothing in the other station's log matches this QSO, not even one with a
+                    // busted call, so it is not in that log and is rejected (rule confirmed 2026-12-09).
+                    // A check log may cover only part of the station's operating (W1AW/KH6 in 2026
+                    // sent one operator's QSOs as a check log), so a QSO missing from one still counts.
+                    if (!qso.HasBeenMatched && logAnalyzer.LogsOwnedBy(qso.ContactCall).All(log => !log.IsCheckLog))
+                    {
+                        qso.IsNotInLog = true;
+                        qso.HasBeenMatched = true;
+                    }
                     return;
                 case 1:
                     // for now don't penalize for time mismatch since everything else is correct

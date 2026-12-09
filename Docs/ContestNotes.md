@@ -329,6 +329,32 @@ and had been counted, so W4WF drops from 333 QSOs, 239 multipliers and
 other log is unchanged. A test copy of WH6EY's HQP log with an added
 digital X-QSO scores the same as without it (1,596 points).
 
+## HQP not-in-log QSOs (2026-12-09)
+
+Rule confirmed by the user on 2026-12-09: a QSO that isn't in the other
+station's log is rejected, `RejectReason.NotInLog` ("Not in log: the other
+station sent a log and this QSO is not in it").
+
+- In `HPQAnalyzer.SelectQSOs`, when no search level finds the other side and
+  `LastChanceMatch` finds no QSO with a busted call either, the QSO is not
+  in log.
+- The two QSOs must still be within 10 minutes (`TimeInterval`); the user
+  chose to keep that. A clock an hour off makes both sides not in log.
+- Not for a check log: if any log the contacted call owns is a check log,
+  a missing QSO still counts. In 2026 the only W1AW/KH6 log was AD6E's
+  check log of 298 QSOs; without this exception 200 of 221 rejections were
+  W1AW/KH6 QSOs made by its other operators.
+- Unchanged: a call in no other log (unique, or busted from the bad call
+  list), and a station that sent no log, are handled as before.
+- CW Open is unchanged: there a QSO missing from the other log still counts.
+
+Tested on the 2026 logs: 21 QSOs in 7 logs are not in log (WH6EY 8, KH6HAM
+5, WD6T 3, AH7RF 2, AA6MU, KH6TU and VE7CV 1 each). KH6TU and VE7CV logged
+each other an hour apart; WD6T and WA6OUD 15 minutes apart; the rest are
+not in the other log at all. Points drop for those 7 logs; no multiplier is
+lost (for 6 QSOs the multiplier moves to a later QSO with the same
+multiplier). Nothing else changes.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
