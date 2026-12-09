@@ -358,6 +358,22 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
    2026-12-08 it left out the first call in sort order. Does the organizer
    use it, for example to spot busted calls or wrong names before scoring? If
    not, it could be removed; if so, is there anything they want added?
+10. **Should a missing name hold up analysis? (2026-12-08)** How it works
+    now: a log with no `NAME:` line, or an empty one, loads and is scored
+    like any other. Log status shows "No operator name (NAME:) in the
+    header", but the log is not copied to Review and analysis does not wait
+    for it. Nothing in the scoring uses the header name: the name a station
+    sent comes from its QSOs, and the sent-name check compares each QSO with
+    the first QSO, not with `NAME:`. Session 3 has 7 such logs.
+
+    The other choice is to treat it like an invalid header value: the log
+    needs review (shown in red), a copy and a `.txt` go to the Review folder,
+    and analysis waits until the log is unchecked, or corrected and
+    reloaded. Should a missing name hold up analysis that way? (Only for CW
+    Open: in the Hawaii QSO Party the name isn't used, and the note stays
+    for information only.) If the rule in question 8 is adopted, a log with
+    no `NAME:` has nothing to check its sent name against, which is a reason
+    to hold it.
 
 ## CW Open
 
