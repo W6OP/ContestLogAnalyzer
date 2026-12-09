@@ -56,6 +56,15 @@ namespace W6OP.ContestLogAnalyzer
         private Task PrefixListTask;
 
         /// <summary>
+        /// The QRZ.com session for station lookups. The program needs a QRZ.com
+        /// logon to run; it is made when the window opens (EnsureQrzLogonAsync).
+        /// The credentials stay in memory for automatic re-logon; the session key
+        /// is never saved.
+        /// </summary>
+        private readonly QrzSession QrzSession = new QrzSession();
+        private string QrzUserId;
+
+        /// <summary>
         /// The logs being analyzed and scored: the loaded logs the user left included.
         /// </summary>
         private List<ContestLog> ContestLogs = new List<ContestLog>();
@@ -283,12 +292,111 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Load a folder passed on the command line.
         /// </summary>
-        private void MainForm_Shown(object sender, EventArgs e)
+        private async void MainForm_Shown(object sender, EventArgs e)
         {
+            // the program needs a QRZ.com logon to run
+            if (!await EnsureQrzLogonAsync())
+            {
+                Close();
+                return;
+            }
+
             if (!string.IsNullOrEmpty(StartupFolder) && Directory.Exists(StartupFolder))
             {
                 OpenLogFolder(StartupFolder);
             }
+        }
+
+        /// <summary>
+        /// Log on to QRZ.com with the logon saved in Windows Credential Manager.
+        /// If there is none, or QRZ.com doesn't accept it, ask for one.
+        /// </summary>
+        /// <returns>False if the user cancelled, so the program can't run.</returns>
+        private async Task<bool> EnsureQrzLogonAsync()
+        {
+            string userId = null;
+            string message = null;
+            bool saved = false;
+
+            try
+            {
+                saved = QrzCredentialStore.TryRead(out userId, out string password);
+
+                if (saved)
+                {
+                    UpdateLabel("Logging on to QRZ.com");
+                    UseWaitCursor = true;
+                    try
+                    {
+                        await Task.Run(() => QrzSession.Logon(userId, password));
+                    }
+                    finally
+                    {
+                        UseWaitCursor = false;
+                        UpdateLabel("");
+                    }
+
+                    SetQrzUser(userId);
+                    return true;
+                }
+            }
+            catch (QrzException ex)
+            {
+                message = "The saved logon didn't work. " + QrzLogonForm.DescribeError(ex);
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                message = "The saved logon could not be read from Windows Credential Manager: " + ex.Message;
+            }
+
+            while (true)
+            {
+                if (ShowQrzLogon(userId, message))
+                {
+                    return true;
+                }
+
+                if (MessageBox.Show(this, "The analyzer needs a QRZ.com logon to run. Close the program?",
+                    "QRZ.com", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                {
+                    return false;
+                }
+
+                message = null;
+            }
+        }
+
+        /// <summary>
+        /// Show the QRZ.com logon dialog.
+        /// </summary>
+        /// <returns>True if QRZ.com accepted a logon.</returns>
+        private bool ShowQrzLogon(string userId, string message)
+        {
+            using (QrzLogonForm form = new QrzLogonForm(QrzSession, userId, message))
+            {
+                if (form.ShowDialog(this) != DialogResult.OK)
+                {
+                    return false;
+                }
+
+                SetQrzUser(form.UserId);
+                return true;
+            }
+        }
+
+        private void SetQrzUser(string userId)
+        {
+            QrzUserId = userId;
+            ButtonQrzLogon.Text = "QRZ.com: " + userId.ToUpperInvariant();
+        }
+
+        /// <summary>
+        /// Log on to QRZ.com with another account, or change what is remembered.
+        /// Cancelling keeps the current logon.
+        /// </summary>
+        private void ButtonQrzLogon_Click(object sender, EventArgs e)
+        {
+            ShowQrzLogon(QrzUserId, null);
         }
 
         /// <summary>
@@ -325,7 +433,7 @@ namespace W6OP.ContestLogAnalyzer
         {
             PrefixFileParser = new PrefixFileParser();
             PrefixFileParser.ParsePrefixFile("");
-            CallLookUp = new CallLookUp(PrefixFileParser);
+            CallLookUp = new CallLookUp(PrefixFileParser, QrzSession);
 
             LogAnalyser.CallLookUp = CallLookUp;
             LogProcessor.CallLookUp = CallLookUp;

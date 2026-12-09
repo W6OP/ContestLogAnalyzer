@@ -67,6 +67,7 @@
             this.ButtonScoreLogs = new W6OP.ContestLogAnalyzer.StepButton();
             this.FlowTools = new System.Windows.Forms.FlowLayoutPanel();
             this.LabelTools = new System.Windows.Forms.Label();
+            this.ButtonQrzLogon = new System.Windows.Forms.Button();
             this.ButtonPreScoreReports = new System.Windows.Forms.Button();
             this.ButtonLoadHawaiiCalls = new System.Windows.Forms.Button();
             this.TabControlMain = new W6OP.ContestLogAnalyzer.PageView();
@@ -552,6 +553,7 @@
             this.FlowTools.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.FlowTools.AutoSize = true;
             this.FlowTools.Controls.Add(this.LabelTools);
+            this.FlowTools.Controls.Add(this.ButtonQrzLogon);
             this.FlowTools.Controls.Add(this.ButtonPreScoreReports);
             this.FlowTools.Controls.Add(this.ButtonLoadHawaiiCalls);
             this.FlowTools.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
@@ -571,6 +573,23 @@
             this.LabelTools.Size = new System.Drawing.Size(33, 13);
             this.LabelTools.TabIndex = 0;
             this.LabelTools.Text = "Tools";
+            //
+            // ButtonQrzLogon
+            //
+            this.ButtonQrzLogon.AutoSize = true;
+            this.ButtonQrzLogon.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.ButtonQrzLogon.BackColor = System.Drawing.Color.White;
+            this.ButtonQrzLogon.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonQrzLogon.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonQrzLogon.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
+            this.ButtonQrzLogon.MinimumSize = new System.Drawing.Size(0, 32);
+            this.ButtonQrzLogon.Name = "ButtonQrzLogon";
+            this.ButtonQrzLogon.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.ButtonQrzLogon.Size = new System.Drawing.Size(120, 32);
+            this.ButtonQrzLogon.TabIndex = 1;
+            this.ButtonQrzLogon.Text = "QRZ.com logon…";
+            this.ButtonQrzLogon.UseVisualStyleBackColor = false;
+            this.ButtonQrzLogon.Click += new System.EventHandler(this.ButtonQrzLogon_Click);
             //
             // ButtonPreScoreReports
             //
@@ -1112,6 +1131,7 @@
         private StepButton ButtonScoreLogs;
         private System.Windows.Forms.FlowLayoutPanel FlowTools;
         private System.Windows.Forms.Label LabelTools;
+        private System.Windows.Forms.Button ButtonQrzLogon;
         private System.Windows.Forms.Button ButtonPreScoreReports;
         private System.Windows.Forms.Button ButtonLoadHawaiiCalls;
         private PageView TabControlMain;

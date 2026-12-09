@@ -824,9 +824,8 @@ and US grids missing from the table get no state.
 QSO that has a grid, while the logs load.
 
 - The CallParser needs work first; that is done separately (see below).
-- The user must log on to QRZ.com to run the program. Saving the
-  credentials (Windows Credential Manager is the likely choice, never plain
-  text in the settings) is on hold until we see what QRZ returns.
+- The user must log on to QRZ.com to run the program (done 2026-12-09, see
+  "QRZ.com logon" below).
 - The QRZ session key is not saved; it is requested at each run.
 - The CallParser caches lookups (one per call per run). Throttling is added
   if QRZ needs it.
@@ -847,3 +846,40 @@ CallParser repository has build files (`.vs`, `obj\Debug`) committed by
 mistake that Visual Studio keeps changing; keep them out of commits. The
 analyzer's history has a 2020 commit "Checkpoint. Removed all qrz.com
 calls", which may hold the old QRZ logon and lookup code.
+
+### QRZ.com logon (2026-12-09)
+
+The program now needs a QRZ.com logon to run, for any contest. It uses the
+new CallParser (`qrz-lookup` branch, version 2.0.4.0, copied to
+`Support\CallParser.dll`), whose `QrzSession` logs on, logs on again by
+itself when the session key expires, and caches lookups for the run.
+
+- **When the window opens** (`MainForm.EnsureQrzLogonAsync()`): if a logon
+  is saved, the app logs on with it in the background ("Logging on to
+  QRZ.com"). If none is saved, or QRZ.com doesn't accept it, the logon
+  dialog opens, showing what went wrong. Cancelling asks whether to close
+  the program; the program doesn't run without a logon.
+- **The logon dialog** (`QrzLogonForm`, built in code, no designer file):
+  user name, password, and "Remember on this computer (Windows Credential
+  Manager)", checked by default. It closes only when QRZ.com accepts the
+  logon. Errors are given plainly: wrong user name or password, QRZ.com
+  can't be reached, account refused, too many requests.
+- **Saved where:** Windows Credential Manager, as a generic credential named
+  `W6OP.ContestLogAnalyzer:QRZ.com` (`QrzCredentialStore`), encrypted by
+  Windows for the signed-in Windows user on this computer. It shows in
+  Control Panel > Credential Manager > Windows Credentials, where it can be
+  removed. Nothing goes into the settings file or any other file. Unchecking
+  "Remember" and logging on removes the saved logon.
+- **Changing the account:** the **QRZ.com** button in Tools (it shows the
+  logged-on call, for example `QRZ.com: W6OP`) opens the same dialog.
+  Cancelling keeps the current logon.
+- **Session key:** kept in memory only, never saved, as planned.
+
+The HQP grid lookups themselves aren't changed yet: `CallLookUp` now has the
+logged-on session (`new CallLookUp(PrefixFileParser, QrzSession)`), so
+`CallLookUp.LookUpQrz(call)` can be used when the grid conversion is
+replaced.
+
+Tested: the Credential Manager code saves, reads, replaces and deletes a
+test entry with made-up values. The dialog and a real QRZ.com logon still
+need checking by the user.
