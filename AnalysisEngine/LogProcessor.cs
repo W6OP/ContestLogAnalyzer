@@ -1259,11 +1259,16 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            QrzRecord record = LookUpQrz(fullCall, qso, out bool notOnQrz);
+            QrzRecord record = LookUpQrz(fullCall, qso, out bool notOnQrz, out bool lookupFailed);
 
             if (!isOperator && notOnQrz)
             {
                 qso.ContactNotOnQrz = true;
+            }
+
+            if (!isOperator && lookupFailed)
+            {
+                qso.ContactQrzLookupFailed = true;
             }
 
             if (record != null && IsUSARecord(record) && States.Contains(record.State.ToUpper()))
@@ -1362,9 +1367,10 @@ namespace W6OP.ContestLogAnalyzer
         /// no network, QRZ.com refused) is noted once on the log's Log status line,
         /// and the call sign prefix is used instead.
         /// </summary>
-        private QrzRecord LookUpQrz(string fullCall, QSO qso, out bool notOnQrz)
+        private QrzRecord LookUpQrz(string fullCall, QSO qso, out bool notOnQrz, out bool lookupFailed)
         {
             notOnQrz = false;
+            lookupFailed = false;
 
             // QRZ.com knows the home call: W1ABC for W1ABC/7 or KH6/W1ABC
             string call = fullCall.Split('/').OrderByDescending(part => part.Length).First();
@@ -1377,6 +1383,7 @@ namespace W6OP.ContestLogAnalyzer
             }
             catch (QrzException ex)
             {
+                lookupFailed = true;
                 ContestLog contestLog = qso.ParentLog;
                 string note = "QRZ.com lookup failed, so grids were converted from the call sign prefix (" + ex.Message + ")";
 

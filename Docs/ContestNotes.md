@@ -355,6 +355,28 @@ not in the other log at all. Points drop for those 7 logs; no multiplier is
 lost (for 6 QSOs the multiplier moves to a later QSO with the same
 multiplier). Nothing else changes.
 
+## HQP grid with no state found (2026-12-09)
+
+Rule confirmed by the user on 2026-12-09: a QSO where a Hawai'i station
+logged a grid for a US or Canadian call, and no state or province can be
+found for it, is rejected, `RejectReason.NoStateForGrid`.
+
+- "No state found" means QRZ.com has no record of the call (or no state),
+  the call sent no log, and no other log gives a state for it
+  (`HPQAnalyzer.SetEntityFromGrid`). The rejection is made in
+  `LogAnalyzer.PreAnalyzeContestLogs`, right after that grid pre-pass.
+- The country never comes from the grid, only from QRZ.com or the call sign
+  prefix, so a DX call is never "no state found": it counts as its country.
+- Not when the QRZ.com lookup failed (`QSO.ContactQrzLookupFailed`): the
+  state is then unknown only because of the outage, so the QSO keeps its
+  points and earns no multiplier, as before. Log status already says the
+  lookup failed.
+
+Tested with the WH6EY test copy and the made-up call K7QXZJ (grid DN31,
+no log): logged on to QRZ.com it is rejected and WH6EY loses its 3 points;
+with QRZ.com unreachable it keeps them. No Hawai'i station logged a
+mainland grid in 2026, so the 2026 results are unchanged.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):

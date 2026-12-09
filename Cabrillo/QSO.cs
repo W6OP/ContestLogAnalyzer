@@ -33,6 +33,9 @@ namespace W6OP.ContestLogAnalyzer
         // HQP: the contact sent a grid and no US state or Canadian province was found
         // for it; the grid is kept as its entity and it earns no multiplier
         public bool ContactLocationUnknown { get; set; }
+        // HQP: the contact sent a grid and the QRZ.com lookup failed (not logged on,
+        // no network), so its state may be unknown only because of that
+        public bool ContactQrzLookupFailed { get; set; }
         // Indicates a QSO this operator does not get credit for but others do.
         public bool IsXQSO { get; set; }
         // The QSO counts toward this log's QSOs, points and multipliers: it is valid

@@ -105,6 +105,17 @@ namespace W6OP.ContestLogAnalyzer
                         if (!string.IsNullOrEmpty(qso.ContactGrid))
                         {
                             hpqAnalyzer.SetEntityFromGrid(qso);
+
+                            // a US or Canadian contact whose state or province still isn't known
+                            // can't be checked or given a multiplier, so it is rejected
+                            // (rule confirmed 2026-12-09); not when the QRZ.com lookup failed, as
+                            // the state is then unknown only because QRZ.com couldn't be asked
+                            // (it keeps its points but earns no multiplier, and Log status says so)
+                            if (qso.ContactLocationUnknown && !qso.ContactQrzLookupFailed && qso.Status == QSOStatus.ValidQSO)
+                            {
+                                qso.Status = QSOStatus.InvalidQSO;
+                                qso.ReasonRejected = RejectReason.NoStateForGrid;
+                            }
                         }
                     }
                 }

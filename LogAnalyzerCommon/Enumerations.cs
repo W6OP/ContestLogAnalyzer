@@ -55,7 +55,9 @@ namespace W6OP.ContestLogAnalyzer
         [Description("FYI: unique call that sent a grid, and QRZ.com has no record of it - scored, but check the call")]
         UniqueCallNotOnQrz,
         [Description("Not in log: the other station sent a log and this QSO is not in it")]
-        NotInLog
+        NotInLog,
+        [Description("No state or province found for the grid: not on QRZ.com with one, and no log from the station")]
+        NoStateForGrid
     }
 
     public enum QSOStatus
