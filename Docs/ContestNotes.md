@@ -60,6 +60,14 @@ A log that needs review is copied to the Review folder with a `.txt` file
 listing the problems, and analysis waits until it is unchecked or corrected
 and reloaded.
 
+A missing or empty `NAME:` never holds up analysis, in either contest: it is
+only a note on Log status (`ContestLog.HeaderNotes`, which `NeedsReview`
+doesn't count). For the Hawaii QSO Party the name isn't needed for scoring,
+but the note is kept on purpose because the HQP manager finds it useful to
+know. For CW Open the name matters. In the 2026 HQP logs, 8 logs have no
+name (JG1FMA, KN6BAZ-KH6, N5JDT, N9TG, VA7TTO, VE3SIF, W8KNX, WH6FBP); all
+of them load and are scored.
+
 Before this change an unrecognized category value was silently replaced with
 `SINGLE-OP` or `ASSISTED`, and only the literal values `UNKNOWN` and `[BLANK]`
 excluded a log.
