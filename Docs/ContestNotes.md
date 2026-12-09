@@ -655,7 +655,8 @@ logged something else (see "Compared with the official 2026 results").
 
 The HQP manager answered all six questions on 2026-12-08. The reply, with
 what changed, was emailed the same day; it also asked whether the multiplier
-change applies when 2026 is re-scored or only from 2027.
+change applies when 2026 is re-scored or only from 2027. It is from 2027:
+the 2026 results are final (see "The 2026 results are final").
 
 | Question | Answer | What changed |
 |---|---|---|
@@ -717,19 +718,25 @@ change below already counts the second QSO; a single exchange such as
 Results on the 2026 logs: only the 12 logs above change score. CW Open is not
 affected.
 
+### The 2026 results are final (2026-12-08)
+
+The 2026 contest is over and its results are posted; nothing will be
+re-scored or republished. So the rule changes above (no Hawai'i multiplier,
+Mult Map names only, the dupe and location changes) take effect from 2027.
+The 2026 logs and the official 2026 results stay as test data only: when
+this version scores them, the 11 Hawai'i logs are one multiplier lower than
+the official results because of the rule change, not a fault.
+
 ### Still waiting on the HQP manager (as of 2026-12-08)
 
-- **The other W1AW/KH6 operators' logs.** With them, most of the 44 QSOs now
-  decided by the majority vote (see "Compared with the official 2026
-  results") can be checked against what W1AW/KH6 actually sent. Rerun the
-  comparison with the official results when they arrive.
+- **The other W1AW/KH6 operators' logs.** Only useful for testing now. With
+  them, most of the 44 QSOs now decided by the majority vote (see "Compared
+  with the official 2026 results") can be checked against what W1AW/KH6
+  actually sent, to confirm the entity check.
 - **Confirm the dupe reading.** His answer covered the moving station's own
   logs. For the station that works it in both places, the app now counts both
   QSOs, reading that from his county-line note ("both get counted because
   they are different mult names"). Asked to confirm in the reply.
-- **Does the multiplier change apply to 2026?** He is changing the rule;
-  asked in the reply whether it applies when 2026 is re-scored or only from
-  2027. The code applies it now.
 
 **Idea, not built:** a "Split by location" action on Log status for a log
 flagged as sending more than one location. It would show how many QSOs sent
