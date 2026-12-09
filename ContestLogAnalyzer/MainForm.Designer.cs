@@ -69,7 +69,6 @@
             this.LabelTools = new System.Windows.Forms.Label();
             this.ButtonQrzLogon = new System.Windows.Forms.Button();
             this.ButtonPreScoreReports = new System.Windows.Forms.Button();
-            this.ButtonLoadHawaiiCalls = new System.Windows.Forms.Button();
             this.TabControlMain = new W6OP.ContestLogAnalyzer.PageView();
             this.TabPageLogStatus = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewLoad = new W6OP.ContestLogAnalyzer.CheckListView();
@@ -555,7 +554,6 @@
             this.FlowTools.Controls.Add(this.LabelTools);
             this.FlowTools.Controls.Add(this.ButtonQrzLogon);
             this.FlowTools.Controls.Add(this.ButtonPreScoreReports);
-            this.FlowTools.Controls.Add(this.ButtonLoadHawaiiCalls);
             this.FlowTools.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.FlowTools.Name = "FlowTools";
             this.FlowTools.Size = new System.Drawing.Size(364, 32);
@@ -599,7 +597,7 @@
             this.ButtonPreScoreReports.Enabled = false;
             this.ButtonPreScoreReports.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
             this.ButtonPreScoreReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.ButtonPreScoreReports.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
+            this.ButtonPreScoreReports.Margin = new System.Windows.Forms.Padding(0);
             this.ButtonPreScoreReports.MinimumSize = new System.Drawing.Size(0, 32);
             this.ButtonPreScoreReports.Name = "ButtonPreScoreReports";
             this.ButtonPreScoreReports.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
@@ -608,24 +606,6 @@
             this.ButtonPreScoreReports.Text = "Pre-analysis report";
             this.ButtonPreScoreReports.UseVisualStyleBackColor = false;
             this.ButtonPreScoreReports.Click += new System.EventHandler(this.ButtonPreScoreReports_Click);
-            //
-            // ButtonLoadHawaiiCalls
-            //
-            this.ButtonLoadHawaiiCalls.AutoSize = true;
-            this.ButtonLoadHawaiiCalls.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.ButtonLoadHawaiiCalls.BackColor = System.Drawing.Color.White;
-            this.ButtonLoadHawaiiCalls.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
-            this.ButtonLoadHawaiiCalls.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.ButtonLoadHawaiiCalls.Margin = new System.Windows.Forms.Padding(0);
-            this.ButtonLoadHawaiiCalls.MinimumSize = new System.Drawing.Size(0, 32);
-            this.ButtonLoadHawaiiCalls.Name = "ButtonLoadHawaiiCalls";
-            this.ButtonLoadHawaiiCalls.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.ButtonLoadHawaiiCalls.Size = new System.Drawing.Size(140, 32);
-            this.ButtonLoadHawaiiCalls.TabIndex = 3;
-            this.ButtonLoadHawaiiCalls.Text = "Hawaii call list…";
-            this.ButtonLoadHawaiiCalls.UseVisualStyleBackColor = false;
-            this.ButtonLoadHawaiiCalls.Visible = false;
-            this.ButtonLoadHawaiiCalls.Click += new System.EventHandler(this.ButtonLoadHawaiiCalls_Click);
             //
             // TabControlMain
             //
@@ -1133,7 +1113,6 @@
         private System.Windows.Forms.Label LabelTools;
         private System.Windows.Forms.Button ButtonQrzLogon;
         private System.Windows.Forms.Button ButtonPreScoreReports;
-        private System.Windows.Forms.Button ButtonLoadHawaiiCalls;
         private PageView TabControlMain;
         private ViewPage TabPageLogStatus;
         private CheckListView ListViewLoad;

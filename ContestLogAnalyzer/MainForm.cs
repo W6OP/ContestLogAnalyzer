@@ -1807,7 +1807,6 @@ namespace W6OP.ContestLogAnalyzer
                 ButtonScoreLogs.State = WorkflowStage == 2 ? StepState.Current : StepState.Done;
             }
 
-            ButtonLoadHawaiiCalls.Visible = ActiveContest == ContestName.HQP && Detection != null && Detection.Contest == ContestName.HQP;
             DropZoneFolder.Enabled = !Busy;
         }
 
@@ -2665,43 +2664,6 @@ namespace W6OP.ContestLogAnalyzer
             {
                 UpdateListViewAnalysis("Hawaii call list: " + (HawaiiCallListFile == null ? "none" : Path.GetFileName(HawaiiCallListFile)), "", "", false);
             }
-        }
-
-        /// <summary>
-        /// Load a new Hawaii call list and reload the folder so it is used.
-        /// </summary>
-        private void ButtonLoadHawaiiCalls_Click(object sender, EventArgs e)
-        {
-            if (Busy)
-            {
-                return;
-            }
-
-            if (!ChooseCallListFile(OpenHawaiiCallFileDialog, out string file))
-            {
-                return;
-            }
-
-            // keep the current list if the new one can't be read
-            ILookup<string, string> previous = LogProcessor.HawaiiCallList;
-            string previousFile = HawaiiCallListFile;
-            string previousChosenFor = HawaiiCallListChosenFor;
-
-            string message = LoadHawaiiCallList(file, LogSourceFolder);
-
-            if (LogProcessor.HawaiiCallList == null || HawaiiCallListFile != file)
-            {
-                SetHawaiiCallList(previous, previousFile, previousChosenFor);
-                UpdateLabel(message);
-                return;
-            }
-
-            if (!string.IsNullOrEmpty(LogSourceFolder) && Directory.Exists(LogSourceFolder))
-            {
-                OpenLogFolder(LogSourceFolder);
-            }
-
-            UpdateLabel(message);
         }
 
         /// <summary>

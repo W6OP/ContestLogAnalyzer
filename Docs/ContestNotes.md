@@ -282,15 +282,30 @@ If a list wasn't found, the app asks right away, before the logs load:
 
 - **Hawaii call list missing (HQP):** choose the file, or the logs aren't
   loaded (it is used while they load). Putting the file in the folder and
-  clicking Reload, or the Hawaii call list button in Tools, loads them later.
+  clicking Reload loads them later.
 - **Bad call list missing:** Yes chooses the file, No goes on without one.
   It isn't asked again when the same folder reloads.
 
 A list chosen by hand is kept for its folder when it reloads. The "Load bad
-call list" button was removed; the Hawaii call list button in Tools stays,
-for loading a different file. The analysis list shows which files were used.
+call list" button was removed, and so was the "Hawaii call list" button in
+Tools (2026-12-09): both lists come from the log folder, or the prompt when
+one is missing. To use an updated list, replace the file in the log folder
+and click Reload. The analysis list shows which files were used.
 Code: `MainForm.LoadCallListsFromFolder()`, `FindCallListFile()` and
 `AskForMissingCallLists()`.
+
+**Idea, not built (2026-12-09): remember the bad call list per contest and
+year.** CW Open has a folder per session, and the bad call list may be in
+only one of them. Today a list chosen by hand is kept only for its own
+folder and only until the program closes, so opening Session 2 or 3 asks
+for it again (and again after each restart). The idea: remember the bad
+call list by contest and year, saved between runs. When a folder for the
+same contest and year has none of its own, use the remembered file if it
+still exists, and say so on the status line ("Bad call list:
+2026BadGood.csv from Session 1"); otherwise ask, as now. A list in the
+folder itself still wins, so a corrected list for one session is used for
+that session. The Hawaii call list could work the same way, though HQP has
+only one folder a year.
 
 ## Questions for the CW Open organizer
 
