@@ -42,8 +42,6 @@ namespace W6OP.ContestLogAnalyzer
                         return;
                     case string _ when Enum.IsDefined(typeof(HQPMults), qsoList[0].OperatorEntity):
                         return;
-                    case string _ when Enum.IsDefined(typeof(ALTHQPMults), qsoList[0].OperatorEntity):
-                        return;
                     default:
                         qsoList[0].IsInvalidSentEntity = true;
                         return;
@@ -393,6 +391,11 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Find duplicate QSOs.
         /// Do a Select for call, mode and band.
+        /// The same call in a different Hawai'i district is a new QSO, not a dupe: a
+        /// station that moves to another district (or sends a second one from a
+        /// district line) can be worked again there (HQP manager, 2026-12-08).
+        /// Other entities are not compared, so a mainland QSO logged again with a
+        /// corrected state stays a dupe.
         /// </summary>
         /// <param name="qsoList"></param>
         internal void MarkDuplicates(List<QSO> qsoList)
@@ -404,11 +407,12 @@ namespace W6OP.ContestLogAnalyzer
             foreach (QSO qso in qsoList)
             {
                 matchList = qsoList
-                      .Where(y => 
+                      .Where(y =>
                       y.Status == QSOStatus.ValidQSO &&
-                      y.Band == qso.Band && 
-                      y.Mode == qso.Mode && 
-                      y.ContactCall == qso.ContactCall).ToList();
+                      y.Band == qso.Band &&
+                      y.Mode == qso.Mode &&
+                      y.ContactCall == qso.ContactCall &&
+                      !InDifferentDistricts(y, qso)).ToList();
 
                 if (matchList.Count > 1)
                 {
@@ -437,6 +441,17 @@ namespace W6OP.ContestLogAnalyzer
             }
             //Console.WriteLine("Number of dupes: " + count.ToString());
             //var a = 1;
+        }
+
+        /// <summary>
+        /// True when both QSOs logged the contacted station in a Hawai'i district,
+        /// and not the same one.
+        /// </summary>
+        private static bool InDifferentDistricts(QSO a, QSO b)
+        {
+            return Enum.IsDefined(typeof(HQPMults), a.ContactEntity ?? "") &&
+                   Enum.IsDefined(typeof(HQPMults), b.ContactEntity ?? "") &&
+                   !string.Equals(a.ContactEntity, b.ContactEntity, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>

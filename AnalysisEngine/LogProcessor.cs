@@ -378,16 +378,12 @@ namespace W6OP.ContestLogAnalyzer
                                 isHQPEntity = Enum.IsDefined(typeof(HQPMults), contestLog.QSOCollection[0].OperatorEntity);
                                 break;
                             case int n when (n <= 8 && n >= 4):
-                                // 4 characters can be an alternate or a grid
+                                // 4 or more characters can be a grid (only the Mult Map names are districts)
                                 if (ValidateGrid(contestLog.QSOCollection[0].OperatorEntity))
                                 {
                                     ConvertGridToEntity(contestLog.QSOCollection[0].OperatorEntity,
                                                        contestLog.QSOCollection[0].OperatorCall, contestLog.QSOCollection[0], true);
                                     isHQPEntity = contestLog.QSOCollection[0].IsHQPEntity;
-                                }
-                                else
-                                {
-                                    isHQPEntity = CheckForAlternateHQPMult(contestLog.QSOCollection[0], true);
                                 }
                                 break;
                         }
@@ -395,6 +391,7 @@ namespace W6OP.ContestLogAnalyzer
                         contestLog.IsHQPEntity = isHQPEntity;
                         SetHQPDXCCInformation(contestLog.QSOCollection, isHQPEntity);
                         MarkHQPBandAndPeriod(contestLog.QSOCollection);
+                        CheckSentEntityConsistency(contestLog);
                     }
 
                     // -----------------Performance upgrade---------------------------------------------------------------
@@ -770,6 +767,37 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// HQP: a log covers one location, so every QSO must send the same entity
+        /// (district, state, province or DX). A station that moves sends a separate
+        /// log for each location (HQP manager, 2026-12-08). Collect the QSOs that
+        /// send something other than the entity sent most often, so the contest
+        /// manager can split or correct the log. The log is still loaded.
+        /// Must run after SetHQPDXCCInformation() has turned grids into districts.
+        /// </summary>
+        /// <param name="contestLog"></param>
+        private void CheckSentEntityConsistency(ContestLog contestLog)
+        {
+            contestLog.SentEntity = null;
+            contestLog.SentEntityMismatchQSOs = new List<QSO>();
+
+            if (contestLog.QSOCollection.Count == 0)
+            {
+                return;
+            }
+
+            // the entity sent most often; on a tie, the one sent first in the file
+            contestLog.SentEntity = contestLog.QSOCollection
+                .GroupBy(q => (q.OperatorEntity ?? "").Trim().ToUpper())
+                .OrderByDescending(g => g.Count())
+                .First().Key;
+
+            contestLog.SentEntityMismatchQSOs = contestLog.QSOCollection
+                .Where(q => !string.Equals((q.OperatorEntity ?? "").Trim(), contestLog.SentEntity, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(q => q.QSODateTime)
+                .ToList();
+        }
+
+        /// <summary>
         /// Do a light check on the QSO collection. make sure there is at least one QSO.
         /// make sure the QSOs are for this session if its the CWOpen
         /// </summary>
@@ -1024,15 +1052,11 @@ namespace W6OP.ContestLogAnalyzer
                         }
                         break;
                     case int n when (n <= 8 && n >= 4):
-                        // 4 characters can be an alternate or a grid
+                        // 4 or more characters can be a grid (only the Mult Map names are districts)
                         if (ValidateGrid(qso.OperatorEntity))
                         {
                             ConvertGridToEntity(qso.OperatorEntity,
                                                qso.OperatorCall, qso, true);
-                        }
-                        else
-                        {
-                            CheckForAlternateHQPMult(qso, true);
                         }
 
                         break;
@@ -1094,8 +1118,8 @@ namespace W6OP.ContestLogAnalyzer
                         }
                         break;
                     case int n when (n <= 8 && n >= 4):
-                        // 4 characters can be an alternate or a grid
-                        // if all chars then may be an alternate - or invalid
+                        // 4 or more characters can be a grid; otherwise it is invalid,
+                        // because only the Mult Map names are districts
                         if (ValidateGrid(qso.ContactEntity))
                         {
                             // this should only be a Hawaii grid
@@ -1103,18 +1127,12 @@ namespace W6OP.ContestLogAnalyzer
                             continue;
                         }
 
-                        if (!CheckForAlternateHQPMult(qso, false))
-                        {
-                            qso.IsInvalidEntity = true;
-                            qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> should be a Hawai’i district )";
-                        }
+                        qso.IsInvalidEntity = true;
+                        qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> should be a Hawai’i district )";
                         break;
                     default:
-                        if (!CheckForAlternateHQPMult(qso, false))
-                        {
-                            qso.IsInvalidEntity = true;
-                            qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> should be a Hawai’i district )";
-                        }
+                        qso.IsInvalidEntity = true;
+                        qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> should be a Hawai’i district )";
                         break;
                 }
             }
@@ -1187,43 +1205,6 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// They just used alternate HPQ Mult entity - correct it for them - 
-        /// can be 4 or more chars
-        /// </summary>
-        /// <param name="qso"></param>
-        /// <returns></returns>
-        private bool CheckForAlternateHQPMult(QSO qso, bool isOperator)
-        {
-            string entity = qso.ContactEntity;
-
-            if (isOperator)
-            {
-                entity = qso.OperatorEntity;
-            }
-
-            if (Enum.IsDefined(typeof(ALTHQPMults), entity))
-            {
-                var candidate = (ALTHQPMults)Enum.Parse(typeof(ALTHQPMults), entity);
-
-                switch (isOperator)
-                {
-                    case true:
-                        qso.OperatorEntity = EnumHelper.GetDescription(candidate);
-                        qso.OperatorCountry = HQPHawaiiLiteral;
-                        break;
-                    default:
-                        qso.ContactEntity = EnumHelper.GetDescription(candidate);
-                        qso.ContactCountry = HQPHawaiiLiteral;
-                        break;
-                }
-
-                return true;
-            }
-
-            return false;
-        }
-
-        /// <summary>
         /// HQP only
         /// This is an HQP entity so their contacts can be a: 
         /// US State (two chars)
@@ -1266,15 +1247,8 @@ namespace W6OP.ContestLogAnalyzer
                     }
                     else
                     {
-                        if (CheckForAlternateHQPMult(qso, false))
-                        {
-                            SetHawaiiContactEntity(qso, contactEntity);
-                        }
-                        else
-                        {
-                            qso.IsInvalidEntity = true;
-                            qso.IncorrectDXEntityMessage = "The contact entity column is missing or incorrect";
-                        }
+                        qso.IsInvalidEntity = true;
+                        qso.IncorrectDXEntityMessage = "The contact entity column is missing or incorrect";
                     }
                     break;
                 default:
@@ -1421,17 +1395,9 @@ namespace W6OP.ContestLogAnalyzer
             }
             else
             {
-                if (Enum.IsDefined(typeof(ALTHQPMults), qso.ContactEntity))
-                {
-                    // they just used alternate HPQ Mult entity - correct it for them
-                    var entity = (ALTHQPMults)Enum.Parse(typeof(ALTHQPMults), qso.ContactEntity);
-                    qso.ContactEntity = EnumHelper.GetDescription(entity);
-                }
-                else
-                {
-                    qso.IsInvalidEntity = true;
-                    qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} is not valid for this contest";
-                }
+                // only the names on the HQP Mult Map are accepted
+                qso.IsInvalidEntity = true;
+                qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} is not valid for this contest";
             }
         }
 

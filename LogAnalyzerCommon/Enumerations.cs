@@ -303,7 +303,7 @@ namespace W6OP.ContestLogAnalyzer
         KOH,
         [Description("KON")]
         KON,
-        [Description("LAN")]
+        [Description("LNI")]
         LNI,
         [Description("LHN")]
         LHN,
@@ -321,48 +321,8 @@ namespace W6OP.ContestLogAnalyzer
         WHN,
     }
 
-    public enum ALTHQPMults
-    {
-        // Non Standard HQPMults
-        [Description("HIL")]
-        HILO,
-        [Description("KOH")]
-        KOHALA,
-        [Description("KOH")]
-        KOHA,
-        [Description("MOL")]
-        MOLOKAI,
-        [Description("MOL")]
-        MOLOL,
-        [Description("VOL")]
-        VOLCANO,
-        [Description("VOL")]
-        VOLCL,
-        [Description("HON")]
-        HNL,
-        [Description("HON")]
-        HONO,
-        [Description("HON")]
-        HONOLULU,
-        [Description("KON")]
-        KONA,
-        [Description("KAL")]
-        KALA,
-        [Description("KAL")]
-        KALAWAO,
-        [Description("KAU")]
-        KAUI,
-        [Description("LNI")]
-        LAN,
-        [Description("LNI")]
-        LANI,
-        [Description("MAU")]
-        MAUI,
-        [Description("PRL")]
-        PERL,
-        [Description("PRL")]
-        PEARL
-    }
+    // There is no list of alternate spellings: the HQP manager accepts only the
+    // names on the Mult Map (2026-12-08). LNI, not LAN, is Lanai.
 
     //public enum CanadianProvince
     //{

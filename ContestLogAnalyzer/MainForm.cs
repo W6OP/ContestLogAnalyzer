@@ -1077,6 +1077,11 @@ namespace W6OP.ContestLogAnalyzer
                     notes.Add(SentNameNote(entry.Log));
                 }
 
+                if (entry.Log.SentEntityMismatchQSOs.Count > 0)
+                {
+                    notes.Add(SentEntityNote(entry.Log));
+                }
+
                 notes.AddRange(entry.Log.HeaderNotes);
 
                 if (entry.Log.NeedsReview)
@@ -1103,6 +1108,21 @@ namespace W6OP.ContestLogAnalyzer
 
             return "Sent name not consistent: first QSO sent " + contestLog.SessionSentName + ", "
                 + mismatches.Count.ToString() + (mismatches.Count == 1 ? " QSO sent " : " QSOs sent ") + otherNames;
+        }
+
+        /// <summary>
+        /// The Log status note for an HQP log that sends more than one entity,
+        /// for example a station that moved to another district and kept one log.
+        /// </summary>
+        private static string SentEntityNote(ContestLog contestLog)
+        {
+            List<QSO> mismatches = contestLog.SentEntityMismatchQSOs;
+            string otherEntities = string.Join(", ", mismatches
+                .Select(q => q.OperatorEntity)
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+
+            return "Sends more than one location: most QSOs sent " + contestLog.SentEntity + ", "
+                + mismatches.Count.ToString() + (mismatches.Count == 1 ? " QSO sent " : " QSOs sent ") + otherEntities;
         }
 
         /// <summary>
@@ -1140,6 +1160,19 @@ namespace W6OP.ContestLogAnalyzer
                     lines.AddRange(contestLog.SentNameMismatchQSOs.Select(q => q.RawQSO));
                     lines.Add("");
                 }
+
+                if (contestLog.SentEntityMismatchQSOs.Count > 0)
+                {
+                    lines.Add("A log covers one location: every QSO must send the same district, state, province or DX.");
+                    lines.Add("A station that moved sends a separate log for each location.");
+                    lines.Add("Most QSOs sent: " + contestLog.SentEntity);
+                    lines.Add("");
+                    lines.Add(contestLog.SentEntityMismatchQSOs.Count.ToString()
+                        + (contestLog.SentEntityMismatchQSOs.Count == 1 ? " QSO sent" : " QSOs sent") + " something else:");
+                    lines.AddRange(contestLog.SentEntityMismatchQSOs.Select(q => q.RawQSO));
+                    lines.Add("");
+                }
+
                 lines.Add("Exclude the log on Log status, or correct it, copy it to " + LogSourceFolder + " and reload.");
 
                 File.WriteAllLines(Path.Combine(ReviewFolder, entry.FileName + ".txt"), lines);

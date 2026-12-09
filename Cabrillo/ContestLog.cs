@@ -106,6 +106,17 @@ namespace W6OP.ContestLogAnalyzer
         public List<QSO> SentNameMismatchQSOs { get; set; } = new List<QSO>();
 
         /// <summary>
+        /// HQP: the entity (district, state, province or DX) the log sends most often.
+        /// A log covers one location, so every QSO should send it.
+        /// </summary>
+        public string SentEntity { get; set; }
+
+        /// <summary>
+        /// HQP: QSOs whose sent entity is not SentEntity.
+        /// </summary>
+        public List<QSO> SentEntityMismatchQSOs { get; set; } = new List<QSO>();
+
+        /// <summary>
         /// Header lines with a value that is not a valid Cabrillo value, for example
         /// "CATEGORY-ASSISTED: YES". The log needs review.
         /// </summary>
@@ -121,7 +132,7 @@ namespace W6OP.ContestLogAnalyzer
         /// The app does not exclude it or change its score, but analysis waits
         /// until the log is excluded or corrected and reloaded.
         /// </summary>
-        public bool NeedsReview => SentNameMismatchQSOs.Count > 0 || HeaderProblems.Count > 0;
+        public bool NeedsReview => SentNameMismatchQSOs.Count > 0 || SentEntityMismatchQSOs.Count > 0 || HeaderProblems.Count > 0;
 
         /// <summary>
         /// Indicates the log meets the criteria necessary to be analysed.

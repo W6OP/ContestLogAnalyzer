@@ -128,12 +128,8 @@ namespace W6OP.ContestLogAnalyzer
                 }
             }
 
-            // a little bit of a hack - we weren't allowing Hawaii stations to get a multiplier for
-            // the first time they worked a Hawaiin station - this may be accounted for above ???
-            if (contestLog.HQPMultipliers > 0)
-            {
-                contestLog.HQPMultipliers += 1;
-            }
+            // Hawai'i itself is not a multiplier for a Hawai'i station, only its districts
+            // (rule confirmed by the HQP manager, 2026-12-08), so no extra one is added here.
         }
 
         // Dictionary keys can't be null, but the old search matched a null country or entity

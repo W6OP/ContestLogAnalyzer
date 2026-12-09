@@ -435,8 +435,12 @@ P2P).
 
 - Non-Hawai'i stations: the 14 Hawai'i districts, per band. At most 84 (6
   bands × 14 districts).
-- Hawai'i stations: the 14 Hawai'i districts, plus US states (including DC),
-  Canadian provinces and DXCC entities. Once only, not per band.
+- Hawai'i stations: the 14 Hawai'i districts, plus US states (including DC
+  but not Hawai'i), Canadian provinces and DXCC entities. Once only, not per
+  band. ("but not Hawai'i" is the manager's change of 2026-12-08: Hawai'i
+  itself is no longer a multiplier for a Hawai'i station.)
+- Only the names on the Mult Map are accepted for the districts (manager,
+  2026-12-08). Lanai is `LNI`.
 - A grid square is allowed when the mode can't send a multiplier name (FT8,
   for example). Log checking works out the most likely multiplier and uses it
   in the final score.
@@ -470,7 +474,8 @@ Aug 22, at 0359 and 0400 UTC Aug 24, and dated 2025.
 
 From checking the 2026 scores against the rules above (218 logs).
 
-Emailed to the HQP manager on 2026-12-08. Waiting for answers.
+Emailed to the HQP manager on 2026-12-08. Answered the same day; the answers
+and what changed are in "The manager's answers" below.
 
 1. **Extra multiplier for Hawai'i stations.** `ScoreHQP` adds one multiplier
    to every Hawai'i station that worked at least one Hawai'i district. The
@@ -590,15 +595,17 @@ log QSOs weren't checked.)
   the score. Two separate logs with the same call also load, but are scored
   as two entries, as WD6T was.
 
-  **But an appended log from a station that moved doesn't work yet.**
-  `HPQAnalyzer.MarkIncorrectSentEntity()` takes the district a station sent
-  most often in its own log as right, and rejects every QSO where it sent
-  something else ("sent entity incorrect"). Tested: with the last third of
-  AH7RF's QSOs changed to send KON, 139 of those 140 QSOs were rejected. This
-  needs changing once the manager answers question 3 below.
+  **But an appended log from a station that moved is not allowed.**
+  The manager answered that each location is a separate log, scored
+  independently. `HPQAnalyzer.MarkIncorrectSentEntity()` takes the district
+  a station sent most often in its own log as right, and rejects every QSO
+  where it sent something else ("sent entity incorrect"). Tested: with the
+  last third of AH7RF's QSOs changed to send KON, 139 of those 140 QSOs were
+  rejected. Since 2026-12-08 such a log is also flagged for review when it
+  loads, so it can be split first (see "The manager's answers").
 
 Follow-up questions from this note (emailed to the manager on 2026-12-08;
-waiting for answers):
+answered the same day, see "The manager's answers"):
 
 1. **Dupes for a station that moves.** The rules say a station can be worked
    once per band and mode. If AH7RF works K6XX on 20 m CW from KAM and again
@@ -644,30 +651,77 @@ Before 2026-12-08 only step 2 existed, so a station's own log was never
 used, and correctly copied QSOs were rejected whenever most other stations
 logged something else (see "Compared with the official 2026 results").
 
-### Waiting on the HQP manager (as of 2026-12-08)
+### The manager's answers (2026-12-08)
 
-Nothing below is changed in the code until the manager answers.
+The HQP manager answered all six questions on 2026-12-08.
 
-**Questions emailed on 2026-12-08** (see "Questions for the HQP organizer"):
+| Question | Answer | What changed |
+|---|---|---|
+| 1. Extra multiplier for Hawai'i stations | Hawai'i itself is not a multiplier; he is changing the rule to say "US states (including DC but not Hawaii)" | The +1 is removed from `ScoreHQP` |
+| 2. Lanai | `LNI` is the only Lanai abbreviation (`LAN` clashes with LANE county in another state's party). Only the names on the Mult Map are accepted, no variants | The list of alternate spellings is removed |
+| 3. WD6T's two logs | Two separate logs (remote to KH6, and from home), scored independently | Nothing: that is how they are scored |
+| 4. Dupes for a station that moves | Two logs from two locations, scored independently | A QSO with the same call in a different district is not a dupe |
+| 5. KAM | Not a mult name and never was; probably meant KON | Nothing: KAM is rejected as an invalid district |
+| 6. Which log is scored for a station that moves | Each location is its own log, scored independently | A log that sends more than one location is flagged for review |
 
-1. The extra multiplier for Hawai'i stations: remove the +1? It changes 11
-   Hawai'i logs.
-2. Lanai: which abbreviation is official, `LNI` or `LAN`, and should both be
-   accepted?
-3. WD6T's two logs: score them separately, combined, or count only one?
+He also asked who was on from Lanai. Nobody: the only `LNI` in the 2026 logs
+is N6GP's RTTY QSO with NH6D (21 MHz, 2250 UTC Aug 23). Everyone else logged
+NH6D in KAU, NH6D sent no log, and the QSO is rejected.
 
-**Questions from the manager's W1AW/KH6 note, emailed on 2026-12-08** (see "The
-manager's note about W1AW/KH6"):
+**About "/" in file names.** He suggested replacing "/" with "_" or "-" in
+file names and in every call in the logs. Not needed: the app identifies a
+log by its `CALLSIGN:` line, never by the file name, so a file can be named
+`WD6T-KH6.log` while the log and everyone else's logs keep `WD6T/KH6`.
+Rewriting the calls inside the logs would stop them matching the other
+stations' logs. Two logs from one operator get separate reject reports (see
+"Reject reports for two logs with one owner").
 
-4. Dupes for a station that moves: is a second QSO on the same band and mode
-   allowed when the district changed?
-5. KAM: is it a district? The app rejects it as invalid.
-6. A station that operates from two districts: one appended log, or two logs
-   scored separately? The answer decides how to change
-   `HPQAnalyzer.MarkIncorrectSentEntity()`, which now rejects every QSO from
-   the district the station sent less often (139 of 140 in a test).
+**County-line operation.** He notes that HQP allows a station on a district
+line to send both districts, the way CQP allows `PLUM/LASS`, and a second QSO
+with the other district counts. Nobody has done it in HQP yet. The dupe
+change below already counts the second QSO; a single exchange such as
+`KOH/KON` would still be rejected as an invalid district.
 
-**Logs to come:** the other W1AW/KH6 operators' logs. With them, most of the
-44 QSOs now decided by the majority vote (see "Compared with the official
-2026 results") can be checked against what W1AW/KH6 actually sent. Rerun the
-comparison with the official results when they arrive.
+#### Changes made
+
+- **No extra multiplier for Hawai'i stations.** `ScoreHQP.TotalMultipliersForHPQContestant()`.
+  The 11 Hawai'i logs listed in question 1 each lose one multiplier (KH6TU
+  82 to 81, KN6BAZ 3 to 2).
+- **Only Mult Map names.** The `ALTHQPMults` list (HILO, KONA, MAUI, LAN,
+  PEARL and others) and `LogProcessor.CheckForAlternateHQPMult()` are gone, so
+  those spellings are rejected as invalid districts instead of being
+  converted. No 2026 QSO used one. `HQPMults.LNI`'s label also said "LAN"; it
+  now says "LNI" (the check uses the name, so this changed nothing).
+- **Same call, different district, not a dupe.** `HPQAnalyzer.MarkDuplicates()`
+  no longer treats two QSOs on the same band and mode as dupes when they
+  logged the station in two different Hawai'i districts. Only Hawai'i
+  districts are compared: a mainland QSO logged again a minute later with a
+  corrected state (KH6TU logged K9DX as IL, then DE) is still a dupe. In 2026
+  this adds one QSO and one multiplier to WA2JQK (W1AW/KH6 in MAU, then in
+  LHN). In 19 other logs a W1AW/KH6 QSO in one district is no longer listed
+  as a dupe of one in the other; the entity check now judges each, and their
+  scores don't change.
+- **Logs that send more than one location are flagged.**
+  `LogProcessor.CheckSentEntityConsistency()` finds the district, state,
+  province or DX a log sends most often and lists the QSOs that send
+  anything else (`ContestLog.SentEntity`, `ContestLog.SentEntityMismatchQSOs`).
+  As with a CW Open log whose sent name changes, the log loads, Log status
+  says `Sends more than one location: most QSOs sent <entity>, <n> QSOs sent
+  <others>. Copy placed in Review`, the Review folder gets a copy and a
+  `.txt` listing those QSOs, and analysis waits until the log is unchecked or
+  split and reloaded. No 2026 log sends more than one; the AH7RF test copy
+  that moves to KON is flagged.
+
+Results on the 2026 logs: only the 12 logs above change score. CW Open is not
+affected.
+
+### Still waiting on the HQP manager (as of 2026-12-08)
+
+- **The other W1AW/KH6 operators' logs.** With them, most of the 44 QSOs now
+  decided by the majority vote (see "Compared with the official 2026
+  results") can be checked against what W1AW/KH6 actually sent. Rerun the
+  comparison with the official results when they arrive.
+- **Confirm the dupe reading.** His answer covered the moving station's own
+  logs. For the station that works it in both places, the app now counts both
+  QSOs, reading that from his county-line note ("both get counted because
+  they are different mult names"). Asked to confirm in the reply.
