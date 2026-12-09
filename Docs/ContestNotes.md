@@ -377,6 +377,25 @@ no log): logged on to QRZ.com it is rejected and WH6EY loses its 3 points;
 with QRZ.com unreachable it keeps them. No Hawai'i station logged a
 mainland grid in 2026, so the 2026 results are unchanged.
 
+## Known gap: HQP log with the wrong dates (2026-12-09)
+
+Noted only, not changed (the user's choice, 2026-12-09): no 2026 log had
+wrong dates. The only 2026 QSO outside the period is AH7RF's at 0400 UTC
+Monday, a minute late, and only that QSO is rejected.
+
+- `MarkHQPOutsideContestPeriod` rejects each QSO outside the period on its
+  own. A log a week off loses every QSO; a log a day off keeps the QSOs that
+  land inside the period.
+- Since not-in-log QSOs are rejected, the stations that worked an off-date
+  log lose those QSOs as not in log, because its dates don't match theirs.
+- Tested with copies of K6GHA's log (77 QSOs, worked by 16 logs). One day
+  late: K6GHA keeps 14 QSOs (43 outside the period), and the others lose 35
+  QSOs as not in log. One week late: K6GHA keeps none, the others lose 38.
+- Intended fix, chosen by the user: reject the whole log when more than half
+  its QSOs are outside the period (AH7RF's 1 of 420 wouldn't be), and let
+  other stations' QSOs with it still count, as with a check log (that half
+  wasn't confirmed by the user).
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
