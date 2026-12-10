@@ -841,6 +841,15 @@ with the other district counts. Nobody has done it in HQP yet. The dupe
 change below already counts the second QSO; a single exchange such as
 `KOH/KON` would still be rejected as an invalid district.
 
+Tested 2026-12-10 on a copy of the 2026 logs: K6GHA logging WH6EY as
+`KAU/KON` is rejected ("should be a Hawai'i district"). WH6EY sending
+`KAU/KON` on one QSO flags its log for review (more than one location),
+which holds up analysis in the app, and K6GHA's QSO, logged as `KAU`, is
+rejected because it doesn't match what WH6EY sent. The user doesn't know
+whether a combined exchange should be accepted; it stays a question for the
+HQP manager in the HQP log checking document, along with whether the other
+station gets one multiplier or both.
+
 #### Changes made
 
 - **No extra multiplier for Hawai'i stations.** `ScoreHQP.TotalMultipliersForHPQContestant()`.
