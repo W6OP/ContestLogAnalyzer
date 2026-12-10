@@ -660,9 +660,9 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            if (!EnsureOutputFolder())
+            if (!EnsureOutputFolder(Detection.Contest))
             {
-                ListLogsNotLoaded("Not loaded: choose where contest results are saved");
+                ListLogsNotLoaded("Not loaded: choose where " + ContestTitle(Detection.Contest) + " results are saved");
                 UpdateDetails();
                 UpdateWorkflow();
                 UpdateLabel("Logs not loaded. Choose an output folder, then click Reload.");
@@ -701,12 +701,62 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Make sure there is a saved output folder that still exists. The first time,
-        /// or when the saved folder is gone, ask for one. False when the user cancels.
+        /// The contest's name for messages.
         /// </summary>
-        private bool EnsureOutputFolder()
+        private static string ContestTitle(ContestName contest)
         {
-            string folder = Properties.Settings.Default.OutputFolder;
+            switch (contest)
+            {
+                case ContestName.HQP:
+                    return "Hawaii QSO Party";
+                case ContestName.CW_OPEN:
+                    return "CW Open";
+                default:
+                    return "contest";
+            }
+        }
+
+        /// <summary>
+        /// The saved output folder for a contest. Each contest has its own, asked for
+        /// the first time a folder of its logs is opened.
+        /// </summary>
+        private static string GetOutputFolder(ContestName contest)
+        {
+            switch (contest)
+            {
+                case ContestName.HQP:
+                    return Properties.Settings.Default.OutputFolderHQP;
+                case ContestName.CW_OPEN:
+                    return Properties.Settings.Default.OutputFolderCWOpen;
+                default:
+                    return null;
+            }
+        }
+
+        private static void SetOutputFolder(ContestName contest, string folder)
+        {
+            switch (contest)
+            {
+                case ContestName.HQP:
+                    Properties.Settings.Default.OutputFolderHQP = folder;
+                    break;
+                case ContestName.CW_OPEN:
+                    Properties.Settings.Default.OutputFolderCWOpen = folder;
+                    break;
+                default:
+                    return;
+            }
+
+            Properties.Settings.Default.Save();
+        }
+
+        /// <summary>
+        /// Make sure the contest has a saved output folder that still exists. The first
+        /// time, or when the saved folder is gone, ask for one. False when the user cancels.
+        /// </summary>
+        private bool EnsureOutputFolder(ContestName contest)
+        {
+            string folder = GetOutputFolder(contest);
 
             if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
             {
@@ -714,26 +764,34 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             string message = string.IsNullOrEmpty(folder)
-                ? "Choose where contest results are saved."
-                : "The output folder " + folder + " no longer exists. Choose where contest results are saved.";
+                ? "Choose where " + ContestTitle(contest) + " results are saved."
+                : "The " + ContestTitle(contest) + " output folder " + folder + " no longer exists. Choose where its results are saved.";
 
-            return ChooseOutputFolder(message);
+            return ChooseOutputFolder(contest, message);
         }
 
         /// <summary>
-        /// Ask for the output folder and save it. False when the user cancels.
+        /// Ask for the contest's output folder and save it. False when the user cancels.
+        /// The dialog starts at the contest's folder; for a contest without one, at
+        /// another contest's folder (or the single folder versions before 2026-12-10
+        /// saved), else Documents.
         /// </summary>
-        private bool ChooseOutputFolder(string description)
+        private bool ChooseOutputFolder(ContestName contest, string description)
         {
-            string current = Properties.Settings.Default.OutputFolder;
+            string start = new[]
+            {
+                GetOutputFolder(contest),
+                Properties.Settings.Default.OutputFolderHQP,
+                Properties.Settings.Default.OutputFolderCWOpen,
+                Properties.Settings.Default.OutputFolder
+            }.FirstOrDefault(f => !string.IsNullOrEmpty(f) && Directory.Exists(f))
+                ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
             using (FolderBrowserDialog dialog = new FolderBrowserDialog
             {
-                Description = description + " A folder for each contest and year is made inside it.",
+                Description = description + " A folder for each year is made inside it.",
                 ShowNewFolderButton = true,
-                SelectedPath = !string.IsNullOrEmpty(current) && Directory.Exists(current)
-                    ? current
-                    : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                SelectedPath = start
             })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dialog.SelectedPath))
@@ -741,8 +799,7 @@ namespace W6OP.ContestLogAnalyzer
                     return false;
                 }
 
-                Properties.Settings.Default.OutputFolder = dialog.SelectedPath;
-                Properties.Settings.Default.Save();
+                SetOutputFolder(contest, dialog.SelectedPath);
                 return true;
             }
         }
@@ -759,6 +816,15 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
+            // each contest has its own output folder, so this changes the one for the
+            // contest of the open log folder
+            if (Detection == null || !Detection.ContestDetermined)
+            {
+                UpdateLabel("Open a log folder first: each contest has its own output folder.");
+                return;
+            }
+
+            ContestName contest = Detection.Contest;
             bool logsLoaded = WorkflowStage >= 1 && !string.IsNullOrEmpty(LogSourceFolder) && Directory.Exists(LogSourceFolder);
 
             if (logsLoaded && MessageBox.Show(this,
@@ -768,16 +834,16 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            string previous = Properties.Settings.Default.OutputFolder;
+            string previous = GetOutputFolder(contest);
 
-            if (!ChooseOutputFolder("Choose where contest results are saved."))
+            if (!ChooseOutputFolder(contest, "Choose where " + ContestTitle(contest) + " results are saved."))
             {
                 return;
             }
 
             UpdateDetails();
 
-            if (logsLoaded && !string.Equals(previous, Properties.Settings.Default.OutputFolder, StringComparison.OrdinalIgnoreCase))
+            if (logsLoaded && !string.Equals(previous, GetOutputFolder(contest), StringComparison.OrdinalIgnoreCase))
             {
                 OpenLogFolder(LogSourceFolder);
             }
@@ -796,7 +862,7 @@ namespace W6OP.ContestLogAnalyzer
 
             PrintManager = null;
 
-            BaseFolder = Path.Combine(Properties.Settings.Default.OutputFolder, contestName + "_" + ContestYear.ToString());
+            BaseFolder = Path.Combine(GetOutputFolder(ActiveContest), contestName + "_" + ContestYear.ToString());
 
             switch (ActiveContest)
             {
@@ -1473,16 +1539,24 @@ namespace W6OP.ContestLogAnalyzer
                 ToolTipMain.SetToolTip(FactFolder, LogSourceFolder);
             }
 
-            string outputFolder = Properties.Settings.Default.OutputFolder;
-            if (string.IsNullOrEmpty(outputFolder))
+            // each contest has its own output folder: show the one for the open folder's contest
+            bool contestKnown = Detection != null && Detection.ContestDetermined;
+            string outputFolder = contestKnown ? GetOutputFolder(Detection.Contest) : null;
+            if (!contestKnown)
+            {
+                FactOutput.Set("Set for each contest", FactStyle.NotSet);
+                ToolTipMain.SetToolTip(FactOutput, "Each contest has its own output folder, asked for the first time its logs are opened");
+            }
+            else if (string.IsNullOrEmpty(outputFolder))
             {
                 FactOutput.Set("Asked for on first load", FactStyle.NotSet);
-                ToolTipMain.SetToolTip(FactOutput, "Click to choose where contest results are saved");
+                ToolTipMain.SetToolTip(FactOutput, "Click to choose where " + ContestTitle(Detection.Contest) + " results are saved");
             }
             else
             {
+                string resultsFolder = ActiveContest == Detection.Contest && BaseFolder != null ? BaseFolder : outputFolder;
                 FactOutput.Set(outputFolder, Directory.Exists(outputFolder) ? FactStyle.Normal : FactStyle.Warning);
-                ToolTipMain.SetToolTip(FactOutput, (BaseFolder ?? outputFolder) + Environment.NewLine + "Click to change where contest results are saved");
+                ToolTipMain.SetToolTip(FactOutput, resultsFolder + Environment.NewLine + "Click to change where " + ContestTitle(Detection.Contest) + " results are saved");
             }
 
             if (Detection == null)

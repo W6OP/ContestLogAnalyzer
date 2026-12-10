@@ -26,11 +26,21 @@ or a decision changes.
 
 ### Output folder (2026-12-08)
 
-The contest manager chooses where results are saved. The app asks the first
-time logs are loaded, and again if the saved folder no longer exists. The choice
-is saved between runs. **Output folder** in Contest details shows it; click it to
-change it. Changing it while logs are loaded loads them again, so analysis and
-scoring must be run again.
+The contest manager chooses where results are saved. Each contest has its own
+output folder (since 2026-12-10; before, one folder served both contests, so
+after the HQP chose one the CW Open never asked). The app asks the first time
+logs of a contest are loaded, and again if that contest's folder no longer
+exists. The choices are saved between runs (`OutputFolderHQP` and
+`OutputFolderCWOpen` in the user settings). **Output folder** in Contest
+details shows the folder for the open folder's contest ("Set for each contest"
+before a folder is opened); click it to change that contest's folder.
+Changing it while logs are loaded loads them again, so analysis and scoring
+must be run again.
+
+The dialog starts at the contest's own folder; for a contest without one, at
+the other contest's folder, or at the single folder earlier versions saved
+(`OutputFolder`, now used only for that), or Documents. So after updating,
+each contest asks once.
 
 Results go to `<output folder>\<CONTEST>_<Year>`, with a `<Session>` folder
 below that for CW Open, for example `D:\Contests\CW_OPEN_2026\Session 3`.

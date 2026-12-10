@@ -82,5 +82,29 @@ namespace W6OP.ContestLogAnalyzer.Properties {
                 this["OutputFolder"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string OutputFolderHQP {
+            get {
+                return ((string)(this["OutputFolderHQP"]));
+            }
+            set {
+                this["OutputFolderHQP"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string OutputFolderCWOpen {
+            get {
+                return ((string)(this["OutputFolderCWOpen"]));
+            }
+            set {
+                this["OutputFolderCWOpen"] = value;
+            }
+        }
     }
 }
