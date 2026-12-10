@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -1385,13 +1384,6 @@ namespace W6OP.ContestLogAnalyzer
 
         #region Correct a Log
 
-        // logs opened for correcting, by file name, with the last write time already checked
-        private readonly Dictionary<string, DateTime> EditedLogs = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> SavedLogs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private FileSystemWatcher CorrectedWatcher;
-        // waits until the editor has finished saving before the log is checked
-        private System.Windows.Forms.Timer SavedLogTimer;
-
         /// <summary>
         /// The right-click menu on Log status: Edit log opens the log under the
         /// mouse for correcting, the same as a double-click.
@@ -1433,7 +1425,7 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Double-click a log on Log status to correct it in Notepad.
+        /// Double-click a log on Log status to correct it in the log editor.
         /// </summary>
         private void ListViewLoad_ItemDoubleClick(object sender, ItemDoubleClickEventArgs e)
         {
@@ -1444,9 +1436,9 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Open a copy of the log in Notepad. The copy is kept in the Corrected folder,
-        /// which loading uses in place of the original, so the original is never changed.
-        /// When it is saved, the log is checked again.
+        /// Show the log in the log editor. "Save and check" saves the corrected copy
+        /// in the Corrected folder, which loading uses in place of the original, so
+        /// the original is never changed; the log is then checked again.
         /// </summary>
         private void EditLog(LogEntry entry)
         {
@@ -1471,135 +1463,124 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             string corrected = Path.Combine(CorrectedFolder, entry.FileName);
+            // a log already corrected opens its corrected copy
+            string readPath = File.Exists(corrected) ? corrected : entry.File.FullName;
 
+            LogEditorForm editor;
             try
             {
-                Directory.CreateDirectory(CorrectedFolder);
-
-                if (!File.Exists(corrected))
-                {
-                    File.Copy(entry.File.FullName, corrected);
-                }
-
-                WatchCorrectedFolder();
-                EditedLogs[entry.FileName] = File.GetLastWriteTimeUtc(corrected);
-                Process.Start("notepad.exe", "\"" + corrected + "\"");
+                editor = new LogEditorForm("Correct " + entry.FileName, readPath, corrected, ProblemText(entry), ProblemLines(entry));
             }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is Win32Exception)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 MessageBox.Show(ex.Message, "Unable to open the log", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            UpdateLabel("Correct " + entry.FileName + " in Notepad and save it: it is checked again when it is saved. "
-                + "The original in the log folder is not changed.");
-        }
-
-        private void WatchCorrectedFolder()
-        {
-            if (CorrectedWatcher != null && string.Equals(CorrectedWatcher.Path, CorrectedFolder, StringComparison.OrdinalIgnoreCase))
+            using (editor)
             {
-                return;
+                if (editor.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
             }
 
-            CorrectedWatcher?.Dispose();
-            CorrectedWatcher = new FileSystemWatcher(CorrectedFolder)
-            {
-                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
-                SynchronizingObject = this
-            };
-            CorrectedWatcher.Changed += CorrectedWatcher_Changed;
-            CorrectedWatcher.Created += CorrectedWatcher_Changed;
-            // some editors save to a new file and rename it over the old one
-            CorrectedWatcher.Renamed += (sender, e) => CorrectedWatcher_Changed(sender, e);
-            CorrectedWatcher.EnableRaisingEvents = true;
-
-            if (SavedLogTimer == null)
-            {
-                SavedLogTimer = new System.Windows.Forms.Timer { Interval = 750 };
-                SavedLogTimer.Tick += SavedLogTimer_Tick;
-            }
-        }
-
-        private void CorrectedWatcher_Changed(object sender, FileSystemEventArgs e)
-        {
-            if (EditedLogs.ContainsKey(e.Name))
-            {
-                SavedLogs.Add(e.Name);
-                SavedLogTimer.Stop();
-                SavedLogTimer.Start();
-            }
+            ApplyCorrection(entry);
         }
 
         /// <summary>
-        /// A log being corrected was saved: check it again on its own, or load all the
-        /// logs again when that's needed (analysis has started, or the log had a problem
+        /// What is wrong with a log, for the log editor: its Log status note without
+        /// "Loaded" in front or where its copy was placed.
+        /// </summary>
+        private static string ProblemText(LogEntry entry)
+        {
+            string text = entry.Message ?? "";
+
+            foreach (string prefix in new[] { "Loaded from Corrected. ", "Loaded. ", "Loaded from Corrected", "Loaded" })
+            {
+                if (text.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    text = text.Substring(prefix.Length);
+                    break;
+                }
+            }
+
+            foreach (string suffix in new[] { ". Copy placed in Review", ". Copy placed in Inspect" })
+            {
+                if (text.EndsWith(suffix, StringComparison.Ordinal))
+                {
+                    text = text.Substring(0, text.Length - suffix.Length);
+                }
+            }
+
+            text = text.Trim();
+            return text.Length == 0 ? null : text + (text.EndsWith(".") ? "" : ".");
+        }
+
+        /// <summary>
+        /// The start of the lines to show first in the log editor: the header lines
+        /// with a value that is not valid, then the first QSO that needs review.
+        /// </summary>
+        private static List<string> ProblemLines(LogEntry entry)
+        {
+            List<string> lines = new List<string>();
+            ContestLog contestLog = entry.Log;
+
+            if (contestLog == null)
+            {
+                return lines;
+            }
+
+            foreach (string problem in contestLog.HeaderProblems)
+            {
+                // "CATEGORY-ASSISTED: NON ASSISTED is not a valid value"
+                int colon = problem.IndexOf(':');
+                if (colon > 0)
+                {
+                    lines.Add(problem.Substring(0, colon + 1));
+                }
+            }
+
+            if (contestLog.SentNameMismatchQSOs.Count > 0)
+            {
+                lines.Add(contestLog.SentNameMismatchQSOs[0].RawQSO);
+            }
+
+            if (contestLog.SentEntityMismatchQSOs.Count > 0)
+            {
+                lines.Add(contestLog.SentEntityMismatchQSOs[0].RawQSO);
+            }
+
+            return lines;
+        }
+
+        /// <summary>
+        /// A corrected log was saved: check it again on its own, or load all the logs
+        /// again when that's needed (analysis has started, or the log had a problem
         /// that kept it from loading at all).
         /// </summary>
-        private void SavedLogTimer_Tick(object sender, EventArgs e)
+        private void ApplyCorrection(LogEntry entry)
         {
-            SavedLogTimer.Stop();
-
-            if (Busy)
+            if (AnalysisStarted || (entry.Kind != LogEntryKind.Loaded && entry.Kind != LogEntryKind.AutoExcluded))
             {
-                // try again when the current step has finished
-                SavedLogTimer.Start();
-                return;
-            }
-
-            List<string> saved = new List<string>();
-
-            foreach (string fileName in SavedLogs)
-            {
-                string corrected = Path.Combine(CorrectedFolder, fileName);
-
-                if (File.Exists(corrected) && File.GetLastWriteTimeUtc(corrected) != EditedLogs[fileName])
-                {
-                    saved.Add(fileName);
-                }
-            }
-
-            SavedLogs.Clear();
-
-            if (saved.Count == 0)
-            {
-                return;
-            }
-
-            List<LogEntry> entries = saved
-                .Select(name => LogEntries.FirstOrDefault(l => string.Equals(l.FileName, name, StringComparison.OrdinalIgnoreCase)))
-                .ToList();
-
-            if (AnalysisStarted || entries.Any(l => l == null || (l.Kind != LogEntryKind.Loaded && l.Kind != LogEntryKind.AutoExcluded)))
-            {
-                foreach (string fileName in saved)
-                {
-                    EditedLogs[fileName] = File.GetLastWriteTimeUtc(Path.Combine(CorrectedFolder, fileName));
-                }
-
                 OpenLogFolder(LogSourceFolder);
                 return;
             }
 
-            foreach (LogEntry entry in entries)
+            try
             {
-                try
-                {
-                    RecheckLog(entry);
-                }
-                catch (IOException)
-                {
-                    // the editor may still be writing it: try again shortly
-                    SavedLogs.Add(entry.FileName);
-                    SavedLogTimer.Start();
-                    continue;
-                }
-
-                EditedLogs[entry.FileName] = entry.File.LastWriteTimeUtc;
-                RefreshLogItem(entry);
+                RecheckLog(entry);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                MessageBox.Show(ex.Message + "\n\nThe corrected copy is saved; click Reload to check it.",
+                    "Unable to check the log", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
-            // the loaded logs, in the order they were loaded, without the old copies
+            RefreshLogItem(entry);
+
+            // the loaded logs, in the order they were loaded, without the old copy
             LoadedLogs = LogEntries
                 .Where(l => l.Kind == LogEntryKind.Loaded && l.Log != null)
                 .OrderBy(l => l.FileName.ToUpper())
@@ -1611,8 +1592,7 @@ namespace W6OP.ContestLogAnalyzer
             UpdateDetails();
             UpdateWorkflow();
 
-            LogEntry last = entries[entries.Count - 1];
-            UpdateLabel(last.FileName + " checked again: " + last.Message
+            UpdateLabel(entry.FileName + " checked again: " + entry.Message
                 + (BlockReason() == null ? ". Ready to analyze." : ""));
         }
 

@@ -1,0 +1,454 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows.Forms;
+
+namespace W6OP.ContestLogAnalyzer
+{
+    /// <summary>
+    /// Shows a log so the contest manager can correct it. "Save and check" writes
+    /// the text to the file the caller gives and closes with OK; the caller then
+    /// checks the log again. Cancel, Esc or closing the window leaves the file as
+    /// it was (after asking, when there are changes).
+    ///
+    /// The text keeps the file's encoding: UTF-8 when the file is valid UTF-8,
+    /// otherwise the Windows code page, which older loggers write.
+    ///
+    /// Built in code, like QrzLogonForm. Sizes are given in 96 DPI pixels and
+    /// converted with S() for the monitor the window opens on; fonts are in points.
+    /// </summary>
+    internal class LogEditorForm : Form
+    {
+        private static readonly Color AccentHover = ColorTranslator.FromHtml("#1975C5");
+        private static readonly Color AccentPressed = ColorTranslator.FromHtml("#005BA9");
+
+        private readonly string savePath;
+        private readonly Encoding encoding;
+        private readonly string originalText;
+        private readonly IReadOnlyList<string> findFirst;
+
+        private readonly TextBox TextBoxLog = new TextBox();
+        private readonly Label LabelPosition = new Label();
+        private readonly Button ButtonSave = new Button();
+        private readonly Button ButtonCancel = new Button();
+
+        private bool saved;
+
+        /// <param name="title">The window title, for example "Correct KE8FT.log".</param>
+        /// <param name="readPath">The file to show.</param>
+        /// <param name="savePath">The file "Save and check" writes; its folder is created if needed.</param>
+        /// <param name="problems">What is wrong with the log, shown above the text, or null.</param>
+        /// <param name="findFirst">Text to look for at the start of a line; the first line found is selected.</param>
+        public LogEditorForm(string title, string readPath, string savePath, string problems, IReadOnlyList<string> findFirst)
+        {
+            this.savePath = savePath;
+            this.findFirst = findFirst ?? new string[0];
+
+            byte[] bytes = File.ReadAllBytes(readPath);
+            encoding = DetectEncoding(bytes);
+            // a TextBox needs CR LF line ends
+            originalText = NormalizeLineEnds(encoding.GetString(StripPreamble(bytes, encoding)));
+
+            SuspendLayout();
+
+            Text = title;
+            Font = new Font("Segoe UI", 9F);
+            AutoScaleMode = AutoScaleMode.None;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            BackColor = Theme.CardBack;
+            KeyPreview = true;
+            Size = new Size(S(960), S(680));
+            MinimumSize = new Size(S(560), S(360));
+
+            TableLayoutPanel root = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                Margin = new Padding(0),
+                Padding = new Padding(0)
+            };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            root.Controls.Add(BuildHeader(title, problems), 0, 0);
+            root.Controls.Add(BuildEditor(), 0, 1);
+
+            // a hairline between the text and the buttons
+            root.Controls.Add(new Panel
+            {
+                BackColor = Theme.CardBorder,
+                Dock = DockStyle.Fill,
+                Height = Math.Max(1, S(1)),
+                Margin = new Padding(0)
+            }, 0, 2);
+
+            root.Controls.Add(BuildButtons(), 0, 3);
+
+            Controls.Add(root);
+
+            CancelButton = ButtonCancel;
+
+            ResumeLayout(true);
+        }
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        // the DPI the sizes are built for; see S()
+        private int dpi;
+
+        /// <summary>
+        /// A length in 96 DPI pixels for the monitor the window is on.
+        /// </summary>
+        private int S(int logical)
+        {
+            if (dpi == 0)
+            {
+                // DeviceDpi still says 96 while the window is being built, so ask
+                // Windows for the window's DPI (this creates the window handle)
+                try
+                {
+                    dpi = (int)GetDpiForWindow(Handle);
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    // before Windows 10 version 1607
+                }
+
+                if (dpi <= 0)
+                {
+                    using (Graphics graphics = CreateGraphics())
+                    {
+                        dpi = (int)graphics.DpiX;
+                    }
+                }
+            }
+
+            return (int)Math.Round(logical * dpi / 96f);
+        }
+
+        private Control BuildHeader(string title, string problems)
+        {
+            TableLayoutPanel header = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(S(20), S(16), S(20), S(10)),
+                BackColor = Theme.CardBack
+            };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            header.Controls.Add(new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI Semibold", 13F),
+                ForeColor = Theme.Text,
+                Margin = new Padding(0, 0, 0, S(6)),
+                Text = title
+            });
+
+            if (!string.IsNullOrWhiteSpace(problems))
+            {
+                header.Controls.Add(new WrapLabel
+                {
+                    Dock = DockStyle.Fill,
+                    ForeColor = Theme.Error,
+                    Margin = new Padding(0, 0, 0, S(6)),
+                    Text = problems
+                });
+            }
+
+            header.Controls.Add(new WrapLabel
+            {
+                Dock = DockStyle.Fill,
+                ForeColor = Theme.TextSecondary,
+                Margin = new Padding(0),
+                Text = "Save and check saves the corrected copy in " + Path.GetDirectoryName(savePath)
+                    + " and checks the log again. The original in the log folder is not changed."
+            });
+
+            return header;
+        }
+
+        private Control BuildEditor()
+        {
+            Panel border = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(S(20), 0, S(20), S(4)),
+                Padding = new Padding(1),
+                BackColor = Theme.ControlBorder
+            };
+
+            TextBoxLog.Multiline = true;
+            TextBoxLog.AcceptsReturn = true;
+            TextBoxLog.AcceptsTab = true;
+            TextBoxLog.WordWrap = false;
+            TextBoxLog.ScrollBars = ScrollBars.Both;
+            TextBoxLog.BorderStyle = BorderStyle.None;
+            TextBoxLog.Dock = DockStyle.Fill;
+            TextBoxLog.Font = new Font("Consolas", 10F);
+            TextBoxLog.HideSelection = false;
+            TextBoxLog.MaxLength = 0;
+            TextBoxLog.Text = originalText;
+            TextBoxLog.TextChanged += (sender, e) => UpdateState();
+            TextBoxLog.KeyUp += (sender, e) => UpdatePosition();
+            TextBoxLog.MouseUp += (sender, e) => UpdatePosition();
+
+            border.Controls.Add(TextBoxLog);
+            return border;
+        }
+
+        private Control BuildButtons()
+        {
+            TableLayoutPanel bar = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = Theme.WindowBack,
+                Dock = DockStyle.Fill,
+                ColumnCount = 3,
+                Margin = new Padding(0),
+                Padding = new Padding(S(20), S(12), S(20), S(12))
+            };
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+            LabelPosition.Anchor = AnchorStyles.Left;
+            LabelPosition.AutoSize = true;
+            LabelPosition.ForeColor = Theme.TextSecondary;
+            LabelPosition.Margin = new Padding(0);
+
+            StyleButton(ButtonSave, "Save and check", primary: true);
+            ButtonSave.Margin = new Padding(0);
+            ButtonSave.Click += (sender, e) => Save();
+
+            StyleButton(ButtonCancel, "Cancel", primary: false);
+            ButtonCancel.DialogResult = DialogResult.Cancel;
+            ButtonCancel.Margin = new Padding(S(8), 0, 0, 0);
+
+            bar.Controls.Add(LabelPosition, 0, 0);
+            bar.Controls.Add(ButtonSave, 1, 0);
+            bar.Controls.Add(ButtonCancel, 2, 0);
+            return bar;
+        }
+
+        private void StyleButton(Button button, string text, bool primary)
+        {
+            button.Text = text;
+            button.AutoSize = true;
+            button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            button.MinimumSize = new Size(S(96), S(32));
+            button.Padding = new Padding(S(10), 0, S(10), 0);
+            button.FlatStyle = FlatStyle.Flat;
+            button.UseVisualStyleBackColor = false;
+            button.Cursor = Cursors.Hand;
+
+            if (primary)
+            {
+                button.BackColor = Theme.Accent;
+                button.ForeColor = Color.White;
+                button.FlatAppearance.BorderColor = Theme.Accent;
+                button.FlatAppearance.MouseOverBackColor = AccentHover;
+                button.FlatAppearance.MouseDownBackColor = AccentPressed;
+            }
+            else
+            {
+                button.BackColor = Theme.CardBack;
+                button.ForeColor = Theme.Text;
+                button.FlatAppearance.BorderColor = Theme.ControlBorder;
+                button.FlatAppearance.MouseOverBackColor = ColorTranslator.FromHtml("#F6F6F6");
+                button.FlatAppearance.MouseDownBackColor = ColorTranslator.FromHtml("#EDEDED");
+            }
+        }
+
+        private bool Changed => TextBoxLog.Text != originalText;
+
+        private void UpdateState()
+        {
+            Text = Text.TrimEnd('*', ' ') + (Changed ? " *" : "");
+            UpdatePosition();
+        }
+
+        private void UpdatePosition()
+        {
+            int index = TextBoxLog.SelectionStart;
+            int line = TextBoxLog.GetLineFromCharIndex(index);
+            int column = index - TextBoxLog.GetFirstCharIndexFromLine(line);
+            LabelPosition.Text = "Line " + (line + 1).ToString() + ", column " + (column + 1).ToString()
+                + (Changed ? "   Not saved" : "");
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+
+            TextBoxLog.Focus();
+            SelectFirstProblem();
+            UpdatePosition();
+        }
+
+        /// <summary>
+        /// Select the first line that starts with one of the texts to find, and
+        /// scroll so it is in view.
+        /// </summary>
+        private void SelectFirstProblem()
+        {
+            string[] lines = TextBoxLog.Lines;
+
+            foreach (string find in findFirst)
+            {
+                if (string.IsNullOrWhiteSpace(find))
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (lines[i].TrimStart().StartsWith(find.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        int start = TextBoxLog.GetFirstCharIndexFromLine(i);
+                        TextBoxLog.Select(start, lines[i].Length);
+                        TextBoxLog.ScrollToCaret();
+                        return;
+                    }
+                }
+            }
+
+            TextBoxLog.Select(0, 0);
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.S))
+            {
+                Save();
+                return true;
+            }
+
+            if (keyData == (Keys.Control | Keys.A))
+            {
+                TextBoxLog.SelectAll();
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private void Save()
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(savePath));
+                File.WriteAllText(savePath, TextBoxLog.Text, encoding);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, ex.Message, "Unable to save the log", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            saved = true;
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (!saved && Changed && e.CloseReason == CloseReason.UserClosing)
+            {
+                DialogResult answer = MessageBox.Show(this,
+                    "Save your changes and check the log again?",
+                    Text.TrimEnd('*', ' '), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+
+                if (answer == DialogResult.Cancel)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
+                if (answer == DialogResult.Yes)
+                {
+                    e.Cancel = true;
+                    // Save closes the window when it works
+                    BeginInvoke(new Action(Save));
+                    return;
+                }
+
+                DialogResult = DialogResult.Cancel;
+            }
+
+            base.OnFormClosing(e);
+        }
+
+        /// <summary>
+        /// UTF-8 when the bytes are valid UTF-8 (or have its byte order mark),
+        /// otherwise the Windows code page. A byte order mark is written back.
+        /// </summary>
+        private static Encoding DetectEncoding(byte[] bytes)
+        {
+            if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+            {
+                return new UnicodeEncoding(false, true);
+            }
+
+            if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+            {
+                return new UnicodeEncoding(true, true);
+            }
+
+            bool bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+
+            try
+            {
+                new UTF8Encoding(false, true).GetString(bytes);
+                return new UTF8Encoding(bom);
+            }
+            catch (DecoderFallbackException)
+            {
+                return Encoding.Default;
+            }
+        }
+
+        private static byte[] StripPreamble(byte[] bytes, Encoding encoding)
+        {
+            byte[] preamble = encoding.GetPreamble();
+
+            if (preamble.Length == 0 || bytes.Length < preamble.Length)
+            {
+                return bytes;
+            }
+
+            for (int i = 0; i < preamble.Length; i++)
+            {
+                if (bytes[i] != preamble[i])
+                {
+                    return bytes;
+                }
+            }
+
+            byte[] rest = new byte[bytes.Length - preamble.Length];
+            Array.Copy(bytes, preamble.Length, rest, 0, rest.Length);
+            return rest;
+        }
+
+        private static string NormalizeLineEnds(string text)
+        {
+            return text.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", "\r\n");
+        }
+    }
+}

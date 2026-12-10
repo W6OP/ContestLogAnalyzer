@@ -19,26 +19,37 @@ or a decision changes.
    that needs review is checked (2026-12-08). Out-of-session QSOs do not block
    analysis; those QSOs get no credit. The contest manager either:
    - unchecks **Include** to leave the log out, or
-   - double-clicks the log on Log status to correct it in Notepad (see
-     "Correcting a log on Log status" below), or
+   - double-clicks the log on Log status, or right-clicks it and chooses
+     **Edit**, to correct it in the log editor (see "Correcting a log on Log
+     status" below), or
    - corrects the log some other way, copies it into the input folder and
      clicks the **Reload** button (the circular arrow next to Load logs).
 4. **Start log analysis**, then **Score contest logs**.
 
 ### Correcting a log on Log status (2026-12-10)
 
-Double-clicking a log on Log status (anywhere but its check box) opens a copy
-of it in Notepad. The copy is saved in a **Corrected** folder next to Working,
-in the contest's output folder (`<output folder>\<CONTEST>_<Year>\Corrected`,
-in the session folder for the CW Open).
+Double-clicking a log on Log status (anywhere but its check box), or
+right-clicking it and choosing **Edit**, opens it in the app's log editor.
+The editor shows what is wrong with the log above the text and selects the
+first line to fix (the bad header line, or the first QSO that needs review).
+**Save and check** (or Ctrl+S) saves a corrected copy in a **Corrected**
+folder next to Working, in the contest's output folder
+(`<output folder>\<CONTEST>_<Year>\Corrected`, in the session folder for the
+CW Open), and checks the log again. **Cancel** (or Esc) saves nothing; closing
+the window with changes asks whether to save them.
 
-- **The original in the log folder is never changed.** The first double-click
-  copies it to Corrected; later double-clicks open the copy already there.
-- **Saving checks the log again.** The app watches the Corrected folder. When
-  the file is saved, that one log is read and checked again and its Log
-  status line updates, without loading the other logs again or changing which
-  logs are included. Old Review and Inspect copies of the log are replaced by
-  what the new check finds, and the copy in Working is updated.
+The first version (2026-12-10) opened the log in Notepad and watched the
+Corrected folder for the save. The Windows 11 Notepad doesn't ask to save
+when a tab is closed: it keeps the unsaved text in its own session, so a
+correction could look made in Notepad and never reach the file. The editor is
+in the app so a correction is either saved and checked, or not made.
+
+- **The original in the log folder is never changed.** The first correction
+  saves the copy in Corrected; later ones open the copy already there.
+- **Save and check checks that one log again.** Its Log status line updates
+  without loading the other logs again or changing which logs are included.
+  Old Review and Inspect copies of the log are replaced by what the new check
+  finds, and the copy in Working is updated.
 - **Corrected copies are used from then on.** Every later load uses a log's
   corrected copy in place of the original, and its status starts "Loaded from
   Corrected". Unlike the other folders, Corrected is never deleted. To go back
@@ -48,6 +59,8 @@ in the session folder for the CW Open).
   because of a CONTEST: problem.
 - **A log that couldn't be read** (excluded automatically) can be corrected
   the same way; it is included once it loads.
+- **The file's encoding is kept:** UTF-8 when the log is valid UTF-8, otherwise
+  the Windows code page that older loggers write. Line ends are saved as CR LF.
 - Corrected copies are kept per output folder: after changing the output
   folder, the copies in the old one are not used.
 - The analyzer still accepts only the exact header values: for example
@@ -79,7 +92,7 @@ already there are not moved.
 
 The Working, Inspect, Report, Review and Score folders in that folder are
 deleted and recreated every time logs are loaded, so corrected logs belong in
-the Corrected folder (double-click the log on Log status) or the input folder,
+the Corrected folder (correct the log from Log status) or the input folder,
 not in those folders. The Corrected folder is kept.
 
 ### Header checks (2026-12-08)
