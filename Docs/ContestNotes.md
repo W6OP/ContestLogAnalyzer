@@ -396,6 +396,13 @@ Monday, a minute late, and only that QSO is rejected.
   other stations' QSOs with it still count, as with a check log (that half
   wasn't confirmed by the user).
 
+## HQP unique calls (2026-12-10)
+
+Confirmed by the user on 2026-12-10, no code change: a call in no other log
+is accepted as a unique call unless it is on the bad call list, which
+rejects it as busted (`LogAnalyzer.CheckBadCallList`, called from
+`HPQAnalyzer.FindHQPMatchingQsos`).
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
