@@ -3,6 +3,8 @@
     <OutputName>ContestLogAnalyzerSetup</OutputName>
     <Name>ContestLogAnalyzerSetup</Name>
     <AcceptEula>wix7</AcceptEula>
+    <!-- ICE61: MajorUpgrade AllowSameVersionUpgrades removes the installed copy of the same version, on purpose, so test builds install over each other -->
+    <SuppressIces>ICE61</SuppressIces>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
     <DefineConstants>Debug</DefineConstants>

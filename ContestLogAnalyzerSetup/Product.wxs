@@ -77,11 +77,11 @@
 		</ComponentGroup>
 	</Fragment>
 
-<!-- Ignore warning about mismatched component reference -->
+<!-- The shortcut targets the file by its folder path, not [#ContestLogAnalyzer], so ICE69 does not warn that it is in another component -->
   <Fragment Id="ShortcutLocation">
     <DirectoryRef Id="ApplicationProgramsFolder">
       <Component Id="ApplicationShortcut" Guid="C9568446-1E62-462B-99CC-BE016D3C29D1">
-        <Shortcut Id="ApplicationStartMenuShortcut" Name="Contest Log Analyzer" Description="Contest Log Analyzer" Target="[#ContestLogAnalyzer]" WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut Id="ApplicationStartMenuShortcut" Name="Contest Log Analyzer" Description="Contest Log Analyzer" Target="[INSTALLFOLDER]ContestLogAnalyzer.exe" WorkingDirectory="INSTALLFOLDER" />
         <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
         <RegistryValue Root="HKCU" Key="Software\[Manufacturer]\[ProductName]" Name="installed" Type="integer" Value="1" KeyPath="yes" />
       </Component>
