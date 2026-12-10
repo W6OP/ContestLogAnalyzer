@@ -66,6 +66,7 @@
             this.LabelArrow2 = new System.Windows.Forms.Label();
             this.ButtonScoreLogs = new W6OP.ContestLogAnalyzer.StepButton();
             this.FlowTools = new System.Windows.Forms.FlowLayoutPanel();
+            this.FlowToolButtons = new System.Windows.Forms.FlowLayoutPanel();
             this.LabelTools = new System.Windows.Forms.Label();
             this.ButtonQrzLogon = new System.Windows.Forms.Button();
             this.ButtonPreScoreReports = new System.Windows.Forms.Button();
@@ -127,6 +128,7 @@
             this.TableLayoutWorkflow.SuspendLayout();
             this.FlowSteps.SuspendLayout();
             this.FlowTools.SuspendLayout();
+            this.FlowToolButtons.SuspendLayout();
             this.TabControlMain.SuspendLayout();
             this.TabPageLogStatus.SuspendLayout();
             this.TabPageAnalysis.SuspendLayout();
@@ -451,7 +453,7 @@
             this.TableLayoutWorkflow.Name = "TableLayoutWorkflow";
             this.TableLayoutWorkflow.RowCount = 1;
             this.TableLayoutWorkflow.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.TableLayoutWorkflow.Size = new System.Drawing.Size(1080, 56);
+            this.TableLayoutWorkflow.Size = new System.Drawing.Size(1080, 48);
             this.TableLayoutWorkflow.TabIndex = 2;
             //
             // FlowSteps
@@ -466,7 +468,7 @@
             this.FlowSteps.Dock = System.Windows.Forms.DockStyle.Fill;
             this.FlowSteps.Margin = new System.Windows.Forms.Padding(0);
             this.FlowSteps.Name = "FlowSteps";
-            this.FlowSteps.Size = new System.Drawing.Size(700, 56);
+            this.FlowSteps.Size = new System.Drawing.Size(700, 48);
             this.FlowSteps.TabIndex = 0;
             this.FlowSteps.WrapContents = false;
             //
@@ -476,7 +478,7 @@
             this.ButtonLoadLogs.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
             this.ButtonLoadLogs.Name = "ButtonLoadLogs";
             this.ButtonLoadLogs.Number = 1;
-            this.ButtonLoadLogs.Size = new System.Drawing.Size(200, 56);
+            this.ButtonLoadLogs.Size = new System.Drawing.Size(200, 48);
             this.ButtonLoadLogs.State = W6OP.ContestLogAnalyzer.StepState.Current;
             this.ButtonLoadLogs.Subtitle = "Drop or browse for a folder";
             this.ButtonLoadLogs.TabIndex = 0;
@@ -490,7 +492,7 @@
             this.ButtonReloadLogs.Enabled = false;
             this.ButtonReloadLogs.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
             this.ButtonReloadLogs.Name = "ButtonReloadLogs";
-            this.ButtonReloadLogs.Size = new System.Drawing.Size(44, 56);
+            this.ButtonReloadLogs.Size = new System.Drawing.Size(44, 48);
             this.ButtonReloadLogs.TabIndex = 1;
             this.ButtonReloadLogs.Text = "Reload logs";
             this.ToolTipMain.SetToolTip(this.ButtonReloadLogs, "Reload the logs in the same folder");
@@ -502,7 +504,7 @@
             this.LabelArrow1.AutoSize = true;
             this.LabelArrow1.Font = new System.Drawing.Font("Segoe UI", 15F);
             this.LabelArrow1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
-            this.LabelArrow1.Margin = new System.Windows.Forms.Padding(0, 12, 4, 0);
+            this.LabelArrow1.Margin = new System.Windows.Forms.Padding(0, 8, 4, 0);
             this.LabelArrow1.Name = "LabelArrow1";
             this.LabelArrow1.Size = new System.Drawing.Size(18, 28);
             this.LabelArrow1.TabIndex = 2;
@@ -514,7 +516,7 @@
             this.ButtonStartAnalysis.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
             this.ButtonStartAnalysis.Name = "ButtonStartAnalysis";
             this.ButtonStartAnalysis.Number = 2;
-            this.ButtonStartAnalysis.Size = new System.Drawing.Size(200, 56);
+            this.ButtonStartAnalysis.Size = new System.Drawing.Size(200, 48);
             this.ButtonStartAnalysis.State = W6OP.ContestLogAnalyzer.StepState.Locked;
             this.ButtonStartAnalysis.Subtitle = "Match QSOs across all logs";
             this.ButtonStartAnalysis.TabIndex = 3;
@@ -527,7 +529,7 @@
             this.LabelArrow2.AutoSize = true;
             this.LabelArrow2.Font = new System.Drawing.Font("Segoe UI", 15F);
             this.LabelArrow2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
-            this.LabelArrow2.Margin = new System.Windows.Forms.Padding(0, 12, 4, 0);
+            this.LabelArrow2.Margin = new System.Windows.Forms.Padding(0, 8, 4, 0);
             this.LabelArrow2.Name = "LabelArrow2";
             this.LabelArrow2.Size = new System.Drawing.Size(18, 28);
             this.LabelArrow2.TabIndex = 4;
@@ -539,7 +541,7 @@
             this.ButtonScoreLogs.Margin = new System.Windows.Forms.Padding(0);
             this.ButtonScoreLogs.Name = "ButtonScoreLogs";
             this.ButtonScoreLogs.Number = 3;
-            this.ButtonScoreLogs.Size = new System.Drawing.Size(200, 56);
+            this.ButtonScoreLogs.Size = new System.Drawing.Size(200, 48);
             this.ButtonScoreLogs.State = W6OP.ContestLogAnalyzer.StepState.Locked;
             this.ButtonScoreLogs.Subtitle = "Total points and multipliers";
             this.ButtonScoreLogs.TabIndex = 5;
@@ -552,11 +554,10 @@
             this.FlowTools.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.FlowTools.AutoSize = true;
             this.FlowTools.Controls.Add(this.LabelTools);
-            this.FlowTools.Controls.Add(this.ButtonQrzLogon);
-            this.FlowTools.Controls.Add(this.ButtonPreScoreReports);
+            this.FlowTools.Controls.Add(this.FlowToolButtons);
             this.FlowTools.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.FlowTools.Name = "FlowTools";
-            this.FlowTools.Size = new System.Drawing.Size(364, 32);
+            this.FlowTools.Size = new System.Drawing.Size(181, 48);
             this.FlowTools.TabIndex = 1;
             this.FlowTools.WrapContents = false;
             //
@@ -572,36 +573,44 @@
             this.LabelTools.TabIndex = 0;
             this.LabelTools.Text = "Tools";
             //
+            // FlowToolButtons
+            //
+            this.FlowToolButtons.AutoSize = true;
+            this.FlowToolButtons.Controls.Add(this.ButtonQrzLogon);
+            this.FlowToolButtons.Controls.Add(this.ButtonPreScoreReports);
+            this.FlowToolButtons.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            this.FlowToolButtons.Margin = new System.Windows.Forms.Padding(0);
+            this.FlowToolButtons.Name = "FlowToolButtons";
+            this.FlowToolButtons.Size = new System.Drawing.Size(140, 48);
+            this.FlowToolButtons.TabIndex = 1;
+            this.FlowToolButtons.WrapContents = false;
+            //
             // ButtonQrzLogon
             //
-            this.ButtonQrzLogon.AutoSize = true;
-            this.ButtonQrzLogon.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.ButtonQrzLogon.BackColor = System.Drawing.Color.White;
             this.ButtonQrzLogon.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
             this.ButtonQrzLogon.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.ButtonQrzLogon.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
-            this.ButtonQrzLogon.MinimumSize = new System.Drawing.Size(0, 32);
+            this.ButtonQrzLogon.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.ButtonQrzLogon.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
             this.ButtonQrzLogon.Name = "ButtonQrzLogon";
-            this.ButtonQrzLogon.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.ButtonQrzLogon.Size = new System.Drawing.Size(120, 32);
-            this.ButtonQrzLogon.TabIndex = 1;
+            this.ButtonQrzLogon.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.ButtonQrzLogon.Size = new System.Drawing.Size(140, 22);
+            this.ButtonQrzLogon.TabIndex = 0;
             this.ButtonQrzLogon.Text = "QRZ.com logon…";
             this.ButtonQrzLogon.UseVisualStyleBackColor = false;
             this.ButtonQrzLogon.Click += new System.EventHandler(this.ButtonQrzLogon_Click);
             //
             // ButtonPreScoreReports
             //
-            this.ButtonPreScoreReports.AutoSize = true;
-            this.ButtonPreScoreReports.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.ButtonPreScoreReports.BackColor = System.Drawing.Color.White;
             this.ButtonPreScoreReports.Enabled = false;
             this.ButtonPreScoreReports.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
             this.ButtonPreScoreReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonPreScoreReports.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.ButtonPreScoreReports.Margin = new System.Windows.Forms.Padding(0);
-            this.ButtonPreScoreReports.MinimumSize = new System.Drawing.Size(0, 32);
             this.ButtonPreScoreReports.Name = "ButtonPreScoreReports";
-            this.ButtonPreScoreReports.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
-            this.ButtonPreScoreReports.Size = new System.Drawing.Size(126, 32);
+            this.ButtonPreScoreReports.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.ButtonPreScoreReports.Size = new System.Drawing.Size(140, 22);
             this.ButtonPreScoreReports.TabIndex = 1;
             this.ButtonPreScoreReports.Text = "Pre-analysis report";
             this.ButtonPreScoreReports.UseVisualStyleBackColor = false;
@@ -1052,6 +1061,8 @@
             this.TableLayoutWorkflow.PerformLayout();
             this.FlowSteps.ResumeLayout(false);
             this.FlowSteps.PerformLayout();
+            this.FlowToolButtons.ResumeLayout(false);
+            this.FlowToolButtons.PerformLayout();
             this.FlowTools.ResumeLayout(false);
             this.FlowTools.PerformLayout();
             this.TabControlMain.ResumeLayout(false);
@@ -1110,6 +1121,7 @@
         private System.Windows.Forms.Label LabelArrow2;
         private StepButton ButtonScoreLogs;
         private System.Windows.Forms.FlowLayoutPanel FlowTools;
+        private System.Windows.Forms.FlowLayoutPanel FlowToolButtons;
         private System.Windows.Forms.Label LabelTools;
         private System.Windows.Forms.Button ButtonQrzLogon;
         private System.Windows.Forms.Button ButtonPreScoreReports;

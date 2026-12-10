@@ -362,8 +362,8 @@ namespace W6OP.ContestLogAnalyzer
         {
             captionFont?.Dispose();
             valueFont?.Dispose();
-            captionFont = Theme.ControlFont(Font, "Segoe UI", 8f);
-            valueFont = Theme.ControlFont(Font, "Segoe UI Semibold", 11f);
+            captionFont = Theme.ControlFont(Font, "Segoe UI", 7.5f);
+            valueFont = Theme.ControlFont(Font, "Segoe UI Semibold", 9.75f);
         }
 
         protected override void OnFontChanged(EventArgs e)
@@ -687,9 +687,9 @@ namespace W6OP.ContestLogAnalyzer
             titleFont?.Dispose();
             subtitleFont?.Dispose();
             badgeFont?.Dispose();
-            titleFont = Theme.ControlFont(Font, "Segoe UI Semibold", 10f);
-            subtitleFont = Theme.ControlFont(Font, "Segoe UI", 8.25f);
-            badgeFont = Theme.ControlFont(Font, "Segoe UI Semibold", 9f);
+            titleFont = Theme.ControlFont(Font, "Segoe UI Semibold", 9.25f);
+            subtitleFont = Theme.ControlFont(Font, "Segoe UI", 7.75f);
+            badgeFont = Theme.ControlFont(Font, "Segoe UI Semibold", 8.5f);
         }
 
         protected override void OnFontChanged(EventArgs e)
@@ -750,7 +750,7 @@ namespace W6OP.ContestLogAnalyzer
         public override Size GetPreferredSize(Size proposedSize)
         {
             int textWidth = Math.Max(TextRenderer.MeasureText(title, titleFont).Width, TextRenderer.MeasureText(subtitle, subtitleFont).Width);
-            return new Size(LogicalToDeviceUnits(12 + 26 + 12) + textWidth + LogicalToDeviceUnits(14), LogicalToDeviceUnits(56));
+            return new Size(LogicalToDeviceUnits(12 + 26 + 12) + textWidth + LogicalToDeviceUnits(14), LogicalToDeviceUnits(48));
         }
 
         protected override void OnMouseEnter(EventArgs e)
