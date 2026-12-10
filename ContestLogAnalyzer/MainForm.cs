@@ -56,8 +56,8 @@ namespace W6OP.ContestLogAnalyzer
         private Task PrefixListTask;
 
         /// <summary>
-        /// The QRZ.com session for station lookups. The program needs a QRZ.com
-        /// logon to run; it is made when the window opens (EnsureQrzLogonAsync).
+        /// The QRZ.com session for station lookups. Only the HQP uses it; the logon
+        /// is made the first time an HQP folder is opened (EnsureQrzLogon).
         /// The credentials stay in memory for automatic re-logon; the session key
         /// is never saved.
         /// </summary>
@@ -304,15 +304,8 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Load a folder passed on the command line.
         /// </summary>
-        private async void MainForm_Shown(object sender, EventArgs e)
+        private void MainForm_Shown(object sender, EventArgs e)
         {
-            // the program needs a QRZ.com logon to run
-            if (!await EnsureQrzLogonAsync())
-            {
-                Close();
-                return;
-            }
-
             if (!string.IsNullOrEmpty(StartupFolder) && Directory.Exists(StartupFolder))
             {
                 OpenLogFolder(StartupFolder);
@@ -320,31 +313,38 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Log on to QRZ.com with the logon saved in Windows Credential Manager.
-        /// If there is none, or QRZ.com doesn't accept it, ask for one.
+        /// HQP only: make sure there is a QRZ.com logon, which the HQP needs to turn
+        /// grids into states. Asked for the first time an HQP folder is opened; the
+        /// CW Open doesn't use QRZ.com. Logs on with the logon saved in Windows
+        /// Credential Manager; if there is none, or QRZ.com doesn't accept it, asks
+        /// for one.
         /// </summary>
-        /// <returns>False if the user cancelled, so the program can't run.</returns>
-        private async Task<bool> EnsureQrzLogonAsync()
+        /// <returns>False if the user cancelled, so the HQP logs can't be loaded.</returns>
+        private bool EnsureQrzLogon()
         {
+            if (QrzUserId != null)
+            {
+                return true;
+            }
+
             string userId = null;
             string message = null;
-            bool saved = false;
 
             try
             {
-                saved = QrzCredentialStore.TryRead(out userId, out string password);
-
-                if (saved)
+                if (QrzCredentialStore.TryRead(out userId, out string password))
                 {
                     UpdateLabel("Logging on to QRZ.com");
-                    UseWaitCursor = true;
+                    StatusStripMain.Refresh();
+                    Cursor = Cursors.WaitCursor;
                     try
                     {
-                        await Task.Run(() => QrzSession.Logon(userId, password));
+                        // off the UI thread, as QrzSession does network I/O
+                        Task.Run(() => QrzSession.Logon(userId, password)).GetAwaiter().GetResult();
                     }
                     finally
                     {
-                        UseWaitCursor = false;
+                        Cursor = Cursors.Default;
                         UpdateLabel("");
                     }
 
@@ -361,21 +361,7 @@ namespace W6OP.ContestLogAnalyzer
                 message = "The saved logon could not be read from Windows Credential Manager: " + ex.Message;
             }
 
-            while (true)
-            {
-                if (ShowQrzLogon(userId, message))
-                {
-                    return true;
-                }
-
-                if (MessageBox.Show(this, "The analyzer needs a QRZ.com logon to run. Close the program?",
-                    "QRZ.com", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    return false;
-                }
-
-                message = null;
-            }
+            return ShowQrzLogon(userId, message);
         }
 
         /// <summary>
@@ -688,6 +674,16 @@ namespace W6OP.ContestLogAnalyzer
 
             SetupContestProperties();
 
+            // the HQP looks grids up on QRZ.com, so it needs a logon; the CW Open doesn't
+            if (ActiveContest == ContestName.HQP && !EnsureQrzLogon())
+            {
+                ListLogsNotLoaded("Not loaded: the HQP needs a QRZ.com logon");
+                UpdateDetails();
+                UpdateWorkflow();
+                UpdateLabel("Logs not loaded. The HQP needs a QRZ.com logon: click Reload, or the QRZ.com button in Tools, to log on.");
+                return;
+            }
+
             // the bad call list and, for the HQP, the Hawaii call list, from the folder;
             // anything missing is asked for now
             LoadCallListsFromFolder(folder);
@@ -697,7 +693,7 @@ namespace W6OP.ContestLogAnalyzer
                 ListLogsNotLoaded("Not loaded: the Hawaii call list is needed");
                 UpdateDetails();
                 UpdateWorkflow();
-                UpdateLabel("Logs not loaded. The Hawaii call list is needed: put it in the log folder and click Reload, or use the Hawaii call list button in Tools.");
+                UpdateLabel("Logs not loaded. The Hawaii call list is needed: put it in the log folder and click Reload.");
                 return;
             }
 

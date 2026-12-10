@@ -990,16 +990,22 @@ calls", which may hold the old QRZ logon and lookup code.
 
 ### QRZ.com logon (2026-12-09)
 
-The program now needs a QRZ.com logon to run, for any contest. It uses the
+The HQP needs a QRZ.com logon (until 2026-12-10 the program needed one to
+run, for any contest; see "When it is asked for" below). It uses the
 new CallParser (`qrz-lookup` branch, version 2.0.4.0, copied to
 `Support\CallParser.dll`), whose `QrzSession` logs on, logs on again by
 itself when the session key expires, and caches lookups for the run.
 
-- **When the window opens** (`MainForm.EnsureQrzLogonAsync()`): if a logon
-  is saved, the app logs on with it in the background ("Logging on to
-  QRZ.com"). If none is saved, or QRZ.com doesn't accept it, the logon
-  dialog opens, showing what went wrong. Cancelling asks whether to close
-  the program; the program doesn't run without a logon.
+- **When it is asked for** (`MainForm.EnsureQrzLogon()`, changed
+  2026-12-10): the first time an HQP folder is opened, before the call
+  lists. The CW Open never uses CallParser or QRZ.com, so a CW Open folder
+  doesn't ask. If a logon is saved, the app logs on with it ("Logging on to
+  QRZ.com", wait cursor). If none is saved, or QRZ.com doesn't accept it,
+  the logon dialog opens, showing what went wrong. Cancelling leaves the
+  HQP logs not loaded ("Not loaded: the HQP needs a QRZ.com logon"); Reload
+  or the QRZ.com button in Tools tries again. Once logged on, it isn't asked
+  again for the rest of the run. (Before 2026-12-10 the logon was made when
+  the window opened, and cancelling offered to close the program.)
 - **The logon dialog** (`QrzLogonForm`, built in code, no designer file):
   user name, password, and "Remember on this computer (Windows Credential
   Manager)", checked by default. It closes only when QRZ.com accepts the
