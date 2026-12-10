@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -29,6 +30,8 @@ namespace W6OP.ContestLogAnalyzer
         private const string LOG_ANALYSER_REPORT_FOLDER_PATH = @"Report";
         private const string LOG_ANALYSER_REVIEW_FOLDER_PATH = @"Review";
         private const string LOG_ANALYSER_SCORE_FOLDER_PATH = @"Score";
+        // logs corrected on Log status; unlike the other folders it is kept when logs are loaded
+        private const string LOG_ANALYSER_CORRECTED_FOLDER_PATH = @"Corrected";
 
         // set the actual folders to use
         private readonly string BaseWorkingFolder = LOG_ANALYSER_WORKING_FOLDER_PATH;
@@ -42,6 +45,7 @@ namespace W6OP.ContestLogAnalyzer
         private string ReportFolder = null;
         private string ReviewFolder = null;
         private string ScoreFolder = null;
+        private string CorrectedFolder = null;
         private string LogSourceFolder = null;
         // <output folder><CONTEST>_<Year>[<Session>], set when logs are loaded
         private string BaseFolder = null;
@@ -119,6 +123,8 @@ namespace W6OP.ContestLogAnalyzer
             public bool HasWarning;
             /// <summary>Shown in red: a header value is not valid.</summary>
             public bool HasError;
+            /// <summary>Loaded from the Corrected folder in place of the original.</summary>
+            public bool FromCorrected;
 
             public string FileName => File.Name;
 
@@ -292,6 +298,11 @@ namespace W6OP.ContestLogAnalyzer
                 (column == 2 || column == 3) && item.Tag is QSO qso ? qso.QSODateTime.ToString("s") : (column < item.SubItems.Count ? item.SubItems[column].Text : ""), 2);
             ListViewColumnSorter.Attach(ListViewLogSearch, (item, column) =>
                 column == 4 && item.Tag is QSO qso ? qso.QSODateTime.ToString("s") : (column < item.SubItems.Count ? item.SubItems[column].Text : ""), 4);
+
+            // double-click a log to correct it
+            ListViewLoad.ItemDoubleClick += ListViewLoad_ItemDoubleClick;
+            // or right-click it for Edit log
+            ListViewLoad.ContextMenuStrip = CreateLogMenu();
 
             ListViewLoad.Resize += (s, args) => FillLastColumn(ListViewLoad);
             FillLastColumn(ListViewLoad);
@@ -680,6 +691,7 @@ namespace W6OP.ContestLogAnalyzer
             Session = Detection.Session;
 
             SetupContestProperties();
+            UseCorrectedCopies(files);
 
             // the HQP looks grids up on QRZ.com, so it needs a logon; the CW Open doesn't
             if (ActiveContest == ContestName.HQP && !EnsureQrzLogon())
@@ -705,6 +717,55 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             LoadLogFiles();
+        }
+
+        /// <summary>
+        /// A log corrected on Log status is kept in the Corrected folder and is loaded
+        /// in place of the original, which is never changed. The logs are scanned again
+        /// with the corrected copies, unless that would change the contest, year or session.
+        /// </summary>
+        private void UseCorrectedCopies(List<FileInfo> files)
+        {
+            if (!Directory.Exists(CorrectedFolder))
+            {
+                return;
+            }
+
+            bool replaced = false;
+            List<FileInfo> toScan = new List<FileInfo>(files.Count);
+
+            foreach (FileInfo file in files)
+            {
+                string corrected = Path.Combine(CorrectedFolder, file.Name);
+
+                if (File.Exists(corrected))
+                {
+                    toScan.Add(new FileInfo(corrected));
+                    replaced = true;
+                }
+                else
+                {
+                    toScan.Add(file);
+                }
+            }
+
+            if (!replaced)
+            {
+                return;
+            }
+
+            DetectionResult detection = ContestDetector.Detect(toScan);
+
+            if (detection.CanLoad && detection.Contest == ActiveContest && detection.Session == Session && detection.Year == ContestYear)
+            {
+                Detection = detection;
+            }
+        }
+
+        private bool IsCorrectedCopy(FileInfo file)
+        {
+            return CorrectedFolder != null
+                && string.Equals(file.DirectoryName?.TrimEnd('\\'), CorrectedFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -902,6 +963,7 @@ namespace W6OP.ContestLogAnalyzer
             ReportFolder = Path.Combine(BaseFolder, BaseReportFolder);
             ReviewFolder = Path.Combine(BaseFolder, BaseReviewFolder);
             ScoreFolder = Path.Combine(BaseFolder, BaseScoreFolder);
+            CorrectedFolder = Path.Combine(BaseFolder, LOG_ANALYSER_CORRECTED_FOLDER_PATH);
 
             PrintManager = new PrintManager(ActiveContest, ContestYear);
             LogProcessor._PrintManager = PrintManager;
@@ -979,7 +1041,7 @@ namespace W6OP.ContestLogAnalyzer
 
             foreach (LogScan scan in Detection.Logs)
             {
-                LogEntry entry = new LogEntry { File = scan.File, Included = true };
+                LogEntry entry = new LogEntry { File = scan.File, Included = true, FromCorrected = IsCorrectedCopy(scan.File) };
 
                 if (scan.ContestKey == null)
                 {
@@ -1086,58 +1148,72 @@ namespace W6OP.ContestLogAnalyzer
             // the HQP prefix list is loaded on another thread and is needed now
             PrefixListTask?.Wait();
 
-            foreach (LogEntry entry in entries.OrderBy(x => x.File.FullName.ToUpper()))
+            // in file name order: corrected copies are in another folder but keep their place
+            foreach (LogEntry entry in entries.OrderBy(x => x.FileName.ToUpper()))
             {
-                int countBefore = ContestLogs.Count;
-                string failedFile = LogProcessor.BuildContestLog(entry.File, ContestLogs, Session);
-
-                if (failedFile != null || ContestLogs.Count == countBefore)
-                {
-                    entry.Kind = LogEntryKind.AutoExcluded;
-                    entry.Included = false;
-                    entry.HasWarning = true;
-                    entry.Message = "Excluded automatically: " + FailSummary(LogProcessor.FailReason) + ". Copy placed in Inspect";
-                    continue;
-                }
-
-                entry.Log = ContestLogs[ContestLogs.Count - 1];
-                entry.Kind = LogEntryKind.Loaded;
-                entry.Included = true;
-
-                List<string> notes = new List<string>();
-
-                int outOfSession = entry.Log.OutOfSessionQSOs.Count;
-                if (outOfSession > 0)
-                {
-                    notes.Add(outOfSession.ToString() + (outOfSession == 1 ? " QSO" : " QSOs")
-                        + " outside " + EnumHelper.GetDescription(Session) + " get no credit");
-                }
-
-                // invalid header values first: they are shown in red
-                notes.AddRange(entry.Log.HeaderProblems);
-
-                if (entry.Log.SentNameMismatchQSOs.Count > 0)
-                {
-                    notes.Add(SentNameNote(entry.Log));
-                }
-
-                if (entry.Log.SentEntityMismatchQSOs.Count > 0)
-                {
-                    notes.Add(SentEntityNote(entry.Log));
-                }
-
-                notes.AddRange(entry.Log.HeaderNotes);
-
-                if (entry.Log.NeedsReview)
-                {
-                    // the contest manager decides: exclude the log, or correct it and reload
-                    notes[notes.Count - 1] += CopyLogToReviewFolder(entry);
-                }
-
-                entry.HasWarning = notes.Count > 0;
-                entry.HasError = entry.Log.HeaderProblems.Count > 0;
-                entry.Message = notes.Count == 0 ? "Loaded" : "Loaded. " + string.Join(". ", notes);
+                LoadEntry(entry, ContestLogs);
             }
+        }
+
+        /// <summary>
+        /// Build one log into contestLogs and set its Log status line: loaded with any
+        /// notes, or excluded automatically when it can't be read.
+        /// </summary>
+        private void LoadEntry(LogEntry entry, List<ContestLog> contestLogs)
+        {
+            int countBefore = contestLogs.Count;
+            string failedFile = LogProcessor.BuildContestLog(entry.File, contestLogs, Session);
+
+            if (failedFile != null || contestLogs.Count == countBefore)
+            {
+                entry.Log = null;
+                entry.Kind = LogEntryKind.AutoExcluded;
+                entry.Included = false;
+                entry.HasWarning = true;
+                entry.HasError = false;
+                entry.Message = "Excluded automatically" + (entry.FromCorrected ? " (corrected copy)" : "") + ": "
+                    + FailSummary(LogProcessor.FailReason) + ". Copy placed in Inspect";
+                return;
+            }
+
+            entry.Log = contestLogs[contestLogs.Count - 1];
+            entry.Kind = LogEntryKind.Loaded;
+            entry.Included = true;
+
+            List<string> notes = new List<string>();
+
+            int outOfSession = entry.Log.OutOfSessionQSOs.Count;
+            if (outOfSession > 0)
+            {
+                notes.Add(outOfSession.ToString() + (outOfSession == 1 ? " QSO" : " QSOs")
+                    + " outside " + EnumHelper.GetDescription(Session) + " get no credit");
+            }
+
+            // invalid header values first: they are shown in red
+            notes.AddRange(entry.Log.HeaderProblems);
+
+            if (entry.Log.SentNameMismatchQSOs.Count > 0)
+            {
+                notes.Add(SentNameNote(entry.Log));
+            }
+
+            if (entry.Log.SentEntityMismatchQSOs.Count > 0)
+            {
+                notes.Add(SentEntityNote(entry.Log));
+            }
+
+            notes.AddRange(entry.Log.HeaderNotes);
+
+            if (entry.Log.NeedsReview)
+            {
+                // the contest manager decides: exclude the log, or correct it and reload
+                notes[notes.Count - 1] += CopyLogToReviewFolder(entry);
+            }
+
+            string loaded = entry.FromCorrected ? "Loaded from Corrected" : "Loaded";
+            entry.HasWarning = notes.Count > 0;
+            entry.HasError = entry.Log.HeaderProblems.Count > 0;
+            entry.Message = notes.Count == 0 ? loaded : loaded + ". " + string.Join(". ", notes);
         }
 
         /// <summary>
@@ -1217,7 +1293,7 @@ namespace W6OP.ContestLogAnalyzer
                     lines.Add("");
                 }
 
-                lines.Add("Exclude the log on Log status, or correct it, copy it to " + LogSourceFolder + " and reload.");
+                lines.Add("Exclude the log on Log status, or double-click it there to correct it. The corrected copy is saved in the Corrected folder and the original in " + LogSourceFolder + " is not changed.");
 
                 File.WriteAllLines(Path.Combine(ReviewFolder, entry.FileName + ".txt"), lines);
 
@@ -1302,7 +1378,297 @@ namespace W6OP.ContestLogAnalyzer
 
             UpdateLabel(BlockReason() == null
                 ? LoadedLogs.Count.ToString() + " logs loaded. Ready to analyze."
-                : "Logs loaded. Fix the problems on Log status before analysis.");
+                : "Logs loaded. Fix the problems on Log status before analysis: double-click a log to correct it.");
+        }
+
+        #endregion
+
+        #region Correct a Log
+
+        // logs opened for correcting, by file name, with the last write time already checked
+        private readonly Dictionary<string, DateTime> EditedLogs = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> SavedLogs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private FileSystemWatcher CorrectedWatcher;
+        // waits until the editor has finished saving before the log is checked
+        private System.Windows.Forms.Timer SavedLogTimer;
+
+        /// <summary>
+        /// The right-click menu on Log status: Edit log opens the log under the
+        /// mouse for correcting, the same as a double-click.
+        /// </summary>
+        private ContextMenuStrip CreateLogMenu()
+        {
+            ContextMenuStrip menu = new ContextMenuStrip();
+            ToolStripMenuItem editItem = new ToolStripMenuItem("Edit log…");
+            LogEntry menuEntry = null;
+
+            menu.Items.Add(editItem);
+
+            menu.Opening += (sender, e) =>
+            {
+                ListViewItem item = ListViewLoad.HitTest(ListViewLoad.PointToClient(MousePosition)).Item;
+                menuEntry = item?.Tag as LogEntry;
+
+                if (menuEntry == null)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
+                item.Selected = true;
+                item.Focused = true;
+                editItem.Text = "Edit " + menuEntry.FileName + "…";
+                editItem.Enabled = !Busy && menuEntry.Kind != LogEntryKind.NotLoaded && CorrectedFolder != null;
+            };
+
+            editItem.Click += (sender, e) =>
+            {
+                if (menuEntry != null)
+                {
+                    EditLog(menuEntry);
+                }
+            };
+
+            return menu;
+        }
+
+        /// <summary>
+        /// Double-click a log on Log status to correct it in Notepad.
+        /// </summary>
+        private void ListViewLoad_ItemDoubleClick(object sender, ItemDoubleClickEventArgs e)
+        {
+            if (e.Item.Tag is LogEntry entry)
+            {
+                EditLog(entry);
+            }
+        }
+
+        /// <summary>
+        /// Open a copy of the log in Notepad. The copy is kept in the Corrected folder,
+        /// which loading uses in place of the original, so the original is never changed.
+        /// When it is saved, the log is checked again.
+        /// </summary>
+        private void EditLog(LogEntry entry)
+        {
+            if (Busy)
+            {
+                UpdateLabel("Wait for the current step to finish before correcting a log.");
+                return;
+            }
+
+            if (entry.Kind == LogEntryKind.NotLoaded || CorrectedFolder == null || WorkingFolder == null)
+            {
+                UpdateLabel(entry.FileName + " was not loaded, so it can't be corrected here.");
+                return;
+            }
+
+            if (AnalysisStarted && MessageBox.Show(
+                    "Analysis has already started. When you save the corrected log, all the logs are loaded again "
+                    + "and the analysis must be run again.\n\nCorrect " + entry.FileName + "?",
+                    "Correct a log", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK)
+            {
+                return;
+            }
+
+            string corrected = Path.Combine(CorrectedFolder, entry.FileName);
+
+            try
+            {
+                Directory.CreateDirectory(CorrectedFolder);
+
+                if (!File.Exists(corrected))
+                {
+                    File.Copy(entry.File.FullName, corrected);
+                }
+
+                WatchCorrectedFolder();
+                EditedLogs[entry.FileName] = File.GetLastWriteTimeUtc(corrected);
+                Process.Start("notepad.exe", "\"" + corrected + "\"");
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is Win32Exception)
+            {
+                MessageBox.Show(ex.Message, "Unable to open the log", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            UpdateLabel("Correct " + entry.FileName + " in Notepad and save it: it is checked again when it is saved. "
+                + "The original in the log folder is not changed.");
+        }
+
+        private void WatchCorrectedFolder()
+        {
+            if (CorrectedWatcher != null && string.Equals(CorrectedWatcher.Path, CorrectedFolder, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            CorrectedWatcher?.Dispose();
+            CorrectedWatcher = new FileSystemWatcher(CorrectedFolder)
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+                SynchronizingObject = this
+            };
+            CorrectedWatcher.Changed += CorrectedWatcher_Changed;
+            CorrectedWatcher.Created += CorrectedWatcher_Changed;
+            // some editors save to a new file and rename it over the old one
+            CorrectedWatcher.Renamed += (sender, e) => CorrectedWatcher_Changed(sender, e);
+            CorrectedWatcher.EnableRaisingEvents = true;
+
+            if (SavedLogTimer == null)
+            {
+                SavedLogTimer = new System.Windows.Forms.Timer { Interval = 750 };
+                SavedLogTimer.Tick += SavedLogTimer_Tick;
+            }
+        }
+
+        private void CorrectedWatcher_Changed(object sender, FileSystemEventArgs e)
+        {
+            if (EditedLogs.ContainsKey(e.Name))
+            {
+                SavedLogs.Add(e.Name);
+                SavedLogTimer.Stop();
+                SavedLogTimer.Start();
+            }
+        }
+
+        /// <summary>
+        /// A log being corrected was saved: check it again on its own, or load all the
+        /// logs again when that's needed (analysis has started, or the log had a problem
+        /// that kept it from loading at all).
+        /// </summary>
+        private void SavedLogTimer_Tick(object sender, EventArgs e)
+        {
+            SavedLogTimer.Stop();
+
+            if (Busy)
+            {
+                // try again when the current step has finished
+                SavedLogTimer.Start();
+                return;
+            }
+
+            List<string> saved = new List<string>();
+
+            foreach (string fileName in SavedLogs)
+            {
+                string corrected = Path.Combine(CorrectedFolder, fileName);
+
+                if (File.Exists(corrected) && File.GetLastWriteTimeUtc(corrected) != EditedLogs[fileName])
+                {
+                    saved.Add(fileName);
+                }
+            }
+
+            SavedLogs.Clear();
+
+            if (saved.Count == 0)
+            {
+                return;
+            }
+
+            List<LogEntry> entries = saved
+                .Select(name => LogEntries.FirstOrDefault(l => string.Equals(l.FileName, name, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            if (AnalysisStarted || entries.Any(l => l == null || (l.Kind != LogEntryKind.Loaded && l.Kind != LogEntryKind.AutoExcluded)))
+            {
+                foreach (string fileName in saved)
+                {
+                    EditedLogs[fileName] = File.GetLastWriteTimeUtc(Path.Combine(CorrectedFolder, fileName));
+                }
+
+                OpenLogFolder(LogSourceFolder);
+                return;
+            }
+
+            foreach (LogEntry entry in entries)
+            {
+                try
+                {
+                    RecheckLog(entry);
+                }
+                catch (IOException)
+                {
+                    // the editor may still be writing it: try again shortly
+                    SavedLogs.Add(entry.FileName);
+                    SavedLogTimer.Start();
+                    continue;
+                }
+
+                EditedLogs[entry.FileName] = entry.File.LastWriteTimeUtc;
+                RefreshLogItem(entry);
+            }
+
+            // the loaded logs, in the order they were loaded, without the old copies
+            LoadedLogs = LogEntries
+                .Where(l => l.Kind == LogEntryKind.Loaded && l.Log != null)
+                .OrderBy(l => l.FileName.ToUpper())
+                .Select(l => l.Log)
+                .ToList();
+            ContestLogs = LoadedLogs.ToList();
+            LogProcessor.RebuildDictionaries(LoadedLogs);
+
+            UpdateDetails();
+            UpdateWorkflow();
+
+            LogEntry last = entries[entries.Count - 1];
+            UpdateLabel(last.FileName + " checked again: " + last.Message
+                + (BlockReason() == null ? ". Ready to analyze." : ""));
+        }
+
+        /// <summary>
+        /// Load the corrected copy of one log in place of the copy loaded before.
+        /// </summary>
+        private void RecheckLog(LogEntry entry)
+        {
+            FileInfo corrected = new FileInfo(Path.Combine(CorrectedFolder, entry.FileName));
+
+            // the working folder follows the copy that is loaded, and old Review and
+            // Inspect copies of the log are replaced by what this check finds
+            File.Copy(corrected.FullName, Path.Combine(WorkingFolder, entry.FileName), true);
+
+            foreach (string stale in new[]
+            {
+                Path.Combine(ReviewFolder, entry.FileName),
+                Path.Combine(ReviewFolder, entry.FileName + ".txt"),
+                Path.Combine(InspectFolder, entry.FileName),
+                Path.Combine(InspectFolder, entry.FileName + ".txt")
+            })
+            {
+                if (File.Exists(stale))
+                {
+                    File.Delete(stale);
+                }
+            }
+
+            entry.File = corrected;
+            entry.FromCorrected = true;
+            LoadEntry(entry, new List<ContestLog>(1));
+        }
+
+        /// <summary>
+        /// Show a log's new status on Log status without listing every log again.
+        /// </summary>
+        private void RefreshLogItem(LogEntry entry)
+        {
+            foreach (ListViewItem item in ListViewLoad.Items)
+            {
+                if (item.Tag == entry)
+                {
+                    PopulatingLogList = true;
+                    try
+                    {
+                        item.Checked = entry.Included;
+                    }
+                    finally
+                    {
+                        PopulatingLogList = false;
+                    }
+
+                    StyleLogItem(item);
+                    return;
+                }
+            }
         }
 
         #endregion
@@ -1488,7 +1854,7 @@ namespace W6OP.ContestLogAnalyzer
 
             if (LogEntries.Any(l => l.Kind == LogEntryKind.ImportProblem && l.Included))
             {
-                return "Correct the logs marked in red and reload, or uncheck Include on Log status to leave them out.";
+                return "Correct the logs marked in red: double-click one on Log status to edit it. Or uncheck Include to leave them out.";
             }
 
             int needReview = LogEntries.Count(l => l.Kind == LogEntryKind.Loaded && l.Included && l.Log != null && l.Log.NeedsReview);
@@ -1496,7 +1862,7 @@ namespace W6OP.ContestLogAnalyzer
             {
                 return needReview.ToString() + (needReview == 1 ? " log needs" : " logs need")
                     + " review: see the notes on Log status. Uncheck Include to leave "
-                    + (needReview == 1 ? "it" : "them") + " out, or correct the log from the Review folder, copy it to the log folder and reload.";
+                    + (needReview == 1 ? "it" : "them") + " out, or double-click " + (needReview == 1 ? "it" : "one") + " to correct it.";
             }
 
             if (!IncludedLogs().Any())

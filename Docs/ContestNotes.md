@@ -19,10 +19,40 @@ or a decision changes.
    that needs review is checked (2026-12-08). Out-of-session QSOs do not block
    analysis; those QSOs get no credit. The contest manager either:
    - unchecks **Include** to leave the log out, or
-   - opens the copy in the Review folder, corrects one or more entries, copies
-     the corrected log into the input folder and clicks the **Reload** button
-     (the circular arrow next to Load logs).
+   - double-clicks the log on Log status to correct it in Notepad (see
+     "Correcting a log on Log status" below), or
+   - corrects the log some other way, copies it into the input folder and
+     clicks the **Reload** button (the circular arrow next to Load logs).
 4. **Start log analysis**, then **Score contest logs**.
+
+### Correcting a log on Log status (2026-12-10)
+
+Double-clicking a log on Log status (anywhere but its check box) opens a copy
+of it in Notepad. The copy is saved in a **Corrected** folder next to Working,
+in the contest's output folder (`<output folder>\<CONTEST>_<Year>\Corrected`,
+in the session folder for the CW Open).
+
+- **The original in the log folder is never changed.** The first double-click
+  copies it to Corrected; later double-clicks open the copy already there.
+- **Saving checks the log again.** The app watches the Corrected folder. When
+  the file is saved, that one log is read and checked again and its Log
+  status line updates, without loading the other logs again or changing which
+  logs are included. Old Review and Inspect copies of the log are replaced by
+  what the new check finds, and the copy in Working is updated.
+- **Corrected copies are used from then on.** Every later load uses a log's
+  corrected copy in place of the original, and its status starts "Loaded from
+  Corrected". Unlike the other folders, Corrected is never deleted. To go back
+  to the original, delete the file from Corrected and reload.
+- **All the logs are loaded again instead** when analysis has already started
+  (the app warns before opening the log), and for a log that wasn't loaded
+  because of a CONTEST: problem.
+- **A log that couldn't be read** (excluded automatically) can be corrected
+  the same way; it is included once it loads.
+- Corrected copies are kept per output folder: after changing the output
+  folder, the copies in the old one are not used.
+- The analyzer still accepts only the exact header values: for example
+  `CATEGORY-ASSISTED: NON ASSISTED` must be corrected to `NON-ASSISTED`
+  (the contest manager wants to go through the correction, 2026-12-10).
 
 ### Output folder (2026-12-08)
 
@@ -49,7 +79,8 @@ already there are not moved.
 
 The Working, Inspect, Report, Review and Score folders in that folder are
 deleted and recreated every time logs are loaded, so corrected logs belong in
-the input folder, not in those folders.
+the Corrected folder (double-click the log on Log status) or the input folder,
+not in those folders. The Corrected folder is kept.
 
 ### Header checks (2026-12-08)
 

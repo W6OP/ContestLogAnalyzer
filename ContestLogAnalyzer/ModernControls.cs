@@ -109,11 +109,17 @@ namespace W6OP.ContestLogAnalyzer
     /// <summary>
     /// A ListView with check boxes where a double-click does not flip the check box,
     /// so Include only changes when the user clicks the box or presses Space.
+    /// A double-click on a row outside its check box raises ItemDoubleClick.
     /// </summary>
     public class CheckListView : ListView
     {
         private const int WM_LBUTTONDOWN = 0x0201;
         private const int WM_LBUTTONDBLCLK = 0x0203;
+
+        /// <summary>
+        /// A row was double-clicked outside its check box.
+        /// </summary>
+        public event EventHandler<ItemDoubleClickEventArgs> ItemDoubleClick;
 
         public CheckListView()
         {
@@ -122,12 +128,39 @@ namespace W6OP.ContestLogAnalyzer
 
         protected override void WndProc(ref Message m)
         {
+            ListViewItem doubleClicked = null;
+
             if (m.Msg == WM_LBUTTONDBLCLK)
             {
+                long lParam = m.LParam.ToInt64();
+                Point point = new Point((short)(lParam & 0xFFFF), (short)((lParam >> 16) & 0xFFFF));
+                ListViewHitTestInfo hit = HitTest(point);
+
+                if (hit.Item != null && hit.Location != ListViewHitTestLocations.StateImage)
+                {
+                    doubleClicked = hit.Item;
+                }
+
                 m.Msg = WM_LBUTTONDOWN;
             }
+
             base.WndProc(ref m);
+
+            if (doubleClicked != null)
+            {
+                ItemDoubleClick?.Invoke(this, new ItemDoubleClickEventArgs(doubleClicked));
+            }
         }
+    }
+
+    public class ItemDoubleClickEventArgs : EventArgs
+    {
+        public ItemDoubleClickEventArgs(ListViewItem item)
+        {
+            Item = item;
+        }
+
+        public ListViewItem Item { get; }
     }
 
     /// <summary>
