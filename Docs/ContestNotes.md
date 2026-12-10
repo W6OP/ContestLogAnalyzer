@@ -403,6 +403,44 @@ is accepted as a unique call unless it is on the bad call list, which
 rejects it as busted (`LogAnalyzer.CheckBadCallList`, called from
 `HPQAnalyzer.FindHQPMatchingQsos`).
 
+## Logs on OneDrive (2026-12-10)
+
+A user reported that the old version (on `main`) couldn't find log files
+kept on OneDrive. Not reproduced: we weren't signed in to OneDrive, and on
+this computer Documents isn't moved to OneDrive. Reasons, from the code on
+`main`, most likely first (the user agrees the first is the likely one):
+
+1. **The logs were in the other Documents folder.** OneDrive can move
+   Documents and Desktop to `C:\Users\<name>\OneDrive\Documents`, leaving
+   an empty `C:\Users\<name>\Documents` behind. The old folder dialog opens
+   at This PC with `C:\` selected (`RootFolder = MyComputer`,
+   `SelectedPath = "C:\\"` in `MainForm.Designer.cs` on `main`), which
+   leads to C: > Users > name > Documents: the empty folder.
+2. **The dialog returned no folder.** The old-style folder dialog that .NET
+   Framework uses gives no path for some virtual items (a library, Quick
+   access). The old code then did nothing
+   (`if (!string.IsNullOrEmpty(SelectedPath))`), which looks like no logs.
+3. **The files were online-only.** With Files On-Demand a log may be only a
+   placeholder. Windows lists it, but reading it fails when OneDrive isn't
+   running or signed in, or the computer is offline. That shows as logs
+   that can't be read rather than "not found".
+
+The new version, from the code (not tested with OneDrive):
+
+- An empty folder gives "There are no .log files in <folder>", naming the
+  folder, so a wrong Documents folder shows at once.
+- A folder can also be dragged from File Explorer onto the window, which
+  gives the real path.
+- `ContestDetector` catches read errors (`IOException`,
+  `UnauthorizedAccessException`), so an online-only log that can't be read
+  shouldn't stop the others loading. What that log then shows hasn't been
+  checked.
+
+**For users:** check where the logs really are: click the address bar of
+the folder holding them and look for `OneDrive` in the path. If they are
+online-only, right-click the folder and choose "Always keep on this device"
+before loading them.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
