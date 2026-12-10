@@ -286,6 +286,13 @@ namespace W6OP.ContestLogAnalyzer
             // and Analysis: log rows by call or QSO counts, status lines stay on top
             ListViewColumnSorter.Attach(ListViewAnalysis);
 
+            // Compare logs and Log search sort the same way; the date and time columns
+            // sort by the QSO time, which also orders rows that are equal in a column
+            ListViewColumnSorter.Attach(ListViewCompare, (item, column) =>
+                (column == 2 || column == 3) && item.Tag is QSO qso ? qso.QSODateTime.ToString("s") : (column < item.SubItems.Count ? item.SubItems[column].Text : ""), 2);
+            ListViewColumnSorter.Attach(ListViewLogSearch, (item, column) =>
+                column == 4 && item.Tag is QSO qso ? qso.QSODateTime.ToString("s") : (column < item.SubItems.Count ? item.SubItems[column].Text : ""), 4);
+
             ListViewLoad.Resize += (s, args) => FillLastColumn(ListViewLoad);
             FillLastColumn(ListViewLoad);
 
@@ -2164,6 +2171,7 @@ namespace W6OP.ContestLogAnalyzer
                 item.SubItems.Add(EnumHelper.GetDescription(qso.Mode));
                 item.SubItems.Add(qso.QSODateTime.ToString());
                 item.SubItems.Add(qso.RawQSO);
+                item.Tag = qso;
                 ListViewLogSearch.Items.Insert(0, item);
             }
         }
@@ -2838,7 +2846,8 @@ namespace W6OP.ContestLogAnalyzer
         {
             ListViewItem item = new ListViewItem(qso.Band.ToString())
             {
-                Group = ListViewCompare.Groups[group]
+                Group = ListViewCompare.Groups[group],
+                Tag = qso
             };
 
             switch (ActiveContest)
