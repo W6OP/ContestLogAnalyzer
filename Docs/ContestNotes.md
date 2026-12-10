@@ -32,10 +32,10 @@ Double-clicking a log on Log status (anywhere but its check box), or
 right-clicking it and choosing **Edit**, opens it in the app's log editor.
 The editor shows what is wrong with the log above the text and selects the
 first line to fix (the bad header line, or the first QSO that needs review).
-**Save and check** (or Ctrl+S) saves a corrected copy in a **Corrected**
+**Save and check** saves a corrected copy in a **Corrected**
 folder next to Working, in the contest's output folder
 (`<output folder>\<CONTEST>_<Year>\Corrected`, in the session folder for the
-CW Open), and checks the log again. **Cancel** (or Esc) saves nothing; closing
+CW Open), and checks the log again. **Cancel** saves nothing; closing
 the window with changes asks whether to save them.
 
 The first version (2026-12-10) opened the log in Notepad and watched the
