@@ -34,6 +34,10 @@ namespace W6OP.ContestLogAnalyzer
         private readonly Label LabelPosition = new Label();
         private readonly Button ButtonSave = new Button();
         private readonly Button ButtonCancel = new Button();
+        private readonly TextBox TextBoxFind = new TextBox();
+        private readonly Button ButtonFindPrevious = new Button();
+        private readonly Button ButtonFindNext = new Button();
+        private readonly Label LabelFind = new Label();
 
         private bool saved;
 
@@ -70,18 +74,20 @@ namespace W6OP.ContestLogAnalyzer
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 4,
+                RowCount = 5,
                 Margin = new Padding(0),
                 Padding = new Padding(0)
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             root.Controls.Add(BuildHeader(title, problems), 0, 0);
-            root.Controls.Add(BuildEditor(), 0, 1);
+            root.Controls.Add(BuildFindBar(), 0, 1);
+            root.Controls.Add(BuildEditor(), 0, 2);
 
             // a hairline between the text and the buttons
             root.Controls.Add(new Panel
@@ -90,9 +96,9 @@ namespace W6OP.ContestLogAnalyzer
                 Dock = DockStyle.Fill,
                 Height = Math.Max(1, S(1)),
                 Margin = new Padding(0)
-            }, 0, 2);
+            }, 0, 3);
 
-            root.Controls.Add(BuildButtons(), 0, 3);
+            root.Controls.Add(BuildButtons(), 0, 4);
 
             Controls.Add(root);
 
@@ -181,6 +187,138 @@ namespace W6OP.ContestLogAnalyzer
             });
 
             return header;
+        }
+
+        /// <summary>
+        /// Find: type a term, then Enter or Next for the next match and Shift+Enter
+        /// or Previous for the one before. The search ignores case and wraps around.
+        /// </summary>
+        private Control BuildFindBar()
+        {
+            TableLayoutPanel bar = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Dock = DockStyle.Fill,
+                ColumnCount = 5,
+                Margin = new Padding(S(20), 0, S(20), S(8)),
+                Padding = new Padding(0),
+                BackColor = Theme.CardBack
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            }
+            bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            Label label = new Label
+            {
+                Anchor = AnchorStyles.Left,
+                AutoSize = true,
+                ForeColor = Theme.Text,
+                Margin = new Padding(0, 0, S(8), 0),
+                Text = "Find"
+            };
+
+            TextBoxFind.Anchor = AnchorStyles.Left;
+            TextBoxFind.Width = S(240);
+            TextBoxFind.Margin = new Padding(0, 0, S(8), 0);
+            TextBoxFind.TextChanged += (sender, e) => Find(forward: true, fromSelectionStart: true);
+            TextBoxFind.KeyDown += (sender, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    Find(forward: !e.Shift);
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                }
+            };
+
+            StyleButton(ButtonFindPrevious, "Previous", primary: false);
+            StyleButton(ButtonFindNext, "Next", primary: false);
+            foreach (Button button in new[] { ButtonFindPrevious, ButtonFindNext })
+            {
+                button.Anchor = AnchorStyles.Left;
+                button.MinimumSize = new Size(S(72), S(26));
+                button.Margin = new Padding(0, 0, S(6), 0);
+                button.Padding = new Padding(S(6), 0, S(6), 0);
+            }
+            ButtonFindPrevious.Click += (sender, e) => Find(forward: false);
+            ButtonFindNext.Click += (sender, e) => Find(forward: true);
+
+            LabelFind.Anchor = AnchorStyles.Left;
+            LabelFind.AutoSize = true;
+            LabelFind.ForeColor = Theme.TextSecondary;
+            LabelFind.Margin = new Padding(S(4), 0, 0, 0);
+
+            bar.Controls.Add(label, 0, 0);
+            bar.Controls.Add(TextBoxFind, 1, 0);
+            bar.Controls.Add(ButtonFindPrevious, 2, 0);
+            bar.Controls.Add(ButtonFindNext, 3, 0);
+            bar.Controls.Add(LabelFind, 4, 0);
+            return bar;
+        }
+
+        /// <summary>
+        /// Select the next (or previous) match of the find term, wrapping around the
+        /// end of the log, and show which match it is.
+        /// </summary>
+        /// <param name="fromSelectionStart">Search from the start of the selection, so
+        /// typing more of the term keeps the match it is on.</param>
+        private void Find(bool forward, bool fromSelectionStart = false)
+        {
+            string term = TextBoxFind.Text;
+
+            if (term.Length == 0)
+            {
+                LabelFind.Text = "";
+                return;
+            }
+
+            string text = TextBoxLog.Text;
+            List<int> matches = new List<int>();
+
+            for (int at = text.IndexOf(term, StringComparison.OrdinalIgnoreCase); at >= 0;
+                 at = at + 1 < text.Length ? text.IndexOf(term, at + 1, StringComparison.OrdinalIgnoreCase) : -1)
+            {
+                matches.Add(at);
+            }
+
+            if (matches.Count == 0)
+            {
+                LabelFind.ForeColor = Theme.Error;
+                LabelFind.Text = "Not found";
+                return;
+            }
+
+            int selection = TextBoxLog.SelectionStart;
+            int index;
+
+            if (forward)
+            {
+                // the first match after the current one, or at the selection when typing
+                int from = fromSelectionStart ? selection : selection + 1;
+                index = matches.FindIndex(m => m >= from);
+                if (index < 0)
+                {
+                    index = 0;
+                }
+            }
+            else
+            {
+                index = matches.FindLastIndex(m => m < selection);
+                if (index < 0)
+                {
+                    index = matches.Count - 1;
+                }
+            }
+
+            TextBoxLog.Select(matches[index], term.Length);
+            TextBoxLog.ScrollToCaret();
+            UpdatePosition();
+
+            LabelFind.ForeColor = Theme.TextSecondary;
+            LabelFind.Text = (index + 1).ToString() + " of " + matches.Count.ToString();
         }
 
         private Control BuildEditor()
@@ -342,7 +480,34 @@ namespace W6OP.ContestLogAnalyzer
 
             if (keyData == (Keys.Control | Keys.A))
             {
-                TextBoxLog.SelectAll();
+                (TextBoxFind.Focused ? TextBoxFind : TextBoxLog).SelectAll();
+                return true;
+            }
+
+            if (keyData == (Keys.Control | Keys.F))
+            {
+                // start with the selected text, if it is on one line
+                string selected = TextBoxLog.Focused ? TextBoxLog.SelectedText : "";
+                if (selected.Length > 0 && selected.Length < 100 && selected.IndexOf('\n') < 0)
+                {
+                    TextBoxFind.Text = selected;
+                }
+
+                TextBoxFind.Focus();
+                TextBoxFind.SelectAll();
+                return true;
+            }
+
+            if (keyData == Keys.F3 || keyData == (Keys.Shift | Keys.F3))
+            {
+                Find(forward: keyData == Keys.F3);
+                return true;
+            }
+
+            // Esc in Find goes back to the log; Esc in the log is Cancel
+            if (keyData == Keys.Escape && TextBoxFind.Focused)
+            {
+                TextBoxLog.Focus();
                 return true;
             }
 
