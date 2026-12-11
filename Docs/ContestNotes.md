@@ -546,13 +546,18 @@ same for `MakeDocs.ps1`); that allows them for the one run only.
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
 `version-3.0.0`. It was never published. Work now goes on `main`;
-`version-3.0.0` is left where it was. Two releases followed the same day:
+`version-3.0.0` is left where it was. Three releases followed the same day:
 
 - **3.0.1** adds the app icon. Published on GitHub with the installer and
   What's new attached.
 - **3.0.2** completes the installer's license. The 3.0.1 installer still shows
-  the old one, an unfinished template naming Cordell software. Published as
-  the Latest release, with the same two files. Nothing else changed.
+  the old one, an unfinished template naming Cordell software. Published
+  with the same two files. Nothing else changed.
+- **3.0.3** writes the PDF score sheets with PDFsharp-MigraDoc 6.2.4 instead
+  of iText, so the app has no AGPL code (see "PDF score sheets" below).
+  Published as the Latest release, with the same two files. Scores, reports
+  and CSV files on the 2026 HQP and CW Open Session 3 logs are unchanged; the
+  installer is 3.3 MB instead of 3.9 MB.
 
 Each published installer keeps its version: a change to what the installer
 contains, even the license, gets a new version and release rather than a
@@ -564,14 +569,14 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.3 -m "Contest Log Analyzer 3.0.3"`,
+2. Commit, push and tag it (`git tag -a v3.0.4 -m "Contest Log Analyzer 3.0.4"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
    `Setup` is ignored by git: installers go on GitHub, not in the repository.
    (The 2.x installers were committed there; they stay in the 2.x tags.)
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.3 --verify-tag --latest --title "Contest Log Analyzer 3.0.3" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.4 --verify-tag --latest --title "Contest Log Analyzer 3.0.4" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
@@ -579,6 +584,29 @@ To make a release:
 The 2.x releases also carried the year's Hawai'i calls list (`2025_HiCalls.csv`
 with 2.8.8.1). 3.0.1 doesn't: the 2026 list is for the 2026 logs, and the 2027
 list doesn't exist yet. Add it to a release if HQP users need it.
+
+### PDF score sheets
+
+`PrintEngine\PDFGenerator.cs` writes the two PDF score sheets (a title on a
+grey band, then a nine-column table with its heading row repeated on each
+page) with PDFsharp-MigraDoc-GDI. Until 3.0.3 it used iText 9, which is
+AGPL: that clashed with the installer license and its "may not sell" term.
+
+- **Keep PDFsharp and MigraDoc at 6.2.4.** It is the last MIT version; 6.5.0
+  (2026-10-14) and later are AGPL-3.0-only. `PrintEngine\packages.config`
+  has `allowedVersions="[6.2.4]"`, so Visual Studio won't offer the update.
+  Check the license of any new package on nuget.org before adding it.
+- **System.Security.Cryptography.Pkcs** is listed only because PDFsharp
+  depends on it (for signatures, which the app doesn't use); it isn't
+  referenced or shipped. 8.0.1 had two denial-of-service advisories (NuGet
+  warnings NU1902 and NU1903, Dependabot alerts); 8.0.2 fixes them.
+- **System.ValueTuple:** MigraDoc uses tuples. The app's binding redirect used
+  to point at 4.0.3.0, which isn't installed anywhere; it now points at
+  4.0.0.0, the System.ValueTuple that is part of .NET Framework 4.8.
+- The PDFs embed Arial, so they are about 100 KB instead of 32 KB, and the
+  tables are a little tighter than iText's (7 HQP pages instead of 10). The
+  table sits a point or two left of the title band; correcting that with
+  `Rows.LeftIndent` overshot, so it was left as is.
 
 ## Questions for the CW Open organizer
 
