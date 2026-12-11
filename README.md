@@ -49,3 +49,9 @@ installer project.
 
 How to make a release is in [ContestNotes.md](Docs/ContestNotes.md), under
 "Releases".
+
+## License
+
+The source code is under the [MIT License](LICENSE). The app uses other
+libraries under their own licenses, among them iText for the PDF reports,
+which is under the AGPL.
