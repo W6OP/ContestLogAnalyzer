@@ -1,0 +1,233 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Validation;
+using DocumentFormat.OpenXml.Wordprocessing;
+
+// Writes "What's new in 3.0.docx". Usage: MakeWhatsNew <out.docx>. Build and run with MakeDocs.ps1.
+static class MakeWhatsNew
+{
+    static Body body;
+
+    static int Main(string[] args)
+    {
+        string path = args[0];
+
+        using (WordprocessingDocument doc = WordprocessingDocument.Create(path, WordprocessingDocumentType.Document))
+        {
+            MainDocumentPart main = doc.AddMainDocumentPart();
+            main.Document = new Document(body = new Body());
+            AddStyles(main);
+            AddNumbering(main);
+            Content();
+            body.Append(new SectionProperties(
+                new PageSize { Width = 12240, Height = 15840 },
+                new PageMargin { Top = 1440, Bottom = 1440, Left = 1440, Right = 1440, Header = 720, Footer = 720, Gutter = 0 }));
+            main.Document.Save();
+        }
+
+        using (WordprocessingDocument doc = WordprocessingDocument.Open(path, false))
+        {
+            var errors = new OpenXmlValidator(FileFormatVersions.Office2016).Validate(doc).ToList();
+            foreach (var e in errors.Take(10)) Console.WriteLine("VALIDATION: " + e.Description + " at " + e.Path?.XPath);
+            Console.WriteLine(errors.Count == 0 ? "valid" : errors.Count + " validation errors");
+            return errors.Count == 0 ? 0 : 1;
+        }
+    }
+
+    // ---------------------------------------------------------------- content
+
+    static void Content()
+    {
+        Title("What's new in Contest Log Analyzer 3.0");
+        Subtitle("Features the W6OP Contest Log Analyzer 3.0 has that the previous version did not. December 2026.");
+
+        H1("Getting started");
+        Bullet("**Drag and drop a log folder.** Drop a folder of Cabrillo logs on the window, or click the drop area or Load logs to browse for one. The old version needed a log folder, a contest and a session picked separately before loading.");
+        Bullet("**Contest, year and session found from the logs.** The analyzer reads the logs and works out whether they are CW Open or Hawaii QSO Party logs, the year and the CW Open session. There are no contest or session lists to set.");
+        Bullet("**Contest details panel.** One panel shows the contest, session, year, log folder, number of logs, number of QSOs, status and output folder.");
+        Bullet("**Step buttons.** Load logs, Start log analysis and Score contest logs are shown as numbered steps. Each step is enabled only when it can run, and the current step is highlighted.");
+        Bullet("**Reload button.** The circular arrow next to Load logs loads the same folder again, for example after a corrected log has been copied into it.");
+        Bullet("**Bad call and Hawaii call lists load from the log folder.** A file named like 2026BadGood.csv or 2026_HiCalls.csv in the log folder is found and loaded automatically. The analyzer asks for a list only when the folder doesn't have one. The old version had a separate Load Bad Call List button.");
+
+        H1("Output folder");
+        Bullet("**Choose where results are saved.** The old version always saved to Documents\\W6OP\\LogAnalyser. Now the contest manager picks the output folder.");
+        Bullet("**A separate output folder for each contest.** The CW Open and the Hawaii QSO Party each remember their own folder between runs. The analyzer asks the first time a contest's logs are loaded, and again if that folder no longer exists.");
+        Bullet("**Change it at any time** by clicking Output folder in the contest details panel.");
+        Bullet("**A folder for each year.** Results go into a folder such as HQP_2026 inside the output folder, with a folder for each session for the CW Open.");
+        Bullet("**The year in the file names** of the score and report files.");
+
+        H1("Lists you can sort");
+        Bullet("**Click any column header to sort.** This works on all five tabs: Log status, Analysis, Scoring, Compare logs and Log search. Click again to reverse the order. An arrow in the header shows the sorted column.");
+        Bullet("Text columns sort A to Z first and number columns highest first.", 1);
+        Bullet("Date and time columns sort by the QSO time, and status lines stay at the top.", 1);
+
+        H1("Checking logs before analysis");
+        Bullet("**Include check box for each log** on Log status, to leave a log out of the analysis.");
+        Bullet("**Clearer notes on Log status.** A log with a problem is shown in amber or red, with the reason.");
+        Bullet("**Analysis waits for flagged logs.** Start log analysis stays disabled while a log with a header problem, or a log that needs review, is included. Correct the log in the log editor (below), or uncheck it.");
+        Bullet("**Stricter header checks**, for example on CALLSIGN:, CATEGORY-OPERATOR: and CATEGORY-ASSISTED:. A missing NAME: is only noted and never holds up the analysis.");
+        Bullet("**CW Open: a sent name that changes during a session** flags the log for review.");
+        Bullet("**Two logs with the same owner** each get their own reject report instead of sharing one.");
+
+        H1("Correcting a log in the app");
+        Bullet("**Edit a log from Log status.** Double-click a log, or right-click it and choose Edit, to open it in the analyzer's own log editor. There's no need to open the file in another program and copy it back.");
+        Bullet("**The problem is shown and the line selected.** The editor shows what is wrong with the log above the text and selects the line to fix, such as the bad header line or the first QSO that needs review.");
+        Bullet("**Find** a call sign or any other text in a long log. The editor shows which match it is on, for example 3 of 12, and the Previous and Next buttons step through the matches.");
+        Bullet("**Save and check** saves the corrected log and checks it again straight away. Its line on Log status updates without loading the other logs again, and analysis can start as soon as no flagged logs are left.");
+        Bullet("**The original log is never changed.** The corrected copy is kept in a Corrected folder in the output folder and is used every time the logs are loaded. To go back to the original, delete the corrected copy and reload.");
+        Bullet("**Cancel** leaves the log as it was, and closing the editor with unsaved changes asks whether to save them.");
+
+        H1("Hawaii QSO Party");
+        Bullet("**QRZ.com lookup for grid squares.** When a station sends a grid square instead of a state, province or country, the analyzer looks the call up on QRZ.com to find its state or province.");
+        Bullet("**QRZ.com logon saved in Windows Credential Manager.** The logon is asked for only when an HQP log folder is opened, and can be saved so it isn't asked for every time. The CW Open doesn't need it.");
+        Bullet("**Contest weekend taken from the logs**, not from the calendar.");
+        Bullet("**QSOs outside the contest period or on bands not used in the contest are rejected.**");
+        Bullet("**The location a station sent is checked against that station's own log**, when it sent one.");
+        Bullet("**Not-in-log QSOs are rejected** when the other station sent a full log and the QSO isn't in it. A check log, which may hold only part of a station's operating, is the exception.");
+        Bullet("**A grid square for which no state or province is found is rejected**, except when QRZ.com couldn't be reached.");
+        Bullet("**The first of a set of dupes is checked against the other station's log.** Before, it was never checked, so it counted even when the other station hadn't logged it. In the 2026 logs this changes one score.");
+        Bullet("**The 2026 rule changes** from the HQP manager, for example Hawai'i is no longer a multiplier for a Hawai'i station.");
+
+        H1("Scoring");
+        Bullet("**X-QSOs earn no credit for the log that marked them**, for either contest. The other station still gets credit for the QSO.");
+        Bullet("**Pre-analysis report fix.** The report no longer drops its first entry.");
+        Bullet("**CW Open dupes follow the rules.** A station counts once per band in each session; a dupe on the same band scores zero, with no penalty, and is listed in the reject report with the QSO that counts. Before, a dupe earned a point. In 2026 Session 3 this affects 107 QSOs in 63 logs.");
+        Bullet("**CW Open bands and mode are checked.** Only QSOs on 160, 80, 40, 20, 15 and 10 m in CW count, as the rules say; other QSOs are rejected and listed in the reject report.");
+
+        H1("Speed");
+        Bullet("**Much faster analysis.** CW Open Session 3 (282 logs) went from 26 to 36 seconds to about half a second. The 2026 Hawaii QSO Party went from about 3 seconds to a quarter of a second.");
+        Bullet("**Faster loading and scoring.** Reading the logs and scoring are several times faster.");
+        Bullet("**Reports are written in the background**, so the window no longer freezes while they are written.");
+
+        H1("Window and installation");
+        Bullet("**New look**, sized to fit a laptop screen.");
+        Bullet("**Sharp on high-resolution screens.** The window scales correctly on high-DPI displays and when moved between monitors.");
+        Bullet("**Remembers the window size and position** between runs.");
+        Bullet("**Settings kept on update.** The output folders and other settings carry over when a new version is installed.");
+
+        H1("Documentation");
+        Bullet("**HQP log checking.docx** explains every step the analyzer takes to check and score Hawaii QSO Party logs, for review by the HQP manager.");
+        Bullet("**CW Open log checking.docx** does the same for CW Open logs, for review by the CW Open organizer, with the questions that still need the organizer's decision.");
+    }
+
+    // ---------------------------------------------------------------- writing
+
+    static void Title(string text) => body.Append(P("Title", text));
+    static void Subtitle(string text) => body.Append(P("Subtitle", text));
+    static void H1(string text) => body.Append(P("Heading1", text));
+    static void Para(string text) => body.Append(P(null, text));
+
+    static void Bullet(string text, int level = 0)
+    {
+        Paragraph p = P("ListParagraph", text);
+        p.ParagraphProperties.Append(new NumberingProperties(new NumberingLevelReference { Val = level }, new NumberingId { Val = 1 }));
+        body.Append(p);
+    }
+
+    static void Number(string text)
+    {
+        Paragraph p = P("ListParagraph", text);
+        p.ParagraphProperties.Append(new NumberingProperties(new NumberingLevelReference { Val = 0 }, new NumberingId { Val = 2 }));
+        body.Append(p);
+    }
+
+    // text with **bold** parts
+    static Paragraph P(string style, string text)
+    {
+        Paragraph p = new Paragraph(new ParagraphProperties());
+        if (style != null) p.ParagraphProperties.Append(new ParagraphStyleId { Val = style });
+
+        foreach (string part in Regex.Split(text, @"(\*\*[^*]+\*\*)"))
+        {
+            if (part.Length == 0) continue;
+            bool bold = part.StartsWith("**") && part.EndsWith("**");
+            string t = bold ? part.Substring(2, part.Length - 4) : part;
+            Run r = new Run();
+            if (bold) r.Append(new RunProperties(new Bold()));
+            r.Append(new Text(t) { Space = SpaceProcessingModeValues.Preserve });
+            p.Append(r);
+        }
+
+        return p;
+    }
+
+    // ---------------------------------------------------------------- styles
+
+    static void AddStyles(MainDocumentPart main)
+    {
+        StyleDefinitionsPart part = main.AddNewPart<StyleDefinitionsPart>();
+        Styles styles = new Styles(
+            new DocDefaults(
+                new RunPropertiesDefault(new RunPropertiesBaseStyle(
+                    new RunFonts { Ascii = "Calibri", HighAnsi = "Calibri", ComplexScript = "Calibri", EastAsia = "Calibri" },
+                    new FontSize { Val = "22" }, new FontSizeComplexScript { Val = "22" },
+                    new Languages { Val = "en-US" })),
+                new ParagraphPropertiesDefault(new ParagraphPropertiesBaseStyle(
+                    new SpacingBetweenLines { After = "120", Line = "264", LineRule = LineSpacingRuleValues.Auto }))));
+
+        styles.Append(Style("Normal", "Normal", null, true));
+        styles.Append(Style("Title", "Title", "Normal", false,
+            new ParagraphProperties(new KeepNext(), new SpacingBetweenLines { Before = "0", After = "80" }),
+            new RunProperties(new Bold(), new Color { Val = "1F3864" }, new FontSize { Val = "40" }, new FontSizeComplexScript { Val = "40" })));
+        styles.Append(Style("Subtitle", "Subtitle", "Normal", false,
+            new ParagraphProperties(
+                new ParagraphBorders(new BottomBorder { Val = BorderValues.Single, Size = 6, Space = 8, Color = "8EAADB" }), new SpacingBetweenLines { Before = "0", After = "240" }),
+            new RunProperties(new Color { Val = "595959" }, new FontSize { Val = "24" }, new FontSizeComplexScript { Val = "24" })));
+        styles.Append(Style("Heading1", "heading 1", "Normal", false,
+            new ParagraphProperties(new KeepNext(), new KeepLines(), new SpacingBetweenLines { Before = "320", After = "120" }, new OutlineLevel { Val = 0 }),
+            new RunProperties(new Bold(), new Color { Val = "1F3864" }, new FontSize { Val = "28" }, new FontSizeComplexScript { Val = "28" })));
+        styles.Append(Style("ListParagraph", "List Paragraph", "Normal", false,
+            new ParagraphProperties(new SpacingBetweenLines { After = "80" }, new ContextualSpacing())));
+        part.Styles = styles;
+    }
+
+    static Style Style(string id, string name, string basedOn, bool isDefault, ParagraphProperties pp = null, RunProperties rp = null)
+    {
+        Style s = new Style { Type = StyleValues.Paragraph, StyleId = id, Default = isDefault ? true : (bool?)null };
+        s.Append(new StyleName { Val = name });
+        if (basedOn != null) s.Append(new BasedOn { Val = basedOn });
+        s.Append(new PrimaryStyle());
+        if (pp != null) s.Append(new StyleParagraphProperties(pp.ChildElements.Select(c => c.CloneNode(true))));
+        if (rp != null) s.Append(new StyleRunProperties(rp.ChildElements.Select(c => c.CloneNode(true))));
+        return s;
+    }
+
+    // ---------------------------------------------------------------- lists
+
+    static void AddNumbering(MainDocumentPart main)
+    {
+        NumberingDefinitionsPart part = main.AddNewPart<NumberingDefinitionsPart>();
+
+        AbstractNum bullets = new AbstractNum { AbstractNumberId = 1 };
+        bullets.Append(new MultiLevelType { Val = MultiLevelValues.HybridMultilevel });
+        bullets.Append(Level(0, NumberFormatValues.Bullet, "•", "Calibri", 360));
+        bullets.Append(Level(1, NumberFormatValues.Bullet, "–", "Calibri", 720));
+
+        AbstractNum numbers = new AbstractNum { AbstractNumberId = 2 };
+        numbers.Append(new MultiLevelType { Val = MultiLevelValues.HybridMultilevel });
+        numbers.Append(Level(0, NumberFormatValues.Decimal, "%1.", null, 360));
+
+        part.Numbering = new Numbering(bullets, numbers,
+            new NumberingInstance(new AbstractNumId { Val = 1 }) { NumberID = 1 },
+            new NumberingInstance(new AbstractNumId { Val = 2 }) { NumberID = 2 });
+    }
+
+    static Level Level(int level, NumberFormatValues format, string text, string font, int indent)
+    {
+        Level l = new Level { LevelIndex = level };
+        l.Append(new StartNumberingValue { Val = 1 });
+        l.Append(new NumberingFormat { Val = format });
+        l.Append(new LevelText { Val = text });
+        l.Append(new LevelJustification { Val = LevelJustificationValues.Left });
+        l.Append(new PreviousParagraphProperties(new Indentation { Left = (indent + 0).ToString(), Hanging = "360" }));
+        if (font != null)
+        {
+            l.Append(new NumberingSymbolRunProperties(new RunFonts { Ascii = font, HighAnsi = font, Hint = font == "Symbol" ? FontTypeHintValues.Default : (FontTypeHintValues?)null }));
+        }
+        return l;
+    }
+}
