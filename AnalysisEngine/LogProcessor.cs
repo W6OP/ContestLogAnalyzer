@@ -361,6 +361,8 @@ namespace W6OP.ContestLogAnalyzer
                     if (ActiveContest == ContestName.CW_OPEN)
                     {
                         CheckSentNameConsistency(contestLog);
+                        MarkContestBand(contestLog.QSOCollection);
+                        MarkCWOpenMode(contestLog.QSOCollection);
                     }
 
                     // now add the DXCC information some contests need for multipliers
@@ -386,7 +388,7 @@ namespace W6OP.ContestLogAnalyzer
 
                         contestLog.IsHQPEntity = isHQPEntity;
                         SetHQPDXCCInformation(contestLog.QSOCollection, isHQPEntity);
-                        MarkHQPBand(contestLog.QSOCollection);
+                        MarkContestBand(contestLog.QSOCollection);
                         CheckSentEntityConsistency(contestLog);
                     }
 
@@ -960,19 +962,19 @@ namespace W6OP.ContestLogAnalyzer
             }
         }
 
-        // HQP rule 2: only the 10, 15, 20, 40, 80 and 160 meter bands count.
-        private static readonly HashSet<int> HQPBands = new HashSet<int> { 10, 15, 20, 40, 80, 160 };
+        // HQP rule 2 and the CW Open rules: only the 10, 15, 20, 40, 80 and 160 meter bands count.
+        private static readonly HashSet<int> ContestBands = new HashSet<int> { 10, 15, 20, 40, 80, 160 };
 
         /// <summary>
-        /// HQP Only
+        /// Both contests.
         /// Reject QSOs on a band the contest doesn't use. This runs after the load
         /// checks, so these QSOs are listed in the reject report instead of failing
-        /// the whole log. Other reject reasons are kept. The contest period needs
+        /// the whole log. Other reject reasons are kept. The HQP contest period needs
         /// every log, so it is checked when analysis starts
         /// (LogAnalyzer.MarkHQPOutsideContestPeriod()).
         /// </summary>
         /// <param name="qsoCollection"></param>
-        private void MarkHQPBand(List<QSO> qsoCollection)
+        private void MarkContestBand(List<QSO> qsoCollection)
         {
             foreach (QSO qso in qsoCollection)
             {
@@ -981,10 +983,28 @@ namespace W6OP.ContestLogAnalyzer
                     continue;
                 }
 
-                if (!HQPBands.Contains(qso.Band))
+                if (!ContestBands.Contains(qso.Band))
                 {
                     qso.Status = QSOStatus.InvalidQSO;
                     qso.ReasonRejected = RejectReason.InvalidBand;
+                }
+            }
+        }
+
+        /// <summary>
+        /// CW Open only: the rules allow CW only. Reject a QSO in any other mode.
+        /// Runs after MarkContestBand(), so a QSO on a band the contest doesn't use
+        /// keeps that reason.
+        /// </summary>
+        /// <param name="qsoCollection"></param>
+        private void MarkCWOpenMode(List<QSO> qsoCollection)
+        {
+            foreach (QSO qso in qsoCollection)
+            {
+                if (qso.Status == QSOStatus.ValidQSO && qso.Mode != QSOMode.CW)
+                {
+                    qso.Status = QSOStatus.InvalidQSO;
+                    qso.ReasonRejected = RejectReason.InvalidMode;
                 }
             }
         }

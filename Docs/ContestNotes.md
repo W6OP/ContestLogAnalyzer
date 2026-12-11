@@ -593,10 +593,11 @@ for the CW Open log checking document (2026-12-11). They are questions 1 to
     unmatched and still counts (`LogAnalyzer.LastChanceMatch()` does
     nothing when it finds no match). The HQP rejects such a QSO as not in
     log. Should the CW Open reject it too?
-12. **Dupes. (2026-12-11)** There is no dupe check. A second QSO with the
-    same station counts again, on the same band or not; the call is a
-    multiplier only once (`ScoreCWOpen.MarkMultipliers()`). Is a station
-    worked once per session, once per band, or as often as you like?
+12. **Dupes. (2026-12-11) Answered by the published rules:** a station
+    may be worked once per band in each session; a dupe on the same band
+    counts zero points, with no penalty. The analyzer follows this since
+    2026-12-11 (see "Dupes, bands and mode follow the published rules"
+    below).
 13. **Unique calls. (2026-12-11)** A call that can't be checked against
     another log (it is in no other log, or the station sent no log) is
     accepted as a unique call unless it is on the bad call list. Is that
@@ -609,6 +610,49 @@ for the CW Open log checking document (2026-12-11). They are questions 1 to
     listed for the organizer to look at?
 
 ## CW Open
+
+### Dupes, bands and mode follow the published rules (2026-12-11)
+
+The 2026 CW Open rules on cwops.org (CW Open page) allow a station to be
+worked once per band in each session, score a dupe on the same band zero
+points with no penalty, and allow only 160, 80, 40, 20, 15 and 10 m and CW.
+The analyzer didn't check any of these for the CW Open. Changed at the
+contest manager's request, 2026-12-11:
+
+- **Dupes** are marked once every log has been matched
+  (`CWOpenAnalyzer.MarkDuplicates()`, called at the end of
+  `LogAnalyzer.PreAnalyzeContestLogs()`). Of the QSOs with a call on a band
+  that still count, the first by date and time counts and later ones are
+  rejected as dupes ("Duplicates ignored for scoring purposes" in the reject
+  report, with the QSO that counts). X-QSOs never count, so they are never
+  compared.
+- **Why after matching, not before:** marking dupes first and leaving them
+  out of matching was tried. It went wrong both ways. K6LL logged NJ3K twice
+  on 20 m (2056 and 2058) and NJ3K logged only the 2058 QSO; with the 2056 QSO
+  kept as the first, the good 2058 QSO was the dupe and K6LL lost the call on
+  that band. And KU8E's second QSO with N6CHU on 20 m is what found N6CHU's
+  busted KV8E; left out of matching, the bust was missed and KV8E counted as
+  a unique call. Matching every QSO and then comparing only the ones that
+  still count avoids both.
+- **Bands:** a QSO on any other band is rejected when the log loads, "This
+  band is not used in this contest" (`LogProcessor.MarkContestBand()`, the
+  HQP's band check, now used by both contests). It doesn't fail the log.
+- **Mode:** a QSO in any mode but CW is rejected when the log loads, "This
+  mode is not used in this contest" (`LogProcessor.MarkCWOpenMode()`, new
+  `RejectReason.InvalidMode`, added at the end of the enum).
+- In the reject report, a CW Open dupe now shows only the QSO that counts
+  ("First match") and the dupe ("Duplicate match"). The HQP report is
+  unchanged.
+
+Tested on the 282 logs of 2026 CW Open Session 3, compared with the code
+before the change: 107 dupes in 63 logs now score zero (43 logs lose 1 QSO,
+the most is 7). No multiplier changes, no log goes up, and every other
+reject is the same. Session 3 has no QSOs off the six bands or in another
+mode.
+
+The rules also say the contest is on one day, and the analyzer checks only
+the time; that, and the other differences, are in section 9 of the CW Open
+log checking document.
 
 ### Sent name must not change during a session (2026-12-07)
 
@@ -714,7 +758,8 @@ another reject reason keeps it.
 - **Band** (rule 2): only 10, 15, 20, 40, 80 and 160 m count. Anything else,
   including a frequency the app can't place on a band, is rejected with
   "This band is not used in this contest". Checked when the log loads
-  (`LogProcessor.MarkHQPBand()`).
+  (`LogProcessor.MarkContestBand()`, used by the CW Open too since
+  2026-12-11).
 - **Contest period** (rule 1): 36 hours, 1600 UTC Saturday to 0359 UTC
   Monday. A QSO outside it, or with a date or time that can't be read, is
   rejected with "The QSO is outside the contest period". Checked when

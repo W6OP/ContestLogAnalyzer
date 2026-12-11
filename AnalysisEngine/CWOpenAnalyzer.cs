@@ -18,6 +18,42 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// CW Open rules: a station may be worked once per band in each session.
+        /// A dupe on the same band counts zero points, with no penalty, and stays
+        /// in the log. Runs after every log has been matched, so only QSOs that
+        /// still count are compared: the first of them with a call on a band, by
+        /// date and time, counts and later ones are dupes. A QSO that was rejected
+        /// (for example one the other station never logged, worked again a minute
+        /// later) doesn't make the next one a dupe. X-QSOs never count, so they are
+        /// never compared. Dupes take part in matching like any other QSO, so the
+        /// other station's QSOs are still checked against them.
+        /// </summary>
+        /// <param name="qsoList">one log's QSOs</param>
+        internal void MarkDuplicates(List<QSO> qsoList)
+        {
+            // OrderBy is stable, so QSOs in the same minute keep their order in the file
+            var groups = qsoList
+                .Where(q => q.CountsForScore)
+                .OrderBy(q => q.QSODateTime)
+                .GroupBy(q => (q.ContactCall, q.Band));
+
+            foreach (var group in groups)
+            {
+                QSO first = group.First();
+
+                foreach (QSO dupe in group.Skip(1))
+                {
+                    first.QSOHasDupes = true;
+
+                    // the reject report lists the QSO that counts with each dupe
+                    dupe.FirstMatchingQSO = first;
+                    dupe.HasBeenMatched = true;
+                    dupe.IsDuplicateMatch = true;
+                }
+            }
+        }
+
+        /// <summary>
         /// CWOpen
         /// See if the contact name is incorrect. Sometimes a person
         /// will send different names on different QSOS. Find out what

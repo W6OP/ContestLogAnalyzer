@@ -57,7 +57,9 @@ namespace W6OP.ContestLogAnalyzer
         [Description("Not in log: the other station sent a log and this QSO is not in it")]
         NotInLog,
         [Description("No state or province found for the grid: not on QRZ.com with one, and no log from the station")]
-        NoStateForGrid
+        NoStateForGrid,
+        [Description("This mode is not used in this contest")]
+        InvalidMode
     }
 
     public enum QSOStatus

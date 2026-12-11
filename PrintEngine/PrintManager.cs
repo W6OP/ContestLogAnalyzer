@@ -609,19 +609,24 @@ namespace W6OP.PrintEngine
 
             QSO matchingQSO = qso.MatchingQSO;
 
-            switch (ActiveContest)
+            // a CW Open dupe's match is the other station's QSO, or none; the report
+            // shows the QSO that counts ("First match") and the dupe instead
+            if (ActiveContest != ContestName.CW_OPEN)
             {
-                case ContestName.CW_OPEN:
-                    message = "QSO: " + "\t" + matchingQSO.Frequency + "\t" + matchingQSO.Mode + "\t" + matchingQSO.QsoDate + "\t" + matchingQSO.QsoTime + "\t" + matchingQSO.OperatorCall + "\t" + matchingQSO.SentSerialNumber.ToString() + "\t" +
-                   matchingQSO.OperatorName + "\t" + matchingQSO.ContactCall + "\t" + matchingQSO.ReceivedSerialNumber.ToString() + "\t" + matchingQSO.ContactName;
-                    break;
-                case ContestName.HQP:
-                    message = "QSO: " + "\t" + matchingQSO.Frequency + "\t" + matchingQSO.Mode + "\t" + matchingQSO.QsoDate + "\t" + matchingQSO.QsoTime + "\t" + matchingQSO.OperatorCall + "\t" + matchingQSO.SentSerialNumber.ToString() + "\t" +
-                    matchingQSO.OperatorEntity + "\t" + matchingQSO.ContactCall + "\t" + matchingQSO.ReceivedSerialNumber.ToString() + "\t" + matchingQSO.ContactEntity;
-                    break;
-            }
+                switch (ActiveContest)
+                {
+                    case ContestName.CW_OPEN:
+                        message = "QSO: " + "\t" + matchingQSO.Frequency + "\t" + matchingQSO.Mode + "\t" + matchingQSO.QsoDate + "\t" + matchingQSO.QsoTime + "\t" + matchingQSO.OperatorCall + "\t" + matchingQSO.SentSerialNumber.ToString() + "\t" +
+                       matchingQSO.OperatorName + "\t" + matchingQSO.ContactCall + "\t" + matchingQSO.ReceivedSerialNumber.ToString() + "\t" + matchingQSO.ContactName;
+                        break;
+                    case ContestName.HQP:
+                        message = "QSO: " + "\t" + matchingQSO.Frequency + "\t" + matchingQSO.Mode + "\t" + matchingQSO.QsoDate + "\t" + matchingQSO.QsoTime + "\t" + matchingQSO.OperatorCall + "\t" + matchingQSO.SentSerialNumber.ToString() + "\t" +
+                        matchingQSO.OperatorEntity + "\t" + matchingQSO.ContactCall + "\t" + matchingQSO.ReceivedSerialNumber.ToString() + "\t" + matchingQSO.ContactEntity;
+                        break;
+                }
 
-            sw.WriteLine(message);
+                sw.WriteLine(message);
+            }
 
             matchingQSO = qso.FirstMatchingQSO;
             sw.WriteLine("First match:");

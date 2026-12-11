@@ -194,6 +194,18 @@ namespace W6OP.ContestLogAnalyzer
                     }
                 }
 
+                if (ActiveContest == ContestName.CW_OPEN)
+                {
+                    // matching a QSO can reject a QSO in the other station's log, so
+                    // dupes are marked once every log has been matched
+                    foreach (ContestLog contestLog in contestLogList)
+                    {
+                        if (!contestLog.IsCheckLog && contestLog.IsValidLog)
+                        {
+                            cwOpenAnalyzer.MarkDuplicates(contestLog.QSOCollection);
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
