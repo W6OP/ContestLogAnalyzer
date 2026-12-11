@@ -105,6 +105,7 @@ static class MakeWhatsNew
 
         H1("Window and installation");
         Bullet("**New look**, sized to fit a laptop screen.");
+        Bullet("**Its own icon**, a log page written in Morse code with a check, in the taskbar, the Start menu and Apps & features. Added in 3.0.1.");
         Bullet("**Sharp on high-resolution screens.** The window scales correctly on high-DPI displays and when moved between monitors.");
         Bullet("**Remembers the window size and position** between runs.");
         Bullet("**Settings kept on update.** The output folders and other settings carry over when a new version is installed.");
