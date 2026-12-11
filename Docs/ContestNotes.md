@@ -508,7 +508,8 @@ before loading them.
 Don't edit the .docx files in Word: the next run would overwrite the change.
 
 To change a document, edit the `Content()` method of its generator, build the
-solution in Visual Studio, then run `Docs\Generators\MakeDocs.ps1`. It builds
+solution in Visual Studio, then run `Docs\Generators\MakeDocs.ps1` (see "The app
+icon" for how to run a script here). It builds
 the generators against the Open XML libraries in `ContestLogAnalyzer\bin\Debug`,
 writes all three documents into Docs and checks each with the Open XML
 validator ("valid" means Word will open it). `-OutFolder` writes them somewhere
@@ -516,6 +517,30 @@ else to compare first.
 
 When the analyzer's checks or scoring change, update the log checking
 document for that contest and, for something a user would notice, What's new.
+
+## The app icon (2026-12-11, version 3.0.1)
+
+The icon is a log page whose lines are Morse code, with an orange check, on a
+navy rounded square. It was chosen over a radio wave in a magnifier, an
+antenna tower and a plain page under a magnifier, because Morse says ham
+radio at a glance and suits the CW Open.
+
+- `ContestLogAnalyzer\AppIcon.ico` is the icon, with eight sizes from 16 to
+  256 pixels. The 256 image is a PNG; the others are bitmaps, because .NET
+  Framework's `Icon` class doesn't read PNG images (it ignores the 256 one).
+- `ContestLogAnalyzer\Icon\MakeIcon.cs` draws it and `MakeIcon.ps1` rebuilds
+  the .ico. `AppIcon.svg` holds the same design and `AppIcon-256.png` is a
+  preview. Change the drawing in `MakeIcon.cs` and the SVG together. At 24
+  pixels and below the check is drawn bolder with a thinner navy edge, or the
+  orange disappears in the title bar.
+- Where it is set: `<ApplicationIcon>` in the project (the exe, so Explorer
+  and the Start menu shortcut), `Program.AppIcon` on every window, and
+  `ARPPRODUCTICON` in `Product.wxs` (Apps & features). A new window needs
+  `Icon = Program.AppIcon;`, or it shows the Windows Forms default.
+
+PowerShell scripts are blocked on this machine by default, so run the two
+scripts as `powershell -ExecutionPolicy Bypass -File .\MakeIcon.ps1` (and the
+same for `MakeDocs.ps1`); that allows them for the one run only.
 
 ## Questions for the CW Open organizer
 
