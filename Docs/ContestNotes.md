@@ -542,6 +542,36 @@ PowerShell scripts are blocked on this machine by default, so run the two
 scripts as `powershell -ExecutionPolicy Bypass -File .\MakeIcon.ps1` (and the
 same for `MakeDocs.ps1`); that allows them for the one run only.
 
+## Releases (2026-12-11)
+
+**3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
+`version-3.0.0`. It was never published. **3.0.1** adds the app icon; it is
+tagged `v3.0.1` and published as the Latest release on GitHub, with the
+installer and What's new attached. Work now goes on `main`; `version-3.0.0`
+is left where it was.
+
+To make a release:
+
+1. Set the version in the six `AssemblyInfo.cs` files at 3.x (AnalysisEngine,
+   Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
+   and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
+   keeps the same upgrade code, so it replaces any earlier version.
+2. Commit, push and tag it (`git tag -a v3.0.2 -m "Contest Log Analyzer 3.0.2"`,
+   then push the tag).
+3. Build the solution in Release. The installer project copies
+   `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
+   `Setup` is ignored by git: installers go on GitHub, not in the repository.
+   (The 2.x installers were committed there; they stay in the 2.x tags.)
+4. Create the GitHub release from the tag and attach the msi. With `gh`:
+   `gh release create v3.0.2 --verify-tag --latest --title "Contest Log Analyzer 3.0.2" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   GitHub doesn't allow apostrophes or spaces in file names: it changes
+   `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
+   release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
+
+The 2.x releases also carried the year's Hawai'i calls list (`2025_HiCalls.csv`
+with 2.8.8.1). 3.0.1 doesn't: the 2026 list is for the 2026 logs, and the 2027
+list doesn't exist yet. Add it to a release if HQP users need it.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
