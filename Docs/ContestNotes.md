@@ -583,6 +583,31 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
     no `NAME:` has nothing to check its sent name against, which is a reason
     to hold it.
 
+Questions 11 to 14 came from reading the CW Open matching and scoring code
+for the CW Open log checking document (2026-12-11). They are questions 1 to
+4 in that document.
+
+11. **QSOs not in the other station's log. (2026-12-11)** When the other
+    station sent a log and the QSO can't be found in it at all, even after
+    the widened searches and the busted-call check, the QSO is left
+    unmatched and still counts (`LogAnalyzer.LastChanceMatch()` does
+    nothing when it finds no match). The HQP rejects such a QSO as not in
+    log. Should the CW Open reject it too?
+12. **Dupes. (2026-12-11)** There is no dupe check. A second QSO with the
+    same station counts again, on the same band or not; the call is a
+    multiplier only once (`ScoreCWOpen.MarkMultipliers()`). Is a station
+    worked once per session, once per band, or as often as you like?
+13. **Unique calls. (2026-12-11)** A call that can't be checked against
+    another log (it is in no other log, or the station sent no log) is
+    accepted as a unique call unless it is on the bad call list. Is that
+    how the organizer wants unique calls scored?
+14. **Name ties. (2026-12-11)** The right name for a call is the one heard
+    most often across all logs, counting every QSO: the station's own sent
+    names and the names others copied (`CWOpenAnalyzer.MarkIncorrectContactNames()`).
+    When two names are tied, the name counted most recently wins, so the
+    choice follows no rule. Should a QSO with a tied name be accepted, or
+    listed for the organizer to look at?
+
 ## CW Open
 
 ### Sent name must not change during a session (2026-12-07)
