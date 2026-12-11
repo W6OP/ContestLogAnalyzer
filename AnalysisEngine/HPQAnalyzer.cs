@@ -493,12 +493,11 @@ namespace W6OP.ContestLogAnalyzer
                 {
                     if (qso.Status == QSOStatus.ValidQSO)
                     {
-                        qso.HasBeenMatched = true;
-                        qso.MatchingQSO = matchList[0];
+                        // qso is the first of the dupes (the later ones are no longer
+                        // valid). It is not marked as matched: it must still be checked
+                        // against the other station's log, or a QSO that isn't in that
+                        // log counts (K5QQ with WH6EY in 2026).
                         qso.QSOHasDupes = true;
-
-                        matchList[0].HasBeenMatched = true;
-                        matchList[0].MatchingQSO = qso;
 
                        // Console.WriteLine("Match: " + matchList[0].ContactCall + " " + matchList[0].Band + " " + matchList[0].Mode + " " + matchList[0].QsoID);
 

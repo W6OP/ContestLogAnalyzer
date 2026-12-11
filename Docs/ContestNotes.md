@@ -839,7 +839,7 @@ name: 219 logs gave 219 reports.
 
 ### Compared with the official 2026 results (2026-12-08)
 
-The official 2026 scoring (`Documents\HQP_Scoring_2026\HQP_2026`, run
+The official 2026 scoring (`Documents\HQP_2026`, run
 2026-09-10 with the 2.x version) differs from the current code on 114 of 218
 scores. Most of the difference is in the contact entity check.
 
@@ -1059,6 +1059,25 @@ Mult Map names only, the dupe and location changes) take effect from 2027.
 The 2026 logs and the official 2026 results stay as test data only: when
 this version scores them, the 11 Hawai'i logs are one multiplier lower than
 the official results because of the rule change, not a fault.
+
+### Dupes: the first QSO is still checked against the other log (2026-12-11)
+
+`HPQAnalyzer.MarkDuplicates()` marks dupes before matching. It used to mark
+the first QSO of each set of dupes as already matched, so that QSO was never
+compared with the other station's log. In 2026, K5QQ's logging program wrote
+every QSO into the log twice; its 15 m QSO with WH6EY at 1917 isn't in
+WH6EY's log, but counted. The first QSO is now matched like any other, and
+that QSO is rejected as not in log. K5QQ goes from 84 to 72, one more
+difference from the official 2026 result (84, which has the same fault).
+Every other 2026 score is unchanged; JA6GCE's reject report now also shows a
+busted-call guess (AH6TU --> KH6TU) for a QSO it already lost.
+
+The HQP still picks dupes before matching, unlike the CW Open (see "Dupes,
+bands and mode follow the published rules"). Picking them after matching was
+tried on the 2026 logs: it didn't help any log, and it cost N6GEO a QSO and a
+multiplier. AH7RF's second 20 m QSO with N6GEO, a dupe, was matched against
+N6GEO's 15 m QSO and N6GEO was blamed for the wrong band, although AH7RF had
+also logged that QSO on 15 m.
 
 ### Still waiting on the HQP manager (as of 2026-12-08)
 
