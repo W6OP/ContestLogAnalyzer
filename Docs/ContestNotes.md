@@ -545,10 +545,18 @@ same for `MakeDocs.ps1`); that allows them for the one run only.
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
-`version-3.0.0`. It was never published. **3.0.1** adds the app icon; it is
-tagged `v3.0.1` and published as the Latest release on GitHub, with the
-installer and What's new attached. Work now goes on `main`; `version-3.0.0`
-is left where it was.
+`version-3.0.0`. It was never published. Work now goes on `main`;
+`version-3.0.0` is left where it was. Two releases followed the same day:
+
+- **3.0.1** adds the app icon. Published on GitHub with the installer and
+  What's new attached.
+- **3.0.2** completes the installer's license. The 3.0.1 installer still shows
+  the old one, an unfinished template naming Cordell software. Published as
+  the Latest release, with the same two files. Nothing else changed.
+
+Each published installer keeps its version: a change to what the installer
+contains, even the license, gets a new version and release rather than a
+replaced msi, so two different installers never share a version number.
 
 To make a release:
 
@@ -556,14 +564,14 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.2 -m "Contest Log Analyzer 3.0.2"`,
+2. Commit, push and tag it (`git tag -a v3.0.3 -m "Contest Log Analyzer 3.0.3"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
    `Setup` is ignored by git: installers go on GitHub, not in the repository.
    (The 2.x installers were committed there; they stay in the 2.x tags.)
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.2 --verify-tag --latest --title "Contest Log Analyzer 3.0.2" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.3 --verify-tag --latest --title "Contest Log Analyzer 3.0.3" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
