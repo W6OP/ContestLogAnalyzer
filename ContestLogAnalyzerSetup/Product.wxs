@@ -10,8 +10,9 @@
     <Launch Condition="Privileged" Message="You need to be an administrator to install this product." />
     <MediaTemplate EmbedCab="yes" />
 
-    <!--<Icon Id="ProductIcon" SourceFile="C:\Users\pbourget\Documents\Visual Studio Projects\Ham Radio\DXAConsole\DXAConsole\Images\DXAConsole.ico"/>-->
-    <!--<Property Id="ARPPRODUCTICON" Value="ProductIcon"/>-->
+    <!-- the icon shown in Apps & features -->
+    <Icon Id="ProductIcon" SourceFile="$(var.ContestLogAnalyzer.ProjectDir)AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
     <Property Id="ARPHELPLINK" Value="http://w6op.com" />
     <ui:WixUI Id="WixUI_Mondo" />
     <UIRef Id="WixUI_ErrorProgressText" />

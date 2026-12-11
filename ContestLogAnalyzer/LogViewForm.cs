@@ -19,6 +19,7 @@ namespace W6OP.ContestLogAnalyzer
             _ContestLog = contestLog;
 
             InitializeComponent();
+            Icon = Program.AppIcon;
         }
 
         /// <summary>

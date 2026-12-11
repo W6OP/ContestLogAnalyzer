@@ -14,6 +14,7 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <TargetFrameworkProfile />
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>x86</PlatformTarget>
@@ -192,6 +193,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="EmbedCountryPrefixes.txt" />
+    <EmbeddedResource Include="AppIcon.ico" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="EmbedStatePrefixes.txt" />

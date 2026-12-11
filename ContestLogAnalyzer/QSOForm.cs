@@ -17,11 +17,13 @@ namespace W6OP.ContestLogAnalyzer
         public QSOForm()
         {
             InitializeComponent();
+            Icon = Program.AppIcon;
         }
 
         public QSOForm(List<ContestLog> logList)
         {
             InitializeComponent();
+            Icon = Program.AppIcon;
 
             // TODO: Complete member initialization
             this.logList = logList;

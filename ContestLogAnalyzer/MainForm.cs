@@ -148,6 +148,7 @@ namespace W6OP.ContestLogAnalyzer
         public MainForm(string startupFolder)
         {
             InitializeComponent();
+            Icon = Program.AppIcon;
 
             StartupFolder = startupFolder;
 

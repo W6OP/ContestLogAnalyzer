@@ -59,6 +59,7 @@ namespace W6OP.ContestLogAnalyzer
             SuspendLayout();
 
             Text = title;
+            Icon = Program.AppIcon;
             Font = new Font("Segoe UI", 9F);
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.Sizable;

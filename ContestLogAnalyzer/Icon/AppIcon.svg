@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- Contest Log Analyzer icon: a log page whose lines are Morse code, checked.
+       MakeIcon.cs draws the same shapes to build AppIcon.ico. -->
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="#0B2545"/>
+  <rect x="13" y="9" width="32" height="42" rx="3" fill="#F8FAFC"/>
+  <g fill="#1D4ED8">
+    <rect x="17" y="15.5" width="9" height="4" rx="2"/><circle cx="30" cy="17.5" r="2"/><rect x="34" y="15.5" width="7" height="4" rx="2"/>
+    <circle cx="19" cy="25.5" r="2"/><circle cx="25" cy="25.5" r="2"/><rect x="29" y="23.5" width="12" height="4" rx="2"/>
+    <rect x="17" y="31.5" width="9" height="4" rx="2"/><rect x="29" y="31.5" width="9" height="4" rx="2"/>
+    <circle cx="19" cy="41.5" r="2"/><circle cx="25" cy="41.5" r="2"/>
+  </g>
+  <path d="M31 44 L39 52 L54 35" fill="none" stroke="#0B2545" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M31 44 L39 52 L54 35" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

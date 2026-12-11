@@ -50,6 +50,7 @@ namespace W6OP.ContestLogAnalyzer
             SuspendLayout();
 
             Text = "QRZ.com";
+            Icon = Program.AppIcon;
             Font = new Font("Segoe UI", 9F);
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog;
