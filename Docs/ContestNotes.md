@@ -283,7 +283,8 @@ same for both contests. The PDFs were compared by size only.
 The **Pre-analysis report** button in Tools writes
 `Unique_Call_Names_<session>.xlsx` (CW Open) or `Unique_Calls_Entities_.xlsx`
 (Hawaii) to the Report folder. Before analysis it covers the included logs. It
-uses what each station copied for the other station (contact call and name),
+uses what each station copied for the other station (contact call, and the
+name in the CW Open or the district, state, province or DX in the HQP),
 X-QSOs included:
 
 - **Unique Call Name Pairs:** every distinct call and copied name, sorted by call.
@@ -302,6 +303,15 @@ Code: `PrintManager.PrintPreAnalysisReport()` (PrintEngine).
 - **Speed.** The counts searched all 37,828 QSOs twice for every pair. They
   are now counted in one pass: about 4 s down to about 0.55 s for Session 3.
   Every other row and count is the same as before.
+
+### HQP entity fix (2026-12-11, 3.0.4)
+
+The report always read `ContactName`, which the HQP leaves empty (it keeps
+the received district, state or province in `ContactEntity`), so the HQP
+workbook had a blank Entity column and only the total for each call. It now
+reads the entity for the HQP. The CW Open workbook is unchanged. On the 2026
+HQP logs it shows, for example, KH6HAM logged as MAU 49 times and HI twice:
+useful when building the next year's Hawaii call list.
 
 ## Bad call list and Hawaii call list
 
@@ -546,18 +556,24 @@ same for `MakeDocs.ps1`); that allows them for the one run only.
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
 `version-3.0.0`. It was never published. Work now goes on `main`;
-`version-3.0.0` is left where it was. Three releases followed the same day:
+`version-3.0.0` is left where it was. Four releases followed the same day:
 
-- **3.0.1** adds the app icon. Published on GitHub with the installer and
-  What's new attached.
-- **3.0.2** completes the installer's license. The 3.0.1 installer still shows
-  the old one, an unfinished template naming Cordell software. Published
-  with the same two files. Nothing else changed.
+- **3.0.1** adds the app icon.
+- **3.0.2** completes the installer's license. The 3.0.1 installer still showed
+  the old one, an unfinished template naming Cordell software.
 - **3.0.3** writes the PDF score sheets with PDFsharp-MigraDoc 6.2.4 instead
   of iText, so the app has no AGPL code (see "PDF score sheets" below).
-  Published as the Latest release, with the same two files. Scores, reports
-  and CSV files on the 2026 HQP and CW Open Session 3 logs are unchanged; the
-  installer is 3.3 MB instead of 3.9 MB.
+  Scores, reports and CSV files on the 2026 HQP and CW Open Session 3 logs
+  are unchanged; the installer is 3.3 MB instead of 3.9 MB.
+- **3.0.4** fixes the HQP pre-analysis report, whose Entity column was empty
+  (see "Pre-analysis report" below), and removes the unused
+  `RefineHQPEntities` method. Scores are unchanged.
+
+Each was published on GitHub with the installer and What's new attached.
+**3.0.4 is the Latest release, and only 3.0.3 and 3.0.4 are kept** (with the
+old 2.8.8.1): the 3.0.1 and 3.0.2 releases were deleted because they have
+bugs that later versions fix. Their tags remain. When a new release
+supersedes one, delete the older one's release on GitHub but keep its tag.
 
 Each published installer keeps its version: a change to what the installer
 contains, even the license, gets a new version and release rather than a
@@ -569,14 +585,14 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.4 -m "Contest Log Analyzer 3.0.4"`,
+2. Commit, push and tag it (`git tag -a v3.0.5 -m "Contest Log Analyzer 3.0.5"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
    `Setup` is ignored by git: installers go on GitHub, not in the repository.
    (The 2.x installers were committed there; they stay in the 2.x tags.)
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.4 --verify-tag --latest --title "Contest Log Analyzer 3.0.4" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.5 --verify-tag --latest --title "Contest Log Analyzer 3.0.5" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
