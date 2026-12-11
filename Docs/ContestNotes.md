@@ -500,6 +500,23 @@ the folder holding them and look for `OneDrive` in the path. If they are
 online-only, right-click the folder and choose "Always keep on this device"
 before loading them.
 
+## The Word documents in Docs (2026-12-11)
+
+`HQP log checking.docx`, `CW Open log checking.docx` and `What's new in
+3.0.docx` are written by programs in `Docs\Generators`, one per document
+(`MakeHQPLogChecking.cs`, `MakeCWOpenLogChecking.cs`, `MakeWhatsNew.cs`).
+Don't edit the .docx files in Word: the next run would overwrite the change.
+
+To change a document, edit the `Content()` method of its generator, build the
+solution in Visual Studio, then run `Docs\Generators\MakeDocs.ps1`. It builds
+the generators against the Open XML libraries in `ContestLogAnalyzer\bin\Debug`,
+writes all three documents into Docs and checks each with the Open XML
+validator ("valid" means Word will open it). `-OutFolder` writes them somewhere
+else to compare first.
+
+When the analyzer's checks or scoring change, update the log checking
+document for that contest and, for something a user would notice, What's new.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
