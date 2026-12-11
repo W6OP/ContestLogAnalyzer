@@ -1,4 +1,4 @@
-﻿<?define ProductVersion = "3.0.2"?>
+﻿<?define ProductVersion = "3.0.3"?>
 <?define DeployDir = "$(sys.SOURCEFILEDIR)..\Deploy\"?>
 <?define ProductUpgradeCode = "e7d24a3a-1258-402f-8cbc-8a4a603f6542"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
