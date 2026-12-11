@@ -38,6 +38,11 @@ folder next to Working, in the contest's output folder
 CW Open), and checks the log again. **Cancel** saves nothing; closing
 the window with changes asks whether to save them.
 
+**Find**, above the log, locates text in a long log, ignoring case. It goes
+to the first match as you type and shows which match is selected (for
+example 3 of 12); **Previous** and **Next**, or Enter, step through the
+matches and wrap around. Finding doesn't count as a change.
+
 The first version (2026-12-10) opened the log in Notepad and watched the
 Corrected folder for the save. The Windows 11 Notepad doesn't ask to save
 when a tab is closed: it keeps the unsaved text in its own session, so a
@@ -112,7 +117,7 @@ A valid `CATEGORY-ASSISTED:` value is `ASSISTED` or `NON-ASSISTED`. A valid
 
 A log that needs review is copied to the Review folder with a `.txt` file
 listing the problems, and analysis waits until it is unchecked or corrected
-and reloaded.
+in the log editor (see "Correcting a log on Log status").
 
 A missing or empty `NAME:` never holds up analysis, in either contest: it is
 only a note on Log status (`ContestLog.HeaderNotes`, which `NeedsReview`
@@ -571,8 +576,8 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
 
     The other choice is to treat it like an invalid header value: the log
     needs review (shown in red), a copy and a `.txt` go to the Review folder,
-    and analysis waits until the log is unchecked, or corrected and
-    reloaded. Should a missing name hold up analysis that way? (Only for CW
+    and analysis waits until the log is unchecked or corrected in the log
+    editor. Should a missing name hold up analysis that way? (Only for CW
     Open: in the Hawaii QSO Party the name isn't used, and the note stays
     for information only.) If the rule in question 8 is adopted, a log with
     no `NAME:` has nothing to check its sent name against, which is a reason
@@ -605,7 +610,7 @@ How the app applies it:
   names>. Copy placed in Review`. The Review folder gets a copy of the log and a
   `<log>.txt` file listing the QSOs that sent a different name.
 - Analysis cannot start while such a log is checked (2026-12-08). The contest
-  manager unchecks it, or corrects it and reloads.
+  manager unchecks it, or corrects it in the log editor.
 
 Code: `LogProcessor.CheckSentNameConsistency()` (AnalysisEngine),
 `ContestLog.NeedsReview` (Cabrillo), `MainForm.SentNameNote()` and
@@ -968,9 +973,10 @@ station gets one multiplier or both.
   As with a CW Open log whose sent name changes, the log loads, Log status
   says `Sends more than one location: most QSOs sent <entity>, <n> QSOs sent
   <others>. Copy placed in Review`, the Review folder gets a copy and a
-  `.txt` listing those QSOs, and analysis waits until the log is unchecked or
-  split and reloaded. No 2026 log sends more than one; the AH7RF test copy
-  that moves to KON is flagged.
+  `.txt` listing those QSOs, and analysis waits until the log is unchecked,
+  corrected in the log editor (a few mistyped QSOs) or split and reloaded.
+  No 2026 log sends more than one; the AH7RF test copy that moves to KON is
+  flagged.
 
 Results on the 2026 logs: only the 12 logs above change score. CW Open is not
 affected.
