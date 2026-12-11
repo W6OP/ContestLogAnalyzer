@@ -41,6 +41,7 @@ Cabrillo/obj/Debug/DesignTimeResolveAssemblyReferencesInput.cache
 
 # Build output copied by ContestLogAnalyzer post-build (recreated on every build)
 /Deploy/
+/Setup/
 
 # Build output
 [Bb]in/
