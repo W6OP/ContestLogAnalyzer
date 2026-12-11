@@ -32,7 +32,8 @@
     <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
     <IntermediateOutputPath>obj\$(Platform)\$(Configuration)\</IntermediateOutputPath>
   </PropertyGroup>
+  <!-- copy the installer into the Setup folder at the top of the repository -->
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="copy &quot;$(TargetDir)$(TargetName).msi&quot; ..\..\..\Setup" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).msi" DestinationFolder="$(MSBuildProjectDirectory)\..\Setup\" />
   </Target>
 </Project>
