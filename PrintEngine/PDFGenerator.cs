@@ -1,11 +1,6 @@
-﻿using iText.IO.Font;
-using iText.IO.Font.Constants;
-using iText.Kernel.Colors;
-using iText.Kernel.Font;
-using iText.Kernel.Pdf;
-using iText.Layout;
-using iText.Layout.Element;
-using iText.Layout.Properties;
+using MigraDoc.DocumentObjectModel;
+using MigraDoc.DocumentObjectModel.Tables;
+using MigraDoc.Rendering;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,6 +9,10 @@ using W6OP.ContestLogAnalyzer;
 
 namespace W6OP.PrintEngine
 {
+    /// <summary>
+    /// Writes the PDF score sheets with PDFsharp and MigraDoc. They are pinned at
+    /// 6.2.4, the last MIT version: 6.5.0 and later are AGPL. Don't update them.
+    /// </summary>
     public class PDFGenerator
     {
         private string ContestDescription { get; set; }
@@ -43,161 +42,155 @@ namespace W6OP.PrintEngine
         }
 
         /// <summary>
-        /// 
+        /// The CW Open score sheet: one row per log, highest score first.
         /// </summary>
         /// <param name="contestLogs"></param>
         public void PrintCWOpenPdfScoreSheet(List<ContestLog> contestLogs)
         {
-            string reportFileName = null;
-            string fileName = null;
-            string session = null;
             string year = ContestYear.ToString();
-            string message = null;
-            ContestLog contestlog;
-            string assisted = null;
-            List<QSO> validQsoList;
 
-            // sort ascending by score
+            // sort descending by score
             contestLogs = contestLogs.OrderByDescending(o => (int)o.ActualScore).ToList();
 
-            session = contestLogs[0].Session.ToString();
-            message = year + Message + session;
-            fileName = year + ContestDescription + session + ".pdf";
-            reportFileName = Path.Combine(ScoreFolder, fileName);
+            string session = contestLogs[0].Session.ToString();
+            string title = year + Message + session;
+            string fileName = year + ContestDescription + session + ".pdf";
 
-            if (File.Exists(reportFileName))
+            string[] headings = { "Call", "Operator", "Station", "Name", "QSOs", "Mults", "Score", "Power", "Assisted" };
+
+            var rows = new List<string[]>();
+            foreach (ContestLog contestlog in contestLogs.Where(c => c != null))
             {
-                File.Delete(reportFileName);
+                // only count valid QSOs
+                int validQsos = contestlog.QSOCollection.Count(q => q.CountsForScore);
+                string assisted = contestlog.LogHeader.Assisted == CategoryAssisted.Assisted ? "Y" : "N";
+
+                rows.Add(new[]
+                {
+                    contestlog.LogOwner,
+                    contestlog.Operator,
+                    contestlog.Station,
+                    contestlog.OperatorName,
+                    validQsos.ToString(),
+                    contestlog.CWOpenTotalMultipliers.ToString(),
+                    contestlog.ActualScore.ToString(),
+                    contestlog.LogHeader.Power.ToString(),
+                    assisted
+                });
             }
 
-            Document document = new Document(new PdfDocument(new PdfWriter(reportFileName)));
-
-            Paragraph header = new Paragraph(message)
-                .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA))
-                .SetFontSize(14)
-                .SetTextAlignment(TextAlignment.CENTER)
-                .SetBackgroundColor(ColorConstants.LIGHT_GRAY);
-
-            document.Add(header);
-
-            Table table = new Table(UnitValue.CreatePercentArray(9)).UseAllAvailableWidth();
-
-            table.AddHeaderCell("Call");
-            table.AddHeaderCell("Operator");
-            table.AddHeaderCell("Station");
-            table.AddHeaderCell("Name");
-            table.AddHeaderCell("QSOs");
-            table.AddHeaderCell("Mults");
-            table.AddHeaderCell("Score");
-            table.AddHeaderCell("Power");
-            table.AddHeaderCell("Assisted");
-
-            for (int i = 0; i < contestLogs.Count; i++)
-            {
-                contestlog = contestLogs[i];
-                assisted = "N";
-
-                if (contestlog.LogHeader.Assisted == CategoryAssisted.Assisted)
-                {
-                    assisted = "Y";
-                }
-
-                if (contestlog != null)
-                {
-                    // only look at valid QSOs
-                    validQsoList = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
-                    table.AddCell(contestlog.LogOwner).SetFontSize(10);
-                    table.AddCell(contestlog.Operator).SetFontSize(10);
-                    table.AddCell(contestlog.Station).SetFontSize(10);
-                    table.AddCell(contestlog.OperatorName).SetFontSize(10);
-                    table.AddCell(validQsoList.Count.ToString()).SetFontSize(10);
-                    table.AddCell(contestlog.CWOpenTotalMultipliers.ToString()).SetFontSize(10);
-                    table.AddCell(contestlog.ActualScore.ToString()).SetFontSize(10);
-                    table.AddCell(contestlog.LogHeader.Power.ToString()).SetFontSize(10);
-                    table.AddCell(assisted).SetFontSize(10);
-                }
-            }
-
-            document.Add(table);
-
-            document.Close();
+            WriteScoreSheet(Path.Combine(ScoreFolder, fileName), title, 14, 10, headings, rows);
         }
 
         /// <summary>
-        /// 
+        /// The HQP score sheet: one row per log, highest score first.
         /// </summary>
         /// <param name="contestLogs"></param>
         public void PrintHQPPdfScoreSheet(List<ContestLog> contestLogs)
         {
-            string reportFileName = null;
-            string fileName = null;
-            string session = null;
             string year = ContestYear.ToString();
-            string message = null;
-            int columnFontSize = 9;
-            ContestLog contestlog;
-            List<QSO> validQsoList;
+            const double fontSize = 9;
 
-            // sort ascending by score
+            // sort descending by score
             contestLogs = contestLogs.OrderByDescending(o => (int)o.ActualScore).ToList();
 
-            message = year + Message;
-            session = contestLogs[0].Session.ToString();
-            fileName = year + ContestDescription + ".pdf"; // later convert to PDF
-            reportFileName = Path.Combine(ScoreFolder, fileName);
+            string title = year + Message;
+            string fileName = year + ContestDescription + ".pdf";
 
-            if (File.Exists(reportFileName))
+            string[] headings = { "Call", "Operator", "Station", "Entity", "QSOs", "Mults", "Points", "Score", "Category" };
+
+            var rows = new List<string[]>();
+            foreach (ContestLog contestlog in contestLogs.Where(c => c != null))
             {
-                File.Delete(reportFileName);
-            }
+                // only count valid QSOs
+                int validQsos = contestlog.QSOCollection.Count(q => q.CountsForScore);
+                string operatorCategory = Utility.GetDescription(contestlog.LogHeader.OperatorCategory);
+                string operatorPower = Utility.GetDescription(contestlog.LogHeader.Power);
 
-            Document document = new Document(new PdfDocument(new PdfWriter(reportFileName)));
-
-            Paragraph header = new Paragraph(message)
-               .SetFont(PdfFontFactory.CreateFont(StandardFonts.HELVETICA))
-               .SetFontSize(columnFontSize)
-               .SetTextAlignment(TextAlignment.CENTER)
-               .SetBackgroundColor(ColorConstants.LIGHT_GRAY);
-            
-            document.Add(header);
-
-            Table table = new Table(UnitValue.CreatePercentArray(9)).UseAllAvailableWidth();
-
-            table.AddHeaderCell("Call");
-            table.AddHeaderCell("Operator");
-            table.AddHeaderCell("Station");
-            table.AddHeaderCell("Entity");
-            table.AddHeaderCell("QSOs");
-            table.AddHeaderCell("Mults");
-            table.AddHeaderCell("Points");
-            table.AddHeaderCell("Score");
-            table.AddHeaderCell("Category");
-
-            for (int i = 0; i < contestLogs.Count; i++)
-            {
-                contestlog = contestLogs[i];
-                if (contestlog != null)
+                rows.Add(new[]
                 {
-                    // only look at valid QSOs
-                    validQsoList = contestlog.QSOCollection.Where(q => q.CountsForScore).ToList();
-                    table.AddCell(contestlog.LogOwner).SetFontSize(columnFontSize);
-                    table.AddCell(contestlog.Operator).SetFontSize(columnFontSize);
-                    table.AddCell(contestlog.Station).SetFontSize(columnFontSize);
-                    table.AddCell(contestlog.QSOCollection[0].OperatorEntity).SetFontSize(columnFontSize);
-                    table.AddCell(validQsoList.Count.ToString()).SetFontSize(columnFontSize);
-                    table.AddCell(contestlog.HQPTotalMultipliers.ToString()).SetFontSize(columnFontSize);
-                    table.AddCell(contestlog.TotalPoints.ToString()).SetFontSize(columnFontSize);
-                    table.AddCell(contestlog.ActualScore.ToString()).SetFontSize(columnFontSize);
-
-                    string operatorCategory = Utility.GetDescription(contestlog.LogHeader.OperatorCategory);
-                    string operatorPower = Utility.GetDescription(contestlog.LogHeader.Power);
-                    table.AddCell(operatorCategory + " " + operatorPower).SetFontSize(columnFontSize);
-                }
+                    contestlog.LogOwner,
+                    contestlog.Operator,
+                    contestlog.Station,
+                    contestlog.QSOCollection[0].OperatorEntity,
+                    validQsos.ToString(),
+                    contestlog.HQPTotalMultipliers.ToString(),
+                    contestlog.TotalPoints.ToString(),
+                    contestlog.ActualScore.ToString(),
+                    operatorCategory + " " + operatorPower
+                });
             }
 
-            document.Add(table);
+            WriteScoreSheet(Path.Combine(ScoreFolder, fileName), title, fontSize, fontSize, headings, rows);
+        }
 
-            document.Close();
+        /// <summary>
+        /// Writes a score sheet: a title on a grey band, then a table with equal
+        /// columns across the page, its heading row repeated on every page.
+        /// </summary>
+        private static void WriteScoreSheet(string path, string title, double titleSize, double cellSize,
+            string[] headings, List<string[]> rows)
+        {
+            const double margin = 36;   // half an inch, in points
+
+            var document = new Document();
+            document.Info.Title = title.Trim();
+            document.Styles[StyleNames.Normal].Font.Name = "Arial";
+
+            Section section = document.AddSection();
+            section.PageSetup = document.DefaultPageSetup.Clone();
+            section.PageSetup.PageFormat = PageFormat.A4;
+            section.PageSetup.TopMargin = Unit.FromPoint(margin);
+            section.PageSetup.BottomMargin = Unit.FromPoint(margin);
+            section.PageSetup.LeftMargin = Unit.FromPoint(margin);
+            section.PageSetup.RightMargin = Unit.FromPoint(margin);
+
+            Paragraph header = section.AddParagraph(title);
+            header.Format.Alignment = ParagraphAlignment.Center;
+            header.Format.Font.Size = titleSize;
+            header.Format.Shading.Color = Color.FromRgb(192, 192, 192);
+            header.Format.SpaceAfter = Unit.FromPoint(6);
+
+            Table table = section.AddTable();
+            table.Borders.Width = 0.5;
+            table.Borders.Color = Colors.Black;
+            table.Format.Font.Size = cellSize;
+            table.LeftPadding = Unit.FromPoint(2);
+            table.RightPadding = Unit.FromPoint(2);
+            table.TopPadding = Unit.FromPoint(1);
+            table.BottomPadding = Unit.FromPoint(1);
+
+            // A4 is 595.28 points wide
+            double columnWidth = (595.28 - 2 * margin) / headings.Length;
+            foreach (string heading in headings)
+            {
+                table.AddColumn(Unit.FromPoint(columnWidth));
+            }
+
+            AddRow(table, headings).HeadingFormat = true;
+            foreach (string[] cells in rows)
+            {
+                AddRow(table, cells);
+            }
+
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+
+            var renderer = new PdfDocumentRenderer { Document = document };
+            renderer.RenderDocument();
+            renderer.PdfDocument.Save(path);
+        }
+
+        private static Row AddRow(Table table, string[] cells)
+        {
+            Row row = table.AddRow();
+            for (int i = 0; i < cells.Length; i++)
+            {
+                row.Cells[i].AddParagraph(cells[i] ?? "");
+            }
+            return row;
         }
 
     } // end class

@@ -53,11 +53,13 @@
        <File Id="CsvHelper" Name="CsvHelper.dll" Source="$(var.DeployDir)CsvHelper.dll" />
        <File Id="DocumentFormat.OpenXml" Name="DocumentFormat.OpenXml.dll" Source="$(var.DeployDir)DocumentFormat.OpenXml.dll" />
        <File Id="DocumentFormat.OpenXml.Framework" Name="DocumentFormat.OpenXml.Framework.dll" Source="$(var.DeployDir)DocumentFormat.OpenXml.Framework.dll" />
-       <File Id="itext.bouncy_castle_connector" Name="itext.bouncy-castle-connector.dll" Source="$(var.DeployDir)itext.bouncy-castle-connector.dll" />
-       <File Id="itext.commons" Name="itext.commons.dll" Source="$(var.DeployDir)itext.commons.dll" />
-       <File Id="itext.io" Name="itext.io.dll" Source="$(var.DeployDir)itext.io.dll" />
-       <File Id="itext.kernel" Name="itext.kernel.dll" Source="$(var.DeployDir)itext.kernel.dll" />
-       <File Id="itext.layout" Name="itext.layout.dll" Source="$(var.DeployDir)itext.layout.dll" />
+       <!-- PDFsharp and MigraDoc 6.2.4 (MIT) write the PDF score sheets -->
+       <File Id="MigraDoc.DocumentObjectModel" Name="MigraDoc.DocumentObjectModel.dll" Source="$(var.DeployDir)MigraDoc.DocumentObjectModel.dll" />
+       <File Id="MigraDoc.Rendering" Name="MigraDoc.Rendering-gdi.dll" Source="$(var.DeployDir)MigraDoc.Rendering-gdi.dll" />
+       <File Id="PdfSharp" Name="PdfSharp-gdi.dll" Source="$(var.DeployDir)PdfSharp-gdi.dll" />
+       <File Id="PdfSharp.Charting" Name="PdfSharp.Charting-gdi.dll" Source="$(var.DeployDir)PdfSharp.Charting-gdi.dll" />
+       <File Id="PdfSharp.Shared" Name="PdfSharp.Shared.dll" Source="$(var.DeployDir)PdfSharp.Shared.dll" />
+       <File Id="PdfSharp.System" Name="PdfSharp.System.dll" Source="$(var.DeployDir)PdfSharp.System.dll" />
        <File Id="Microsoft.Bcl.AsyncInterfaces" Name="Microsoft.Bcl.AsyncInterfaces.dll" Source="$(var.DeployDir)Microsoft.Bcl.AsyncInterfaces.dll" />
        <File Id="Microsoft.Extensions.DependencyInjection" Name="Microsoft.Extensions.DependencyInjection.dll" Source="$(var.DeployDir)Microsoft.Extensions.DependencyInjection.dll" />
        <File Id="Microsoft.Extensions.DependencyInjection.Abstractions" Name="Microsoft.Extensions.DependencyInjection.Abstractions.dll" Source="$(var.DeployDir)Microsoft.Extensions.DependencyInjection.Abstractions.dll" />

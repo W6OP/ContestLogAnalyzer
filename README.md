@@ -53,5 +53,6 @@ How to make a release is in [ContestNotes.md](Docs/ContestNotes.md), under
 ## License
 
 The source code is under the [MIT License](LICENSE). The app uses other
-libraries under their own licenses, among them iText for the PDF reports,
-which is under the AGPL.
+libraries under their own licenses, all of them permissive. The PDF score
+sheets are written with PDFsharp and MigraDoc, pinned at 6.2.4: later versions
+are under the AGPL, so don't update them.
