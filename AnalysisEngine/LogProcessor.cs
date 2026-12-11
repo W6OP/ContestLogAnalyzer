@@ -410,59 +410,6 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Hawaii resides in several grids so I need to do extra work
-        /// to determine their actual Hawaiin entity. I need to wait for the 
-        /// Dictionaries to get fully built before I can do this.
-        /// </summary>
-        /// <param name="contestLog"></param>
-        public void RefineHQPEntities(ContestLog contestLog)
-        {
-            List<string> entities;
-
-            foreach (QSO qso in contestLog.QSOCollection)
-            {
-                if (qso.ContactEntity.Length > 3 && HawaiinGrids.Contains(qso.ContactEntity))
-                {
-                    if (SubmittedLogDictionary.ContainsKey(qso.ContactCall))
-                    {
-                        // a log was submitted
-                        qso.ContactEntity = SubmittedLogDictionary[qso.ContactCall];
-                        qso.IsInvalidEntity = false;
-                        qso.IncorrectDXEntityMessage = "";
-                    }
-                    else
-                    {
-                        // no log but he was worked multiple times
-                        if (contestLog.QSODictionary.ContainsKey(qso.ContactCall))
-                        {
-                            entities = QSOContactDictionary[qso.ContactCall];
-                            qso.ContactEntity = entities.MostCommon();
-                            if (HawaiinGrids.Contains(qso.ContactEntity))
-                            {
-                                // no log and no non FT8 contacts - hmm, I think that would mean it's good - hard to get FT8 wrong
-                                // but how do I know what his correct Hawai'in entity is?
-                                QSOStoInspect.Add(qso.RawQSO);
-                                QSOStoInspect.Add("----------");
-                                Console.WriteLine(qso.ContactCall + " : " + "HI");
-                            }
-                            else
-                            {
-                                qso.IsInvalidEntity = false;
-                                qso.IncorrectDXEntityMessage = "";
-                            }
-                        }
-                        else
-                        {
-                            QSOStoInspect.Add(qso.RawQSO);
-                            QSOStoInspect.Add("----------");
-                            Console.WriteLine(qso.ContactCall + " : " + "HI");
-                        }
-                    }
-                }
-            }
-        }
-
-        /// <summary>
         /// By building both dictionaries I save significant time in the
         /// LogAnalyzer() linq queries. I only have to query a subset
         /// of all the contest logs.
