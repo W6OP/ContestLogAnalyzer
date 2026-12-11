@@ -109,6 +109,7 @@ static class MakeWhatsNew
         Bullet("**Sharp on high-resolution screens.** The window scales correctly on high-DPI displays and when moved between monitors.");
         Bullet("**Remembers the window size and position** between runs.");
         Bullet("**Settings kept on update.** The output folders and other settings carry over when a new version is installed.");
+        Bullet("**Download from GitHub.** 3.0.1 is the first 3.0 release, on the Releases page at github.com/W6OP/ContestLogAnalyzer/releases. Its installer replaces version 2.x.");
 
         H1("Documentation");
         Bullet("**HQP log checking.docx** explains every step the analyzer takes to check and score Hawaii QSO Party logs, for review by the HQP manager.");
