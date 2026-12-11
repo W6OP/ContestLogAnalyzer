@@ -1178,15 +1178,27 @@ namespace W6OP.PrintEngine
         #endregion
 
         /// <summary>
-        /// Get a list of all distinct call/name pairs by grouped by call sign. This is used
-        /// for the bad call list.
+        /// What the operator copied from the other station: the name in the CW Open,
+        /// the district, state, province or DX in the HQP. The HQP keeps it in
+        /// ContactEntity and leaves ContactName empty.
+        /// </summary>
+        /// <param name="qso"></param>
+        /// <returns></returns>
+        private string ReceivedNameOrEntity(QSO qso)
+        {
+            return ActiveContest == ContestName.HQP ? qso.ContactEntity : qso.ContactName;
+        }
+
+        /// <summary>
+        /// Get a list of all distinct call/name (or call/entity) pairs grouped by call sign.
+        /// This is used for the bad call list.
         /// </summary>
         /// <param name="contestLogList"></param>
         private List<Tuple<string, string>> CollectAllCallNamePairs(List<ContestLog> contestLogList)
         {
             // list of all distinct call/name pairs
             List<Tuple<string, string>> distinctCallNamePairs = contestLogList.SelectMany(z => z.QSOCollection)
-              .Select(r => new Tuple<string, string>(r.ContactCall, r.ContactName))
+              .Select(r => new Tuple<string, string>(r.ContactCall, ReceivedNameOrEntity(r)))
               .GroupBy(p => new Tuple<string, string>(p.Item1, p.Item2))
               .Select(g => g.First())
               .OrderBy(q => q.Item1)
@@ -1221,8 +1233,10 @@ namespace W6OP.PrintEngine
                 callCounts.TryGetValue(qso.ContactCall, out int calls);
                 callCounts[qso.ContactCall] = calls + 1;
 
-                callNameCounts.TryGetValue((qso.ContactCall, qso.ContactName), out int names);
-                callNameCounts[(qso.ContactCall, qso.ContactName)] = names + 1;
+                string received = ReceivedNameOrEntity(qso);
+
+                callNameCounts.TryGetValue((qso.ContactCall, received), out int names);
+                callNameCounts[(qso.ContactCall, received)] = names + 1;
             }
 
             for (int i = 0; i < distinctCallNamePairs.Count; i++)
