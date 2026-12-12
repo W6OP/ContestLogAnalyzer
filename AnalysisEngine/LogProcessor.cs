@@ -1568,8 +1568,27 @@ namespace W6OP.ContestLogAnalyzer
             else if (qso.ContactEntity.Length > 2)
             {
                 // check if its in one of the county files
-                qso.ContactEntity = CheckCountyFiles(qso.ContactEntity);
+                qso.ContactEntity = CheckCountyFiles(qso.ContactEntity) ?? qso.ContactEntity;
             }
+        }
+
+        /// <summary>
+        /// HQP: an Ohio or Kansas county code sent instead of the state (ADAM for
+        /// Adams County, Ohio; ALL for Allen County, Kansas) becomes OH or KS as the
+        /// QSO line is read, so it is matched and scored like the state (2026-12-12).
+        /// Stations may send their county because the Ohio QSO Party is on the same
+        /// weekend. The codes can't be mistaken for anything else in an HQP exchange:
+        /// Ohio's have four letters and no digits, so they aren't grids, and no
+        /// Kansas code is a Mult Map district. Anything else is returned unchanged.
+        /// </summary>
+        private string CountyToState(string entity)
+        {
+            if (string.IsNullOrEmpty(entity))
+            {
+                return entity;
+            }
+
+            return CheckCountyFiles(entity) ?? entity;
         }
 
         /// <summary>
@@ -1577,17 +1596,17 @@ namespace W6OP.ContestLogAnalyzer
         /// QRZ.com Sometimes they put the county instead of the state.
         /// </summary>
         /// <param name="entity"></param>
-        /// <returns></returns>
+        /// <returns>OH, KS, or null when the entity isn't a county code.</returns>
         private string CheckCountyFiles(string entity)
         {
             // check the Ohio file
-            if (Ohio.Contains(entity))
+            if (Ohio != null && Ohio.Contains(entity))
             {
                 return "OH";
             }
 
             // check the Kansas file
-            if (Kansas.Contains(entity))
+            if (Kansas != null && Kansas.Contains(entity))
             {
                 return "KS";
             }
@@ -1704,7 +1723,7 @@ namespace W6OP.ContestLogAnalyzer
                     qso.SentSerialNumber = ConvertSerialNumber(split[6], line);
                     qso.SentReport = split[6];
                     qso.OperatorName = CheckActiveContest(split[7], "OperatorName").ToUpperInvariant();
-                    qso.OperatorEntity = CheckActiveContest(split[7], "OperatorEntity").ToUpperInvariant();
+                    qso.OperatorEntity = CountyToState(CheckActiveContest(split[7], "OperatorEntity").ToUpperInvariant());
                     qso.ContactCallAsLogged = split[8].ToUpperInvariant();
                     qso.ContactCall = ParseCallSign(split[8], out prefix, out suffix).ToUpperInvariant();
                     qso.ContactPrefix = prefix;
@@ -1712,7 +1731,7 @@ namespace W6OP.ContestLogAnalyzer
                     qso.ReceivedSerialNumber = ConvertSerialNumber(split[9], line);
                     qso.ReceivedReport = split[9];
                     qso.ContactName = CheckActiveContest(split[10], "ContactName").ToUpperInvariant();
-                    qso.ContactEntity = CheckActiveContest(split[10], "ContactEntity").ToUpperInvariant();
+                    qso.ContactEntity = CountyToState(CheckActiveContest(split[10], "ContactEntity").ToUpperInvariant());
                     qso.SessionIsValid = CheckForValidSession(session, split[4]);
 
                     qsoList.Add(qso);
