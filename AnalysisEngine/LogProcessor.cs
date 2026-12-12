@@ -1705,6 +1705,7 @@ namespace W6OP.ContestLogAnalyzer
                     qso.SentReport = split[6];
                     qso.OperatorName = CheckActiveContest(split[7], "OperatorName").ToUpperInvariant();
                     qso.OperatorEntity = CheckActiveContest(split[7], "OperatorEntity").ToUpperInvariant();
+                    qso.ContactCallAsLogged = split[8].ToUpperInvariant();
                     qso.ContactCall = ParseCallSign(split[8], out prefix, out suffix).ToUpperInvariant();
                     qso.ContactPrefix = prefix;
                     qso.ContactSuffix = suffix;

@@ -305,6 +305,8 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// See if the call is in the Good/Bad call list.
         /// These are calls known by experience to get busted.
+        /// The call is looked up as logged first (W1QW/KH6), then without its
+        /// prefix or suffix (W1QW), so a list entry can be written either way.
         /// </summary>
         /// <param name="qso"></param>
         /// <returns></returns>
@@ -313,7 +315,8 @@ namespace W6OP.ContestLogAnalyzer
             if (_BadCallList != null && qso.ContactCall != null)
             {
                 // look the call up directly; a call that is not listed gives an empty list
-                string correctCall = _BadCallList[qso.ContactCall].FirstOrDefault();
+                string correctCall = (string.IsNullOrEmpty(qso.ContactCallAsLogged) ? null : _BadCallList[qso.ContactCallAsLogged].FirstOrDefault())
+                    ?? _BadCallList[qso.ContactCall].FirstOrDefault();
 
                 if (correctCall != null)
                 {
@@ -321,6 +324,12 @@ namespace W6OP.ContestLogAnalyzer
                     qso.CallIsBusted = true;
                     qso.BustedCallGuess = correctCall;
                     qso.ReasonRejected = RejectReason.BustedCallSign;
+
+                    // the reject report prints this after "the call may be busted:"
+                    if (string.IsNullOrEmpty(qso.IncorrectValueMessage))
+                    {
+                        qso.IncorrectValueMessage = (string.IsNullOrEmpty(qso.ContactCallAsLogged) ? qso.ContactCall : qso.ContactCallAsLogged) + " --> " + correctCall;
+                    }
 
                     return true;
                 }

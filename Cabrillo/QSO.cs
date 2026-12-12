@@ -402,6 +402,8 @@ namespace W6OP.ContestLogAnalyzer
         public string OperatorSuffix { get; set; }
         public string ContactPrefix { get; set; }
         public string ContactSuffix { get; set; }
+        // the contact call as logged, with any /KH6, /P and so on; ContactCall has them removed
+        public string ContactCallAsLogged { get; set; }
         public string SentReport { get; set; }
         public string ReceivedReport { get; set; }
         // Lists the incorrect entity if available.
