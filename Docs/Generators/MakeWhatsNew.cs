@@ -90,11 +90,13 @@ static class MakeWhatsNew
         Bullet("**Not-in-log QSOs are rejected** when the other station sent a full log and the QSO isn't in it. A check log, which may hold only part of a station's operating, is the exception.");
         Bullet("**A grid square for which no state or province is found is rejected**, except when QRZ.com couldn't be reached.");
         Bullet("**The first of a set of dupes is checked against the other station's log.** Before, it was never checked, so it counted even when the other station hadn't logged it. In the 2026 logs this changes one score.");
+        Bullet("**Bad call list entries for portable calls match.** An entry such as W1QW/KH6,W1AW/KH6 never matched before, because the analyzer compared the call without its /KH6, so the busted call was accepted as a unique call. In the 2026 logs this rejects two QSOs, in AC7RX's and NO5Z's logs. Fixed in 3.0.5.");
+        Bullet("**A QSO rejected through the bad call list shows the call it should have been** in the reject report. Added in 3.0.5.");
         Bullet("**The 2026 rule changes** from the HQP manager, for example Hawai'i is no longer a multiplier for a Hawai'i station.");
 
         H1("Scoring");
         Bullet("**X-QSOs earn no credit for the log that marked them**, for either contest. The other station still gets credit for the QSO.");
-        Bullet("**Pre-analysis report fix.** The report no longer drops its first entry.");
+        Bullet("**Pre-analysis report fixes.** The report no longer drops its first entry, and for the HQP it shows the district, state, province or DX logged for each call (its Entity column was empty until 3.0.4).");
         Bullet("**CW Open dupes follow the rules.** A station counts once per band in each session; a dupe on the same band scores zero, with no penalty, and is listed in the reject report with the QSO that counts. Before, a dupe earned a point. In 2026 Session 3 this affects 107 QSOs in 63 logs.");
         Bullet("**CW Open bands and mode are checked.** Only QSOs on 160, 80, 40, 20, 15 and 10 m in CW count, as the rules say; other QSOs are rejected and listed in the reject report.");
 
@@ -109,7 +111,7 @@ static class MakeWhatsNew
         Bullet("**Sharp on high-resolution screens.** The window scales correctly on high-DPI displays and when moved between monitors.");
         Bullet("**Remembers the window size and position** between runs.");
         Bullet("**Settings kept on update.** The output folders and other settings carry over when a new version is installed.");
-        Bullet("**Download from GitHub.** 3.0.1 is the first 3.0 release, on the Releases page at github.com/W6OP/ContestLogAnalyzer/releases. Its installer replaces version 2.x.");
+        Bullet("**Download from GitHub.** The latest release is on the Releases page at github.com/W6OP/ContestLogAnalyzer/releases. Its installer replaces version 2.x or an earlier 3.0.");
 
         H1("Documentation");
         Bullet("**HQP log checking.docx** explains every step the analyzer takes to check and score Hawaii QSO Party logs, for review by the HQP manager.");

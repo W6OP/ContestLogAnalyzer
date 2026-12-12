@@ -328,6 +328,18 @@ line in the Hawaii file stopped it loading).
   log). If the call is listed, the QSO is marked as a busted call with the
   correct call as the guess; if not, the QSO is accepted as a unique call.
   Code: `LogAnalyzer.CheckBadCallList()`.
+  - **Calls with a `/` (2026-12-12, 3.0.5).** `ParseCallSign()` stores the
+    contact call without its prefix or suffix (`W1QW/KH6` becomes `W1QW`,
+    with KH6 as the prefix), and the list was looked up only with that, so
+    an entry like `W1QW/KH6,W1AW/KH6` never matched. The QSO now also keeps
+    `ContactCallAsLogged`, and the list is checked with it first, then with
+    the bare call: an entry can be written either way. The reject report now
+    shows `W1QW/KH6 --> W1AW/KH6` after "the call may be busted:"; before,
+    a QSO rejected through the list showed no call there. In 2026 this
+    rejects AC7RX's W1QW/KH6 and NO5Z's W6AW/KH6, both in the W1AW/KH6 check
+    log at the same minute. The list's other `/` entries change nothing:
+    W1AW/KH and W1AW/KH7 are matched to the W1AW/KH6 log, and KI65RRN/KL7
+    isn't in any 2026 log.
 - **Hawaii call list**, Hawaii QSO Party only, required: `call,district`.
   Used while loading, when a Hawaii station gives a Hawaii grid square
   instead of a district: the list gives the district for the multipliers.
@@ -556,7 +568,7 @@ same for `MakeDocs.ps1`); that allows them for the one run only.
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
 `version-3.0.0`. It was never published. Work now goes on `main`;
-`version-3.0.0` is left where it was. Four releases followed the same day:
+`version-3.0.0` is left where it was. Four releases followed the same day, and a fifth the next:
 
 - **3.0.1** adds the app icon.
 - **3.0.2** completes the installer's license. The 3.0.1 installer still showed
@@ -569,11 +581,17 @@ same for `MakeDocs.ps1`); that allows them for the one run only.
   (see "Pre-analysis report" below), and removes the unused
   `RefineHQPEntities` method. Scores are unchanged.
 
+- **3.0.5** (2026-12-12) makes bad call list entries for calls with a `/`
+  match (see "Bad call list and Hawaii call list" below). On the 2026 HQP
+  logs it rejects two busted calls that were accepted as unique: AC7RX
+  240 to 216 and NO5Z 161 to 120. The CW Open Session 3 results are
+  unchanged. The published 2026 results stand.
+
 Each was published on GitHub with the installer and What's new attached.
-**3.0.4 is the Latest release, and only 3.0.3 and 3.0.4 are kept** (with the
-old 2.8.8.1): the 3.0.1 and 3.0.2 releases were deleted because they have
-bugs that later versions fix. Their tags remain. When a new release
-supersedes one, delete the older one's release on GitHub but keep its tag.
+**3.0.5 is the Latest release.** Superseded releases are deleted on GitHub,
+because they have bugs that later versions fix, but their tags are kept: 3.0.1
+and 3.0.2 were deleted on 2026-12-11. When a new release supersedes one,
+delete the older one's release but keep its tag.
 
 Each published installer keeps its version: a change to what the installer
 contains, even the license, gets a new version and release rather than a
@@ -585,14 +603,14 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.5 -m "Contest Log Analyzer 3.0.5"`,
+2. Commit, push and tag it (`git tag -a v3.0.6 -m "Contest Log Analyzer 3.0.6"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
    `Setup` is ignored by git: installers go on GitHub, not in the repository.
    (The 2.x installers were committed there; they stay in the 2.x tags.)
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.5 --verify-tag --latest --title "Contest Log Analyzer 3.0.5" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.6 --verify-tag --latest --title "Contest Log Analyzer 3.0.6" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).

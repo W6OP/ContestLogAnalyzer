@@ -55,6 +55,7 @@ static class MakeHQPLogChecking
         Bullet("If the log folder has no Hawaii call list, the analyzer asks for the file and won't load the logs without it.", 1);
         Bullet("**The bad call list (optional).** A file in the log folder named like 2026BadGood.csv. Each line is a call that is often busted and the call it should be.");
         Bullet("Used only for a call that appears in no other log (section 6). A listed call is rejected as busted; an unlisted one is accepted as a unique call.", 1);
+        Bullet("A call logged with a / can be listed as it was logged (W1QW/KH6) or without it (W1QW). Until 3.0.5 only the form without the / matched, so in 2026 AC7RX's W1QW/KH6 and NO5Z's W6AW/KH6 were accepted; both are busted calls for W1AW/KH6.", 1);
         Bullet("If the log folder has no bad call list, the analyzer asks for one; you can choose to go on without it.", 1);
 
         H1("2. Loading each log: the header");
