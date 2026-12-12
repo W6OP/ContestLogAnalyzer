@@ -458,6 +458,36 @@ no log): logged on to QRZ.com it is rejected and WH6EY loses its 3 points;
 with QRZ.com unreachable it keeps them. No Hawai'i station logged a
 mainland grid in 2026, so the 2026 results are unchanged.
 
+## HQP Ohio and Kansas county codes (2026-12-12)
+
+Decided by the user on 2026-12-12: an Ohio or Kansas county code sent
+instead of the state is converted to OH or KS, for both the location a
+station sent and the location it logged for the other station. Stations
+may send their county when they are also in a state QSO party (the Ohio
+QSO Party is usually on the same late-August weekend; not checked).
+
+- The codes come from the embedded `EmbedCounties_Ohio.txt` (87 counties,
+  four-letter codes such as `ADAM`) and `EmbedCounties_Kansas.txt` (104,
+  three-letter codes such as `ALL`), loaded by `MainForm` into
+  `LogProcessor.Ohio` and `LogProcessor.Kansas`.
+- `LogProcessor.CountyToState()` converts the code as the QSO line is read,
+  so every later step (the entity check against the other station's log,
+  the majority vote, multipliers) sees OH or KS. The QSO line in the
+  reports still shows the county. HQP only: CW Open names aren't touched.
+- The codes can't be mistaken for anything else in an HQP exchange: no
+  Kansas code is a Mult Map district or a state, and the Ohio codes have no
+  digits, so they aren't grids.
+- Before, the conversion in `SetHQPEntityInfo` was never reached for a
+  logged county: a Kansas code was rejected as an invalid district and an
+  Ohio code as a bad grid. A county a station sent as its own location only
+  kept the log from being flagged.
+
+No 2026 QSO uses a county code, so the 2026 results are unchanged. Tested
+on a copy of the 2026 logs with county codes in both directions (ADAM, ALL,
+WYA, DOU, FRAN, including the first and last line of each file): each was
+read as the state and matched the other station's log; ZZZZ was still
+rejected.
+
 ## Known gap: HQP log with the wrong dates (2026-12-09)
 
 Noted only, not changed (the user's choice, 2026-12-09): no 2026 log had
