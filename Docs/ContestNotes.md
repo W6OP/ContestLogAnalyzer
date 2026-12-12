@@ -1090,9 +1090,8 @@ logged for the other station (its Hawai'i district, state, province or
 
 1. **The other station sent a log and the QSO is in it.** The app finds the
    same QSO in the other station's log: the two calls the other way round,
-   on the same band, within 10 minutes (one on the same mode is preferred,
-   then the nearest in time; `FindOtherSideForEntity()`). Its log says what it
-   sent:
+   on the same band and mode, within 10 minutes (the nearest in time if there
+   is more than one; `FindOtherSideForEntity()`). Its log says what it sent:
    - the logged entity matches what it sent: the QSO is accepted;
    - it doesn't: the QSO is rejected, "The entity is incorrect - logged -->
      sent".
@@ -1111,6 +1110,16 @@ logged for the other station (its Hawai'i district, state, province or
 
 A rejected QSO is listed in the operator's reject report with the logged and
 the expected entity.
+
+**Same mode only (2026-12-12).** Until then a QSO in another mode was taken
+when there was none in the same mode. In 2026 W1AW/KH6 was on the air from
+LHN (no log) and from MAU (AD6E's check log), and eight QSOs with the LHN
+station were rejected as "LHN --> MAU" against AD6E's QSOs in another mode a
+few minutes away: AA6MU, KJ6MBW, KZ3P, N1LQ, N5GG, N6IC, N6RO and VE2GT now
+score higher. Five LHN --> MAU rejects remain (JE1LFX, K1GQ, K6ICS, KE8FT,
+N6GEO): each is in AD6E's log on the same band and mode, so those operators
+really worked MAU. The official 2026 results had none of these rejects; the
+step came in with 3.0.
 
 Before 2026-12-08 only step 2 existed, so a station's own log was never
 used, and correctly copied QSOs were rejected whenever most other stations
