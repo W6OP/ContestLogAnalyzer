@@ -286,14 +286,19 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// The other side of this QSO in the contacted station's own log(s), for the
         /// entity check: a QSO with the two calls the other way round, on the same
-        /// band, within TimeInterval minutes. One on the same mode is preferred, then
-        /// the nearest in time.
+        /// band and mode, within TimeInterval minutes; the nearest in time if there
+        /// is more than one.
+        ///
+        /// The mode must match (2026-12-12). A QSO in another mode a few minutes
+        /// away is usually a different QSO, and may be with a different station on
+        /// the same call: in 2026 W1AW/KH6 was on the air from LHN, with no log,
+        /// and from MAU, with a check log, and QSOs with the LHN station were
+        /// rejected as "LHN --> MAU" against the MAU station's QSOs in other modes.
         /// </summary>
         /// <returns>The QSO, or null if the station sent no log or the QSO isn't in it.</returns>
         private QSO FindOtherSideForEntity(QSO qso)
         {
             QSO best = null;
-            bool bestSameMode = false;
             double bestMinutes = double.MaxValue;
 
             foreach (ContestLog contestLog in logAnalyzer.LogsOwnedBy(qso.ContactCall))
@@ -305,7 +310,7 @@ namespace W6OP.ContestLogAnalyzer
 
                 foreach (QSO theirs in theirQSOs)
                 {
-                    if (theirs.Band != qso.Band || theirs.ContactCall != qso.OperatorCall)
+                    if (theirs.Band != qso.Band || theirs.Mode != qso.Mode || theirs.ContactCall != qso.OperatorCall)
                     {
                         continue;
                     }
@@ -317,13 +322,10 @@ namespace W6OP.ContestLogAnalyzer
                         continue;
                     }
 
-                    bool sameMode = theirs.Mode == qso.Mode;
-
-                    // same mode beats a different mode; then the nearer time wins
-                    if (best == null || (sameMode && !bestSameMode) || (sameMode == bestSameMode && minutes < bestMinutes))
+                    // the nearer time wins
+                    if (best == null || minutes < bestMinutes)
                     {
                         best = theirs;
-                        bestSameMode = sameMode;
                         bestMinutes = minutes;
                     }
                 }
