@@ -588,10 +588,10 @@ same for `MakeDocs.ps1`); that allows them for the one run only.
   unchanged. The published 2026 results stand.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.5 is the Latest release.** Superseded releases are deleted on GitHub,
-because they have bugs that later versions fix, but their tags are kept: 3.0.1
-and 3.0.2 were deleted on 2026-12-11. When a new release supersedes one,
-delete the older one's release but keep its tag.
+**3.0.5 is the Latest release.** Whether a superseded release is deleted on
+GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
+deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
+and 3.0.4 were kept when 3.0.5 came out.
 
 Each published installer keeps its version: a change to what the installer
 contains, even the license, gets a new version and release rather than a
