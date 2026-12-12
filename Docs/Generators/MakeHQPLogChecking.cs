@@ -90,7 +90,7 @@ static class MakeHQPLogChecking
         H1("4. Grid squares");
         Para("A grid square is allowed when the mode can't send a multiplier name (FT8, for example). How it is turned into a multiplier depends on whose grid it is.");
         Bullet("**A Hawai'i grid** (for example BL11) becomes the district the Hawaii call list gives for that call.");
-        Bullet("If the call isn't on the list, no district can be found and the QSO is usually rejected as an incorrect entity, even when the Hawai'i station sent a log showing its district. See question 2.", 1);
+        Bullet("If the call isn't on the list, no district can be found and the QSO is usually rejected as an incorrect entity, even when the Hawai'i station sent a log showing its district. If the list gives the wrong district, the QSO is rejected in the same way. See question 2.", 1);
         Bullet("**Any other grid**, logged by a Hawai'i station for a mainland or DX station:");
         Bullet("The call is looked up on QRZ.com. A US record gives its state, a Canadian record its province.", 1);
         Bullet("If QRZ.com has no record of the call, or no state, the call sign prefix gives the country. A DX station is counted as its country, Alaska as AK.", 1);
@@ -152,7 +152,7 @@ static class MakeHQPLogChecking
 
         H1("9. Questions for you");
         Number("**QRZ.com state or the station's own log.** When a station that sent a grid also sent a log, the state it sent in its own log is used rather than its QRZ.com address. Do you agree?");
-        Number("**A Hawai'i grid for a call that isn't on the Hawaii call list.** The QSO is usually rejected, even when the Hawai'i station's own log shows the district it sent. Should the analyzer take the district from that log instead, the way it does for mainland grids?");
+        Number("**A Hawai'i grid for a call that isn't on the Hawaii call list, or is listed in the wrong district.** The QSO is usually rejected, even when the Hawai'i station's own log shows the district it sent. The list may be out of date: in 2026 it gives AH6HY as HON, but AH6HY sent PRL on all 86 of its QSOs, so KE8FT's two FT8 QSOs with AH6HY, logged with grids BL02 and BL11, are rejected (\"The entity is incorrect - HON --> PRL\"), although KE8FT logged what it received. Should the analyzer take the district from the Hawai'i station's own log instead, the way it does for mainland grids, and use the list only when that station sent no log?");
         Number("**County-line operation.** Your notes say HQP allows a station on a district line to send both districts, for example KOH/KON. The analyzer doesn't accept a combined exchange yet. The Hawai'i station's log is flagged for review for sending more than one location, which holds up the analysis. The other station's QSO is rejected, whether it logged KOH/KON (\"should be a Hawai'i district\") or only one of the two (it doesn't match what was sent). Two separate QSOs, one for each district, both count. Should a combined exchange be accepted, and if so, does the other station get one multiplier or both? No 2026 log used one.");
     }
 
