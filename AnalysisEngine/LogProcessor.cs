@@ -76,20 +76,6 @@ namespace W6OP.ContestLogAnalyzer
         public CallLookUp CallLookUp;
 
         /// <summary>
-        /// DXCC entity number to CallParser's country name (from ReadDxccCountries()),
-        /// so a DX country found on QRZ.com is spelled the way CallParser spells it
-        /// and a country is never counted twice as a multiplier. Empty: QRZ.com
-        /// isn't used for DX countries.
-        /// </summary>
-        public IReadOnlyDictionary<int, string> DxccCountries { get; set; } = new Dictionary<int, string>();
-
-        /// <summary>
-        /// QRZ.com records already looked up, by home call; null when QRZ.com has
-        /// no record of the call.
-        /// </summary>
-        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, QrzRecord> QrzRecords = new System.Collections.Concurrent.ConcurrentDictionary<string, QrzRecord>();
-
-        /// <summary>
         /// Dictionary of all calls, bands, modes in all the logs as keys
         /// the values are a list of all logs those calls are in
         /// </summary>
@@ -1325,83 +1311,10 @@ namespace W6OP.ContestLogAnalyzer
             }
         }
 
-        /// <summary>
-        /// The country of a contact logged as DX. Usually the country from the call
-        /// sign prefix (the first CallParser hit). QRZ.com's DXCC entity is used
-        /// instead only where the prefix can be wrong:
-        /// - a Russian call: a UA0 call operating in European Russia has a record
-        ///   that says so, if the operator keeps it up to date;
-        /// - a prefix CallParser gives more than one country for (3D2 is Fiji,
-        ///   Rotuma or Conway Reef; FO5 is one of four).
-        /// Asking QRZ.com about every DX call made loading the 2026 HQP logs take
-        /// almost two minutes, so other calls keep their prefix country.
-        ///
-        /// The prefix is also kept for a portable call (EA8/DL1ABC is in the Canary
-        /// Islands, whatever DL1ABC's record says), when QRZ.com has no record or
-        /// no entity, for a record in the US, Canada or Hawai'i (a station that sent
-        /// DX isn't one of those), and when the QRZ.com entity has no CallParser name.
-        /// </summary>
-        private string DxCountry(string fullCall, QSO qso, List<Hit> hits)
-        {
-            string prefixCountry = hits[0].Country;
-            bool prefixMayBeWrong = hits.Count > 1
-                || hits.Any(h => h.Country != null && h.Country.StartsWith("Russia", StringComparison.OrdinalIgnoreCase));
-
-            if (!prefixMayBeWrong || fullCall.Contains("/") || DxccCountries.Count == 0)
-            {
-                return prefixCountry;
-            }
-
-            QrzRecord record = LookUpQrz(fullCall, qso, out _, out _);
-
-            if (record == null || record.Dxcc == 0 || record.Dxcc == DxccUSA || record.Dxcc == DxccAlaska
-                || record.Dxcc == DxccCanada || record.Dxcc == DxccHawaii)
-            {
-                return prefixCountry;
-            }
-
-            return DxccCountries.TryGetValue(record.Dxcc, out string country) ? country : prefixCountry;
-        }
-
-        /// <summary>
-        /// DXCC entity number to country name, from CallParser's prefix data, so
-        /// a QRZ.com DXCC number can be given CallParser's spelling. CallParser
-        /// keeps the table internal (PrefixFileParser.Adifs), so it is read by
-        /// reflection; if that ever fails, the table is empty and DX countries come
-        /// from the call sign prefix alone, as before.
-        /// </summary>
-        public static Dictionary<int, string> ReadDxccCountries(PrefixFileParser parser)
-        {
-            Dictionary<int, string> countries = new Dictionary<int, string>();
-
-            try
-            {
-                var field = typeof(PrefixFileParser).GetField("Adifs", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-
-                if (field?.GetValue(parser) is System.Collections.IDictionary adifs)
-                {
-                    foreach (System.Collections.DictionaryEntry entry in adifs)
-                    {
-                        if (entry.Key is int dxcc && entry.Value is PrefixData data && !string.IsNullOrEmpty(data.Country))
-                        {
-                            countries[dxcc] = data.Country;
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                countries.Clear();
-            }
-
-            return countries;
-        }
-
         // DXCC entity numbers QRZ.com sends
         private const int DxccUSA = 291;
         private const int DxccAlaska = 6;
         private const int DxccCanada = 1;
-        private const int DxccHawaii = 110;
 
         private static bool IsUSARecord(QrzRecord record)
         {
@@ -1429,27 +1342,17 @@ namespace W6OP.ContestLogAnalyzer
             // QRZ.com knows the home call: W1ABC for W1ABC/7 or KH6/W1ABC
             string call = fullCall.Split('/').OrderByDescending(part => part.Length).First();
 
-            // each call is asked for once; a call worked by many stations would
-            // otherwise be looked up again for every QSO
-            if (QrzRecords.TryGetValue(call, out QrzRecord known))
-            {
-                notOnQrz = known == null;
-                return known;
-            }
-
             try
             {
                 QrzRecord record = CallLookUp.LookUpQrz(call);
                 notOnQrz = record == null;
-                // a failed lookup throws and isn't remembered, so it is tried again
-                QrzRecords[call] = record;
                 return record;
             }
             catch (QrzException ex)
             {
                 lookupFailed = true;
                 ContestLog contestLog = qso.ParentLog;
-                string note = "QRZ.com lookup failed, so grids and DX countries were taken from the call sign prefix (" + ex.Message + ")";
+                string note = "QRZ.com lookup failed, so grids were converted from the call sign prefix (" + ex.Message + ")";
 
                 if (contestLog != null && !contestLog.HeaderNotes.Any(n => n.StartsWith("QRZ.com lookup failed", StringComparison.Ordinal)))
                 {
@@ -1525,7 +1428,7 @@ namespace W6OP.ContestLogAnalyzer
                 hitList = hitCollection.ToList();
                 if (hitList.Count != 0)
                 {
-                    qso.ContactCountry = DxCountry(contactFullCall, qso, hitList);
+                    qso.ContactCountry = hitList[0].Country;
                 }
                 else
                 {

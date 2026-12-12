@@ -453,7 +453,6 @@ namespace W6OP.ContestLogAnalyzer
 
             LogAnalyser.CallLookUp = CallLookUp;
             LogProcessor.CallLookUp = CallLookUp;
-            LogProcessor.DxccCountries = LogProcessor.ReadDxccCountries(PrefixFileParser);
         }
 
         /// <summary>
