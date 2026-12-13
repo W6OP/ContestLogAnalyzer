@@ -128,7 +128,8 @@ static class MakeCWOpenLogChecking
         Bullet("**Review folder:** copies of logs that need review, each with a .txt file listing what to look at.");
         Bullet("**Corrected folder:** the logs corrected in the log editor. The analyzer uses these copies in place of the originals, which aren't changed.");
         Bullet("**Reject report, one per log:** the QSOs outside the session, every rejected QSO with the reason, and the multipliers the log earned.");
-        Bullet("**Score sheet:** a CSV file and a PDF with each log's call, operator, station, name, QSOs, multipliers, score, power and assisted (Y or N), highest score first.");
+        Bullet("**Score sheet:** a CSV file and a PDF with each log's call, operator, station, name, QSOs, multipliers, score, power and assisted (Y or N), highest score first. Every page of the PDF gives, at the foot, the analyzer version, when the logs were scored and the page number.");
+        Bullet("**Run info.txt,** in the session's output folder, written each time the logs are scored: the analyzer version, when the logs were scored, the contest and session, the log folder, and how many logs were analyzed and which were corrected, left out or couldn't be used. It shows which version and which inputs produced a set of results.");
         Bullet("**Pre-analysis report:** a workbook of every call, the names others copied for it and how often, for spotting busted calls and wrong names before scoring.");
 
         H1("9. Where the analyzer differs from the published rules");

@@ -147,7 +147,8 @@ static class MakeHQPLogChecking
         Bullet("**Corrected folder:** the logs corrected in the log editor. The analyzer uses these copies in place of the originals, which aren't changed.");
         Bullet("**Reject report, one per log:** every rejected QSO with the reason, and the multipliers the log earned.");
         Bullet("**Review report (Review.rpt):** QSOs that count but are worth a look. At present: unique calls that sent a grid and that QRZ.com has no record of.");
-        Bullet("**Score sheet:** a CSV file and a PDF with each log's call, location, phone, CW and digital QSOs, total QSOs, multipliers, score and category.");
+        Bullet("**Score sheet:** a CSV file and a PDF with each log's call, location, phone, CW and digital QSOs, total QSOs, multipliers, score and category. Every page of the PDF gives, at the foot, the analyzer version, when the logs were scored and the page number.");
+        Bullet("**Run info.txt,** in the contest's output folder (for example HQP_2026), written each time the logs are scored: the analyzer version, when the logs were scored, the log folder, how many logs were analyzed and which were corrected, left out or couldn't be used, the Hawaii call list and bad call list used, and whether any QRZ.com lookup failed. It shows which version and which inputs produced a set of results.");
         Bullet("**Pre-analysis report:** a workbook of every call and the entity it was logged with, for spotting problems before scoring.");
 
         H1("9. Questions for you");

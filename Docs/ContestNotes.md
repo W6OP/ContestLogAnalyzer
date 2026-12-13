@@ -594,6 +594,31 @@ PowerShell scripts are blocked on this machine by default, so run the two
 scripts as `powershell -ExecutionPolicy Bypass -File .\MakeIcon.ps1` (and the
 same for `MakeDocs.ps1`); that allows them for the one run only.
 
+## Which build made the results (2026-12-13)
+
+On 2026-12-13 the Mac version compared against `Documents\HQP_2026`, written
+that morning, and found the 13 "LHN --> MAU" rejects that 3.0.6 fixed. The
+run had been made with the installed 3.0.3 or the 3.0.5 Debug build in
+Visual Studio, and nothing in the output said which. So now:
+
+- **`Run info.txt`** in the contest's output folder (`MainForm.WriteRunInfo`,
+  after the score reports): the version, the time scored (local and UTC),
+  the contest, year and CW Open session, the log folder, the number of log
+  files and logs analyzed (check logs counted), and the logs used from the
+  Corrected folder, left out on Log status or not usable, by file name. For
+  the HQP also the Hawaii call list and bad call list files, and how many
+  QSOs had a failed QRZ.com lookup.
+- **PDF footer** (`PDFGenerator.FooterText`): "W6OP Contest Log Analyzer
+  3.0.7.0, scored 2026-12-13 11:39" on the left, "Page 1 of 7" on the right,
+  on every page of both score sheets.
+- **Window title**: the version, with " Debug" for a Debug build
+  (`MainForm.VersionText`).
+
+Tested through the scoring harness, which calls `WriteRunInfo` by reflection
+on the 2026 HQP and CW Open Session 3 logs, and with `pdftotext` on the PDFs.
+An earlier "·" separator in the footer came out as an unreadable character,
+so it is a comma. Scores and reports are unchanged.
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
