@@ -255,13 +255,27 @@ namespace W6OP.ContestLogAnalyzer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
+        /// <summary>
+        /// The analyzer's version, for example 3.0.7.0, with " Debug" for a Debug
+        /// build. Shown in the window title, the run info file and the PDF score
+        /// sheet, so results can be traced to the build that made them.
+        /// </summary>
+        private static string VersionText
+        {
+            get
+            {
+                string version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+#if DEBUG
+                version += " Debug";
+#endif
+                return version;
+            }
+        }
+
         private void MainForm_Load(object sender, EventArgs e)
         {
-            // get the version number
-            Assembly asm = Assembly.GetExecutingAssembly();
-            AssemblyName an = asm.GetName();
-            string version = an.Version.Major + "." + an.Version.Minor + "." + an.Version.Build + "." + an.Version.Revision;
-            Text = "W6OP Contest Log Analyzer (" + version + ")";
+            // the version, so a screenshot shows which build was used
+            Text = "W6OP Contest Log Analyzer (" + VersionText + ")";
 
             if (LogProcessor == null)
             {
@@ -2295,9 +2309,72 @@ namespace W6OP.ContestLogAnalyzer
             UpdateListViewAnalysis("-----------------------", "", "", false);
             UpdateListViewScore("Review QSO report has been generated.", false);
 
-            PrintFinalScoreReport();
+            DateTime scoredAt = DateTime.Now;
+
+            PrintFinalScoreReport(scoredAt);
             UpdateListViewAnalysis("-----------------------", "", "", false);
             UpdateListViewScore("Final score report has been generated.", false);
+
+            WriteRunInfo(scoredAt);
+        }
+
+        /// <summary>
+        /// Writes "Run info.txt" in the contest's output folder (for example
+        /// HQP_2026) each time the logs are scored: the analyzer version, when the
+        /// logs were scored, which logs and call lists were used, and for the HQP
+        /// whether QRZ.com lookups failed. Results can then be traced to the build
+        /// and the inputs that made them (added 2026-12-13, after results from an
+        /// older build were taken for current ones).
+        /// </summary>
+        private void WriteRunInfo(DateTime scoredAt)
+        {
+            try
+            {
+                List<string> lines = new List<string>
+                {
+                    "W6OP Contest Log Analyzer " + VersionText,
+                    "Scored: " + scoredAt.ToString("yyyy-MM-dd HH:mm") + " local time (" + scoredAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm") + " UTC)",
+                    "Contest: " + (ActiveContest == ContestName.HQP ? "Hawaii QSO Party " + ContestYear : "CW Open " + ContestYear + ", " + EnumHelper.GetDescription(Session)),
+                    "Log folder: " + (LogSourceFolder ?? "unknown"),
+                    ""
+                };
+
+                List<LogEntry> included = LogEntries.Where(l => l.Kind == LogEntryKind.Loaded && l.Included).ToList();
+                int checkLogs = ContestLogs.Count(l => l.IsCheckLog);
+
+                lines.Add("Log files in the folder: " + LogEntries.Count);
+                lines.Add("Logs analyzed: " + ContestLogs.Count + (checkLogs > 0 ? " (" + checkLogs + " check log" + (checkLogs == 1 ? "" : "s") + ", not scored)" : ""));
+                lines.Add("Corrected copies used: " + Names(included.Where(l => l.FromCorrected)));
+                lines.Add("Left out (unchecked on Log status): " + Names(LogEntries.Where(l => l.Kind == LogEntryKind.Loaded && !l.Included)));
+                lines.Add("Couldn't be used: " + Names(LogEntries.Where(l => l.Kind != LogEntryKind.Loaded && l.Kind != LogEntryKind.Pending)));
+                lines.Add("");
+
+                if (ActiveContest == ContestName.HQP)
+                {
+                    lines.Add("Hawaii call list: " + (HawaiiCallListFile ?? "none"));
+                    lines.Add("Bad call list: " + (BadCallListFile ?? "none"));
+
+                    int lookupFailed = ContestLogs.Sum(l => l.QSOCollection.Count(q => q.ContactQrzLookupFailed));
+                    lines.Add(lookupFailed == 0
+                        ? "QRZ.com: no lookup failed"
+                        : "QRZ.com: the lookup failed for " + lookupFailed + " QSO" + (lookupFailed == 1 ? "" : "s") + "; their grids were converted from the call sign prefix");
+                }
+
+                File.WriteAllLines(Path.Combine(BaseFolder, "Run info.txt"), lines);
+            }
+            catch (Exception ex)
+            {
+                ShowReportError(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// "none", or how many logs and their file names.
+        /// </summary>
+        private static string Names(IEnumerable<LogEntry> entries)
+        {
+            List<string> names = entries.Select(l => l.File.Name).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+            return names.Count == 0 ? "none" : names.Count + " (" + string.Join(", ", names) + ")";
         }
 
         private void CWOpen_OnProgressUpdate(ContestLog contestLog, int progress)
@@ -2684,11 +2761,12 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Print the final score report for the CWOpen and HQP contest.
         /// </summary>
-        private void PrintFinalScoreReport()
+        private void PrintFinalScoreReport(DateTime scoredAt)
         {
             PDFGenerator pdfGenerator = new PDFGenerator(ActiveContest, ContestYear)
             {
-                ScoreFolder = ScoreFolder
+                ScoreFolder = ScoreFolder,
+                FooterText = "W6OP Contest Log Analyzer " + VersionText + ", scored " + scoredAt.ToString("yyyy-MM-dd HH:mm")
             };
 
             try

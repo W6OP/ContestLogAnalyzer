@@ -17,6 +17,12 @@ namespace W6OP.PrintEngine
     {
         private string ContestDescription { get; set; }
         public string ScoreFolder { get; set; }
+        /// <summary>
+        /// Printed at the foot of every page with the page number, for example
+        /// "W6OP Contest Log Analyzer 3.0.7.0, scored 2026-12-13 11:39", so a
+        /// score sheet that is passed around shows which build made it.
+        /// </summary>
+        public string FooterText { get; set; }
 
         private string Message { get; set; }
 
@@ -128,7 +134,7 @@ namespace W6OP.PrintEngine
         /// Writes a score sheet: a title on a grey band, then a table with equal
         /// columns across the page, its heading row repeated on every page.
         /// </summary>
-        private static void WriteScoreSheet(string path, string title, double titleSize, double cellSize,
+        private void WriteScoreSheet(string path, string title, double titleSize, double cellSize,
             string[] headings, List<string[]> rows)
         {
             const double margin = 36;   // half an inch, in points
@@ -144,6 +150,19 @@ namespace W6OP.PrintEngine
             section.PageSetup.BottomMargin = Unit.FromPoint(margin);
             section.PageSetup.LeftMargin = Unit.FromPoint(margin);
             section.PageSetup.RightMargin = Unit.FromPoint(margin);
+
+            // the build and time on the left, the page number on the right
+            Paragraph footer = section.Footers.Primary.AddParagraph();
+            footer.Format.Font.Size = 7;
+            footer.Format.Font.Color = Color.FromRgb(96, 96, 96);
+            footer.Format.TabStops.AddTabStop(Unit.FromPoint(595.28 - 2 * margin), TabAlignment.Right);
+            footer.AddText(FooterText ?? "");
+            footer.AddTab();
+            footer.AddText("Page ");
+            footer.AddPageField();
+            footer.AddText(" of ");
+            footer.AddNumPagesField();
+            section.PageSetup.FooterDistance = Unit.FromPoint(18);
 
             Paragraph header = section.AddParagraph(title);
             header.Format.Alignment = ParagraphAlignment.Center;
