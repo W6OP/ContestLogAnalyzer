@@ -1265,6 +1265,30 @@ multiplier. AH7RF's second 20 m QSO with N6GEO, a dupe, was matched against
 N6GEO's 15 m QSO and N6GEO was blamed for the wrong band, although AH7RF had
 also logged that QSO on 15 m.
 
+### Dupes: the first QSO that passes counts (2026-12-13)
+
+Decided by the user on 2026-12-13. Dupes are still marked before matching
+(so the N6GEO problem above can't happen), but a set no longer scores nothing
+when its kept QSO fails. Once every log has been checked,
+`HPQAnalyzer.PromoteDuplicates()` takes each set whose kept QSO was rejected
+for another reason (not in log, busted call, bad call list, wrong entity),
+makes the next dupe in log order valid and runs the same checks on it
+(`LogAnalyzer.CheckHQPQso()`, also used by the main pass), until one passes.
+A dupe that fails is rejected for its own reason; the ones after the QSO
+that passes stay its dupes, and the reject report shows it as the first
+match. It runs after every log because checking one log can reject a QSO in
+another.
+
+In 2026 only one kept QSO of a set was rejected: K5QQ's 15 m QSO with WH6EY
+at 1917, which its program logged twice. The second copy now fails the same
+way and is listed as not in log instead of as a dupe; no score changes, in
+the HQP or the CW Open. Tested on a copy of the 2026 logs with failing
+attempts added ahead of two good QSOs in AH7RF's log (K3PA logged as MO and
+then NE before the real KS QSO, and an NR0P QSO that isn't in NR0P's log
+before the real one): before the change AH7RF lost both sets (71,862); after
+it the real QSOs count and AH7RF scores its 2026 total (72,216), and every
+other log is unchanged.
+
 ### Still waiting on the HQP manager (as of 2026-12-08)
 
 - **The other W1AW/KH6 operators' logs.** Only useful for testing now. With

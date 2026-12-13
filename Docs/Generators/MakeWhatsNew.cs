@@ -94,6 +94,7 @@ static class MakeWhatsNew
         Bullet("**A QSO rejected through the bad call list shows the call it should have been** in the reject report. Added in 3.0.5.");
         Bullet("**The entity check uses a QSO in the same mode only.** When a station sent a log, the entity logged for it is checked against the same QSO in that log. A QSO in another mode a few minutes away used to count as the same QSO, so in 2026 eight QSOs with the W1AW/KH6 station in LHN were rejected against the W1AW/KH6 station in MAU. Fixed in 3.0.6.");
         Bullet("**Ohio and Kansas county codes are read as OH and KS.** A station may send its county instead of its state, for example ADAM for Adams County, Ohio, or ALL for Allen County, Kansas. The county is now counted as the state, both in the station's own log and in the log of the station that worked it. Before, a logged county was rejected. Added after 3.0.6.");
+        Bullet("**A set of dupes counts its first QSO that passes.** When the first QSO of a set of dupes is rejected, for example because it isn't in the other station's log, the next one is checked in its place. Before, the whole set scored nothing, even when a later QSO was good. No 2026 score changes. Added after 3.0.6.");
         Bullet("**The 2026 rule changes** from the HQP manager, for example Hawai'i is no longer a multiplier for a Hawai'i station.");
 
         H1("Scoring");
