@@ -113,7 +113,7 @@ static class MakeWhatsNew
         Bullet("**Its own icon**, a log page written in Morse code with a check, in the taskbar, the Start menu and Apps & features. Added in 3.0.1.");
         Bullet("**Sharp on high-resolution screens.** The window scales correctly on high-DPI displays and when moved between monitors.");
         Bullet("**Remembers the window size and position** between runs.");
-        Bullet("**Which version made the results.** Each time the logs are scored, a Run info.txt file in the output folder records the analyzer version, when the logs were scored and which logs and call lists were used. The PDF score sheet gives the version and time at the foot of every page, and a Debug build says so in the window title. Added after 3.0.7.");
+        Bullet("**Which version made the results.** Each time the logs are scored, a Run info.txt file in the output folder records the analyzer version, when the logs were scored and which logs and call lists were used. The PDF score sheet gives the version and time at the foot of every page, and a Debug build says so in the window title. Added in 3.0.8.");
         Bullet("**Settings kept on update.** The output folders and other settings carry over when a new version is installed.");
         Bullet("**Download from GitHub.** The latest release is on the Releases page at github.com/W6OP/ContestLogAnalyzer/releases. Its installer replaces version 2.x or an earlier 3.0.");
 

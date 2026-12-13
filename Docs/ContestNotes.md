@@ -623,7 +623,7 @@ so it is a comma. Scores and reports are unchanged.
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
 `version-3.0.0`. It was never published. Work now goes on `main`;
-`version-3.0.0` is left where it was. Four releases followed the same day, two more the next day, and one the day after:
+`version-3.0.0` is left where it was. Four releases followed the same day, two more the next day, and two the day after:
 
 - **3.0.1** adds the app icon.
 - **3.0.2** completes the installer's license. The 3.0.1 installer still showed
@@ -650,9 +650,14 @@ so it is a comma. Scores and reports are unchanged.
   (see "HQP Ohio and Kansas county codes" below) and scores an HQP set of
   dupes with its first QSO that passes (see "Dupes: the first QSO that
   passes counts" below). No 2026 score changes, in the HQP or the CW Open.
+- **3.0.8** (2026-12-13) records which build made the results: a
+  `Run info.txt` in the output folder, the version and time at the foot of
+  every page of the PDF score sheets, and "Debug" in the window title of a
+  Debug build (see "Which build made the results" below). Scores are
+  unchanged.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.7 is the Latest release.** Whether a superseded release is deleted on
+**3.0.8 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -667,14 +672,14 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.8 -m "Contest Log Analyzer 3.0.8"`,
+2. Commit, push and tag it (`git tag -a v3.0.9 -m "Contest Log Analyzer 3.0.9"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
    `Setup` is ignored by git: installers go on GitHub, not in the repository.
    (The 2.x installers were committed there; they stay in the 2.x tags.)
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.8 --verify-tag --latest --title "Contest Log Analyzer 3.0.8" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.9 --verify-tag --latest --title "Contest Log Analyzer 3.0.9" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
