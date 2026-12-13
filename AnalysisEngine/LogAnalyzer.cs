@@ -163,18 +163,7 @@ namespace W6OP.ContestLogAnalyzer
                                         }
                                         break;
                                     case ContestName.HQP:
-                                        hpqAnalyzer.MarkIncorrectContactEntities(qso);
-                                        if (qso.Status == QSOStatus.ValidQSO) {
-                                            hpqAnalyzer.FindHQPMatchingQsos(qso);
-                                        }
-
-                                        // a unique call that sent a grid and isn't on QRZ.com may be
-                                        // busted: it is scored, and listed on the Review report
-                                        if (qso.Status == QSOStatus.ValidQSO && qso.IsUniqueCall && qso.ContactNotOnQrz)
-                                        {
-                                            qso.Status = QSOStatus.ReviewQSO;
-                                            qso.ReasonRejected = RejectReason.UniqueCallNotOnQrz;
-                                        }
+                                        CheckHQPQso(qso);
                                         break;
                                 }
                             }
@@ -194,6 +183,20 @@ namespace W6OP.ContestLogAnalyzer
                     }
                 }
 
+                if (ActiveContest == ContestName.HQP)
+                {
+                    // a set of dupes whose kept QSO was rejected for another reason is
+                    // scored with its next QSO that passes; done once every log has been
+                    // checked, because checking one log can reject a QSO in another
+                    foreach (ContestLog contestLog in contestLogList)
+                    {
+                        if (!contestLog.IsCheckLog && contestLog.IsValidLog)
+                        {
+                            hpqAnalyzer.PromoteDuplicates(contestLog.QSOCollection, CheckHQPQso);
+                        }
+                    }
+                }
+
                 if (ActiveContest == ContestName.CW_OPEN)
                 {
                     // matching a QSO can reject a QSO in the other station's log, so
@@ -210,6 +213,28 @@ namespace W6OP.ContestLogAnalyzer
             catch (Exception ex)
             {
                 OnProgressUpdate?.Invoke("Error" + ex.Message, "", "", 0);
+            }
+        }
+
+        /// <summary>
+        /// HQP: the checks made on a QSO that is still valid once the log's dupes
+        /// are marked: the entity logged for the other station, then the other
+        /// station's log (not in log, busted call, bad call list, unique call).
+        /// </summary>
+        private void CheckHQPQso(QSO qso)
+        {
+            hpqAnalyzer.MarkIncorrectContactEntities(qso);
+            if (qso.Status == QSOStatus.ValidQSO)
+            {
+                hpqAnalyzer.FindHQPMatchingQsos(qso);
+            }
+
+            // a unique call that sent a grid and isn't on QRZ.com may be
+            // busted: it is scored, and listed on the Review report
+            if (qso.Status == QSOStatus.ValidQSO && qso.IsUniqueCall && qso.ContactNotOnQrz)
+            {
+                qso.Status = QSOStatus.ReviewQSO;
+                qso.ReasonRejected = RejectReason.UniqueCallNotOnQrz;
             }
         }
 

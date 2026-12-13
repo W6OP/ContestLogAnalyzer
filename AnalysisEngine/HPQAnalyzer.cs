@@ -520,6 +520,70 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// A set of dupes is scored with its first QSO that passes every check
+        /// (2026-12-13). MarkDuplicates keeps the first QSO of a set and rejects the
+        /// rest as dupes before the other checks run. If the kept QSO is then
+        /// rejected for another reason (not in the other station's log, a busted
+        /// call, a wrong entity), the next dupe in log order is made valid and
+        /// checked the same way, and so on until one passes. A dupe that fails is
+        /// rejected for its own reason; the ones after the QSO that passes stay
+        /// dupes of it.
+        /// </summary>
+        /// <param name="qsoList">The QSOs of one log.</param>
+        /// <param name="check">The checks to run on a dupe made valid.</param>
+        internal void PromoteDuplicates(List<QSO> qsoList, Action<QSO> check)
+        {
+            // the dupes of each kept QSO, in log order
+            List<IGrouping<QSO, QSO>> sets = qsoList
+                .Where(q => q.IsDuplicateMatch && q.FirstMatchingQSO != null)
+                .GroupBy(q => q.FirstMatchingQSO)
+                .ToList();
+
+            foreach (IGrouping<QSO, QSO> set in sets)
+            {
+                QSO kept = set.Key;
+
+                if (kept.Status != QSOStatus.InvalidQSO)
+                {
+                    continue;
+                }
+
+                List<QSO> dupes = set.ToList();
+
+                for (int i = 0; i < dupes.Count; i++)
+                {
+                    QSO candidate = dupes[i];
+
+                    // un-reject it (the setter only clears a dupe) and forget the
+                    // dupe's links, so it is checked like any other QSO
+                    candidate.IsDuplicateMatch = false;
+                    candidate.HasBeenMatched = false;
+                    candidate.MatchingQSO = null;
+                    candidate.FirstMatchingQSO = null;
+
+                    check(candidate);
+
+                    if (candidate.Status == QSOStatus.InvalidQSO)
+                    {
+                        continue;
+                    }
+
+                    // this one counts: the rest are its dupes
+                    kept.QSOHasDupes = false;
+                    candidate.QSOHasDupes = i < dupes.Count - 1;
+
+                    foreach (QSO dupe in dupes.Skip(i + 1))
+                    {
+                        dupe.MatchingQSO = candidate;
+                        dupe.FirstMatchingQSO = candidate;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
         /// True when both QSOs logged the contacted station in a Hawai'i district,
         /// and not the same one.
         /// </summary>
