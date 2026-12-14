@@ -752,6 +752,27 @@ check log rules.
 On the 2026 logs only this QSO changes: K6FA 572 to 539. CW Open Session 3 is
 unchanged.
 
+**Checked before the location (2026-12-14).** The contest manager asked about
+
+    QSO: 21297 PH 2026-08-22 2344 AH6K 599 KAU W1AW/7 599 MAU
+
+It was rejected, but as a wrong district (MAU --> LHN, by the vote of the
+other logs), because `CheckHQPQso` ran the entity check first and a rejected
+QSO is never matched. `ParseCallSign` drops a suffix of digits only (meant
+for W6OP/65), so W1AW/7 is read as W1AW with no portable part, which W1AW
+never signed. `MarkCallDesignatorNotUsed` now runs first in `CheckHQPQso`,
+for every HQP QSO with a station that sent a log; a busted call stops there.
+The call in `SelectQSOs` is gone (it could no longer fire); the bad call
+list check stays there.
+
+The 2026 W1AW/7 QSOs are all in Hawai'i logs at 21297-21300 phone (one on
+10 m digital): AH6K, WH6FBP and WH6EY logged MAU, NH6Y and WD6T/KH6 logged
+OR. The OR ones may be a real W1AW/7 in Oregon, a different station; the
+user decided (2026-12-14) to treat them all as W1AW/KH6 copied wrong. All
+five were rejected before and now say "W1AW/7 --> W1AW/KH6". W5RAW's plain
+`W1AW ... LHN` is now busted too (W5RAW 2 to 0), as a matched W1AW alone
+already was. No other score changes; CW Open is unchanged.
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to

@@ -128,7 +128,7 @@ static class MakeHQPLogChecking
         Bullet("Otherwise this QSO's call is taken as busted and rejected.", 1);
         Bullet("**Nothing at all in the other station's log:** the QSO is not in log and is rejected (\"Not in log\"). The two QSOs must be within 10 minutes of each other: in 2026, KH6TU and VE7CV logged each other an hour apart, so both are rejected.");
         Bullet("The exception is a check log, which may hold only part of a station's operating. In 2026 the only W1AW/KH6 log was one operator's check log, so a QSO missing from a check log still counts. In 2026 this rule rejects 21 QSOs in 7 logs; no multiplier is lost.", 1);
-        Bullet("Even then, a call on the bad call list, or one signed in a way the station never used (W1AW/KH7 when its log, header and QSOs, shows only W1AW/KH6), is rejected as a busted call. (Added after 3.0.10.)", 1);
+        Bullet("Even then, a call on the bad call list, or one signed in a way the station never used (W1AW/KH7, W1AW/7 or W1AW alone when its log, header and QSOs, shows only W1AW/KH6), is rejected as a busted call. The way the station signed is checked before the location, so the reject report gives the call as the reason. (Added after 3.0.10.)", 1);
 
         H1("7. Scoring");
         Bullet("**Check logs** aren't scored.");

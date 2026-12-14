@@ -712,10 +712,11 @@ namespace W6OP.ContestLogAnalyzer
                 case 0:
                     logAnalyzer.LastChanceMatch(qso);
 
-                    // a call on the bad call list, or one signed in a way the station
-                    // never used (W1AW/KH7 for W1AW/KH6), is busted even though the
-                    // other station's log may be a check log that doesn't hold this QSO
-                    if (!qso.HasBeenMatched && (logAnalyzer.CheckBadCallList(qso) || logAnalyzer.MarkCallDesignatorNotUsed(qso)))
+                    // a call on the bad call list is busted even though the other
+                    // station's log may be a check log that doesn't hold this QSO (a
+                    // call signed in a way the station never used was already busted
+                    // by MarkCallDesignatorNotUsed, before the entity check)
+                    if (!qso.HasBeenMatched && logAnalyzer.CheckBadCallList(qso))
                     {
                         qso.HasBeenMatched = true;
                         return;

@@ -249,12 +249,11 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// A QSO that matched nothing in the other station's log (possible when that
-        /// log is a check log covering only part of its operating) is still checked
-        /// against how the station signed: the part of the call after or before its
-        /// "/" must be one the station used, on its CALLSIGN: line or in its QSOs.
-        /// W1AW/KH7 when W1AW only signed W1AW/KH6 is busted. Returns true when
-        /// the call is busted.
+        /// HQP, before the entity check and matching: when the station logged sent a
+        /// log, the part of the call after or before its "/" must be one the station
+        /// used, on its CALLSIGN: line or in its QSOs. W1AW/KH7, W1AW/7 or W1AW
+        /// alone when W1AW only signed W1AW/KH6 is busted, even when its log is a
+        /// check log that doesn't hold the QSO. Returns true when the call is busted.
         /// </summary>
         internal bool MarkCallDesignatorNotUsed(QSO qso)
         {
@@ -303,11 +302,20 @@ namespace W6OP.ContestLogAnalyzer
 
         /// <summary>
         /// HQP: the checks made on a QSO that is still valid once the log's dupes
-        /// are marked: the entity logged for the other station, then the other
+        /// are marked: the call's portable part against the station's own log, the
+        /// entity logged for the other station, then the other
         /// station's log (not in log, busted call, bad call list, unique call).
         /// </summary>
         private void CheckHQPQso(QSO qso)
         {
+            // a call signed in a way the station never used (W1AW/7 for W1AW/KH6)
+            // is busted whatever district was logged; checked first so the reject
+            // report gives the call, not the district, as the reason
+            if (MarkCallDesignatorNotUsed(qso))
+            {
+                return;
+            }
+
             hpqAnalyzer.MarkIncorrectContactEntities(qso);
             if (qso.Status == QSOStatus.ValidQSO)
             {
