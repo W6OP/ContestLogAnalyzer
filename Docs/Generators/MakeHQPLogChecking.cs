@@ -121,7 +121,7 @@ static class MakeHQPLogChecking
         Bullet("If it isn't found, the search is widened one step at a time:");
         Bullet("ignoring the exchange;", 1);
         Bullet("ignoring the band: if the QSO is then found on another band, the analyzer decides which side logged the wrong band from rig-control frequencies and the QSOs just before and after, and rejects that side's QSO (\"The band does not match\"); if it can't tell, both count;", 1);
-        Bullet("ignoring the mode, decided the same way (\"The mode does not match\").", 1);
+        Bullet("ignoring the mode: first, if one side logged a mode that doesn't fit its own frequency (CW or digital in the phone part of the band, such as CW at 21270, or phone in the CW part) and the other side's fits, the first side is rejected (\"The mode does not match\"); otherwise it is decided the same way as the band.", 1);
         Bullet("**Still not found:** the analyzer looks in the other station's log for a QSO at the same time, band and mode with a different call.");
         Bullet("If that call is one character away from this station's call, the other station busted this call: its QSO is rejected as a busted call, and this one counts.", 1);
         Bullet("Otherwise this QSO's call is taken as busted and rejected.", 1);

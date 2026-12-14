@@ -860,6 +860,12 @@ namespace W6OP.ContestLogAnalyzer
                     qso.HasBeenMatched = true;
                     matches[0].HasBeenMatched = true;
 
+                    // a mode that doesn't fit its own logged frequency loses first
+                    if (RejectModeByBandPlan(qso, matches[0]))
+                    {
+                        return matches;
+                    }
+
                     // whos at fault? need to get qsos around contact for each guy
                     qsoPoints = DetermineModeFault(qso);
                     matchQsoPoints = DetermineModeFault(matches[0]);
@@ -893,6 +899,12 @@ namespace W6OP.ContestLogAnalyzer
 
                             matchQSO.MatchingQSO = qso;
                             matchQSO.HasBeenMatched = true;
+
+                            // a mode that doesn't fit its own logged frequency loses first
+                            if (RejectModeByBandPlan(qso, matchQSO))
+                            {
+                                continue;
+                            }
 
                             // whos at fault? need to get qsos around contact for each guy
                             qsoPoints = DetermineModeFault(qso);
@@ -1023,6 +1035,76 @@ namespace W6OP.ContestLogAnalyzer
                     Console.WriteLine("Failed search: " + qso.RawQSO);
                     return new List<QSO>();
             }
+        }
+
+        /// <summary>
+        /// Two sides of a QSO logged different modes. If exactly one side's mode
+        /// contradicts the frequency it logged (CW at 21270, in the phone segment,
+        /// or phone at 14030), that side is rejected and true is returned. Otherwise
+        /// nothing is decided here and the fault scoring is used.
+        /// </summary>
+        private bool RejectModeByBandPlan(QSO qso, QSO matchQSO)
+        {
+            bool? qsoFits = ModeFitsFrequency(qso);
+            bool? matchFits = ModeFitsFrequency(matchQSO);
+
+            if (qsoFits == false && matchFits == true)
+            {
+                qso.IsIncorrectMode = true;
+                qso.IncorrectValueMessage = $"{qso.Mode} --> {matchQSO.Mode}";
+                return true;
+            }
+
+            if (matchFits == false && qsoFits == true)
+            {
+                matchQSO.IsIncorrectMode = true;
+                matchQSO.IncorrectValueMessage = $"{matchQSO.Mode} --> {qso.Mode}";
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Whether a QSO's mode fits the band plan at its logged frequency: false
+        /// for CW or digital above the CW and data segment (the start of the US
+        /// phone segment), or phone below the lowest phone use in any region.
+        /// Null when it can't be told: 160 m, a band-edge frequency that only names
+        /// the band (no rig control), or a frequency that isn't a number.
+        /// </summary>
+        internal bool? ModeFitsFrequency(QSO qso)
+        {
+            if (!logAnalyzer.UsesRigControl(qso.Frequency) ||
+                !double.TryParse(qso.Frequency, System.Globalization.NumberStyles.Float,
+                                 System.Globalization.CultureInfo.InvariantCulture, out double kHz))
+            {
+                return null;
+            }
+
+            // band edges, the lowest phone use worldwide, the start of the US phone segment
+            (double low, double high, double phoneFloor, double cwCeiling)[] plan =
+            {
+                (3500, 4000, 3600, 3600),
+                (7000, 7300, 7040, 7125),
+                (14000, 14350, 14100, 14150),
+                (21000, 21450, 21150, 21200),
+                (28000, 29700, 28300, 28300),
+            };
+
+            foreach (var band in plan)
+            {
+                if (kHz >= band.low && kHz <= band.high)
+                {
+                    if (qso.Mode == QSOMode.PH)
+                    {
+                        return kHz >= band.phoneFloor;
+                    }
+
+                    return kHz <= band.cwCeiling;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>

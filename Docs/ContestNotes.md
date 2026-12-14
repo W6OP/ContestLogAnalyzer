@@ -677,6 +677,31 @@ Band. `Band` is the first value of `RejectReason`, so it was the default for
 a new QSO; `ReasonRejected` now starts at None. Only rejected and review QSOs
 had their reason read, so no score or report changed.
 
+## HQP mode mismatch decided by the band plan (2026-12-14, after 3.0.10)
+
+The contest manager found this pair, which both kept credit:
+
+    QSO: 21270 CW 2026-08-22 2358 N6GEO 599 CA WD6T/KH6 599 MAU
+    QSO: 21300 PH 2026-08-22 2358 WD6T/KH6 599 MAU N6GEO 599 CA
+
+`SearchWithoutModeHQP` found it, but `DetermineModeFault` gives 99 to a log
+that is all one mode with rig control: N6GEO is all CW, WD6T/KH6 all phone,
+and neither 21270 nor 21300 is a band edge. 99 = 99 is a tie, so both kept
+the QSO.
+
+Now `RejectModeByBandPlan` runs first. `ModeFitsFrequency` says a mode
+doesn't fit its own logged frequency when it is CW or digital above the start
+of the US phone segment (3600, 7125, 14150, 21200, 28300 kHz) or phone below
+the lowest phone use in any region (3600, 7040, 14100, 21150, 28300). If
+exactly one side doesn't fit, that side is rejected, `Mode`; otherwise the
+fault scoring decides as before. 160 m and band-edge frequencies (no rig
+control) are never judged this way.
+
+On the 2026 HQP logs these are the only two matched pairs with different
+modes. Both are N6GEO's: WD6T/KH6 at 21270 and NH6Y at 21322 (NH6Y logged
+phone on the same frequency). N6GEO goes from 360 to 300; nothing else
+changes, in the HQP or CW Open Session 3.
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
