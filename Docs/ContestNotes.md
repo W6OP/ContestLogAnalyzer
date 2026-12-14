@@ -554,21 +554,31 @@ before loading them.
 
 ## The Word documents in Docs (2026-12-11)
 
-`HQP log checking.docx`, `CW Open log checking.docx` and `What's new in
-3.0.docx` are written by programs in `Docs\Generators`, one per document
-(`MakeHQPLogChecking.cs`, `MakeCWOpenLogChecking.cs`, `MakeWhatsNew.cs`).
+`HQP log checking.docx`, `CW Open log checking.docx`, `What's new in
+3.0.docx` and `Program flow.docx` are written by programs in
+`Docs\Generators`, one per document (`MakeHQPLogChecking.cs`,
+`MakeCWOpenLogChecking.cs`, `MakeWhatsNew.cs`, `MakeProgramFlow.cs`).
 Don't edit the .docx files in Word: the next run would overwrite the change.
+
+`Program flow.docx` (added 2026-12-14) is for a programmer: the technical
+flow from opening a folder to the score sheets, with the classes and
+methods, what is done to each log as it loads and what waits for the
+analysis, the header and QSO parsing, every search level used to match
+QSOs, the exact and fuzzy comparisons, scoring and the output files. Its
+last section lists oddities in the 3.0.9 code found while writing it; none
+was changed.
 
 To change a document, edit the `Content()` method of its generator, build the
 solution in Visual Studio, then run `Docs\Generators\MakeDocs.ps1` (see "The app
 icon" for how to run a script here). It builds
 the generators against the Open XML libraries in `ContestLogAnalyzer\bin\Debug`,
-writes all three documents into Docs and checks each with the Open XML
+writes all four documents into Docs and checks each with the Open XML
 validator ("valid" means Word will open it). `-OutFolder` writes them somewhere
 else to compare first.
 
 When the analyzer's checks or scoring change, update the log checking
 document for that contest and, for something a user would notice, What's new.
+When the flow, matching or scoring code changes, update `Program flow.docx`.
 
 ## The app icon (2026-12-11, version 3.0.1)
 

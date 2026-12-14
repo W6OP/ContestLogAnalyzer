@@ -1,4 +1,4 @@
-# Rebuilds the three Word documents in the Docs folder from the generators here.
+# Rebuilds the Word documents in the Docs folder from the generators here.
 #
 #   .\MakeDocs.ps1                       writes into the Docs folder
 #   .\MakeDocs.ps1 -OutFolder C:\temp    writes somewhere else, to compare first
@@ -42,6 +42,7 @@ try {
         'MakeHQPLogChecking'    = 'HQP log checking.docx'
         'MakeCWOpenLogChecking' = 'CW Open log checking.docx'
         'MakeWhatsNew'          = "What's new in 3.0.docx"
+        'MakeProgramFlow'       = 'Program flow.docx'
     }
 
     foreach ($name in $documents.Keys) {
