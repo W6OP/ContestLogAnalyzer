@@ -786,6 +786,40 @@ log is a Hawai'i log, not that the location is a district.) On the 2026 logs:
 NH6Y 5320 to 5376 and WD6T/KH6 45260 to 45384; nothing else changes, and
 CW Open is unchanged.
 
+## How a busted call is found: the last chance match (2026-12-14)
+
+The contest manager asked how the app decided this pair, which is right
+(KH6KB busted the call):
+
+    QSO: 7007 CW 2026-08-24 0359 VA7TTO 599 BC KH6KB 599 HIL
+    QSO: 7008 CW 2026-08-24 0359 KH6KB 599 HIL VA7TTX 599 BC
+
+It is found from VA7TTO's side, the station whose call was copied wrong:
+
+1. **The normal search finds nothing.** For VA7TTO's QSO the app looks in
+   KH6KB's log for a QSO with VA7TTO; there is none.
+2. **The last chance match** (`LogAnalyzer.LastChanceMatch`, HQP level 6)
+   looks in KH6KB's log for a QSO with any other call that matches on
+   everything else: same band and mode, both locations the right way round
+   (KH6KB sent HIL and logged BC; VA7TTO sent BC and logged HIL), within 10
+   minutes (`TimeInterval`). KH6KB has 16 QSOs on 40 m CW from 0341 to 0359;
+   the only one with a BC station is VA7TTX at 0359. The location check is
+   what narrows it to one. (None at level 6: level 7 needs only one location
+   to match. More than one: level 8 drops the locations.)
+3. **Who busted it** (`DetermineBustedCallFault`). The edit distance
+   (`LevenshteinDistance.Compute`) between my call, VA7TTO, and the call the
+   candidate logged, VA7TTX, is 1, so KH6KB copied it with one error: KH6KB's
+   QSO is rejected, `BustedCallSign` ("VA7TTX --> VA7TTO"), and VA7TTO's is
+   matched to it and keeps its points.
+
+KH6KB's QSO had already been passed as a unique call, since VA7TTX is in no
+other log; the bust found from VA7TTO's log overrides that.
+
+If no candidate is at distance 1 (two errors, or a transposition, which is
+two edits), the rule goes the other way: VA7TTO's own QSO is rejected as the
+busted one, because the other station was working someone else then.
+Program flow 8.4 has the same example.
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
