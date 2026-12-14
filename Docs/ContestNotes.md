@@ -339,7 +339,9 @@ line in the Hawaii file stopped it loading).
     rejects AC7RX's W1QW/KH6 and NO5Z's W6AW/KH6, both in the W1AW/KH6 check
     log at the same minute. The list's other `/` entries change nothing:
     W1AW/KH and W1AW/KH7 are matched to the W1AW/KH6 log, and KI65RRN/KL7
-    isn't in any 2026 log.
+    isn't in any 2026 log. (Since 2026-12-14 both are rejected as busted
+    anyway: see "The part of a call after its / is checked" and "Unmatched
+    QSOs are checked for busted calls too".)
 - **Hawaii call list**, Hawaii QSO Party only, required: `call,district`.
   Used while loading, when a Hawaii station gives a Hawaii grid square
   instead of a district: the list gives the district for the multipliers.
@@ -1498,6 +1500,21 @@ original header, only that location's QSOs, named like `AH7RF-KON.log`), move
 the original to Review and reload. A choice, not automatic, because a few
 QSOs with a mistyped district would otherwise become a tiny log. Until then
 such a log is split by hand.
+
+### Question for the HQP manager: KH7 (2026-12-14, not sent yet)
+
+1. **Is a /KH7 call a Hawai'i station?** K6FA logged
+   `QSO: 7031 CW 2026-08-23 0556 K6FA 599 CA W1AW/KH7 599 LHN`. The app now
+   rejects it as a busted call (W1AW/KH7 --> W1AW/KH6), because W1AW only
+   signed W1AW/KH6 and the bad call list has the same entry; see "Unmatched
+   QSOs are checked for busted calls too". But KH7 is generally Kure Atoll
+   (KH7K), which is not one of the Hawai'i multiplier districts, and a
+   portable /KH7 doesn't name any of them. Today the app takes the district
+   from the exchange (LHN here), so a /KH7 or KH7/ call that sent a valid
+   district would count as a Hawai'i QSO. Should a QSO with a /KH7 or KH7/
+   call count, and with which district? And should a station signing from
+   Kure Atoll count at all? Calls whose own prefix is KH7 or WH7 (WH7T,
+   AH7RF) are Hawai'i calls and aren't the question.
 
 ### Grids to states through QRZ.com (2026-12-09)
 
