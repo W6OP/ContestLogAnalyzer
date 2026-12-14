@@ -284,8 +284,8 @@ static class MakeProgramFlow
         Para("Both contests start a QSO's match the same way, with dictionary lookups only:");
         Table(new[] { 3600, 5760 },
             new[] { "Condition", "Result" },
-            new[] { "Nobody logged this log's owner (`CallDictionary` has no key for `OperatorCall`)", "The contact call is checked against the bad call list: listed → rejected, `BustedCallSign` (\"logged --> correct\"); not listed → valid, `IsUniqueCall`. Matching ends." },
-            new[] { "Only one log worked the contact call (`CallDictionary[ContactCall]` has one log: this one)", "The same: bad call list → busted, otherwise a unique call, valid. Matching ends." },
+            new[] { "Nobody logged this log's owner (`CallDictionary` has no key for `OperatorCall`), and the contact call sent no log", "The contact call is checked against the bad call list: listed → rejected, `BustedCallSign` (\"logged --> correct\"); not listed → valid, `IsUniqueCall`. Matching ends. If the contact call sent a log, its log is searched (the QSO isn't in it)." },
+            new[] { "Only one log worked the contact call (`CallDictionary[ContactCall]` has one log: this one), and it sent no log", "The same: bad call list → busted, otherwise a unique call, valid. Matching ends. Until 3.0.11 the log check was missing, so a station that sent a log but appeared in no other log was unique and never searched: KH6ML's QSO with JF1TEU counted although JF1TEU's log has it 15 minutes later with WHM." },
             new[] { "The contact call sent no log (`LogsOwnedBy(ContactCall)` is empty)", "HQP: valid, `NoMatchingLog`; there is nothing to check against. CW Open: the bad call list decides busted or unique, and `NoMatchingLog` is set. Matching ends." },
             new[] { "The QSO was already matched (`HasBeenMatched`)", "Nothing more to do: an earlier log matched it from the other side (8.9)." });
         Para("**The bad call list lookup** (`CheckBadCallList`) is exact: the call as logged (W1QW/KH6) first, then the parsed call (W1QW). This list is consulted only in the cases above, never for a call that appears in other logs.");

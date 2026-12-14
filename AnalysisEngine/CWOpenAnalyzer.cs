@@ -102,6 +102,12 @@ namespace W6OP.ContestLogAnalyzer
             {
                 contestLogs = logAnalyzer.CallDictionary[qso.OperatorCall];
             }
+            else if (logAnalyzer.LogsOwnedBy(qso.ContactCall).Count > 0)
+            {
+                // no log has a QSO with me, but the station I logged sent one: it
+                // is searched (and the QSO is not in it)
+                contestLogs = logAnalyzer.LogsOwnedBy(qso.ContactCall);
+            }
             else
             {
                 Console.WriteLine("FindCWOpenMatchingQsos - 1 : " + qso.OperatorCall);
@@ -124,8 +130,9 @@ namespace W6OP.ContestLogAnalyzer
             }
 
 
-            // if there is only one log this call is in then it is unique
-            if (logAnalyzer.CallDictionary[qso.ContactCall].Count == 1)
+            // if there is only one log this call is in, and the station sent no log
+            // of its own, then it is unique; a station that sent a log is checked against it
+            if (logAnalyzer.CallDictionary[qso.ContactCall].Count == 1 && logAnalyzer.LogsOwnedBy(qso.ContactCall).Count == 0)
             {
                 switch (logAnalyzer.CheckBadCallList(qso))
                 {

@@ -103,9 +103,7 @@ static class MakeCWOpenLogChecking
 
         H1("6. Matching: busted, unique and unmatched QSOs");
         Bullet("**A call that can't be checked.** The bad call list is checked; a listed call is rejected as a busted call and the report shows the call it should have been. An unlisted call is accepted as a unique call. This happens when:");
-        Bullet("the call is in no other log;", 1);
-        Bullet("the station worked sent no log;", 1);
-        Bullet("no log has this log's station in it.", 1);
+        Bullet("the station worked sent no log. Until 3.0.11 this also happened when the call was in no other log, or no log had this log's station in it, even if the station worked had sent a log; that log is now always searched. (No 2026 Session 3 QSO changes.)", 1);
         Bullet("**A station that sent a log.** The analyzer looks in that log for the other side of the QSO: the two calls the other way round, the name sent matching the name copied, both serial numbers, the same band, and within 10 minutes. If several QSOs match, the first is used.");
         Bullet("If it isn't found, the search is widened one step at a time:");
         Bullet("ignoring the serial numbers: found means a serial number was copied wrong. The side whose received number doesn't match the other side's sent number is rejected (\"The received serial number is incorrect\"). When the other station logged this station more than once at that time, this QSO is rejected only if none of those QSOs sent the number copied (until 3.0.10 it was never rejected in that case);", 1);

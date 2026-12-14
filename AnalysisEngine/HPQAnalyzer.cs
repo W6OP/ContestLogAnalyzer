@@ -616,9 +616,11 @@ namespace W6OP.ContestLogAnalyzer
             {
                 contestLogs = logAnalyzer.CallDictionary[qso.OperatorCall];
 
-                // if there is only one log this call is in then it is unique
-                // look for partial match
-                if (logAnalyzer.CallDictionary[qso.ContactCall].Count == 1)
+                // if there is only one log this call is in, and the station sent no
+                // log of its own, then it is unique. A station that sent a log is
+                // checked against it (until 2026-12-14 JF1TEU, in no other log, was
+                // unique although it sent one)
+                if (logAnalyzer.CallDictionary[qso.ContactCall].Count == 1 && logAnalyzer.LogsOwnedBy(qso.ContactCall).Count == 0)
                 {
                     switch (logAnalyzer.CheckBadCallList(qso))
                     {
@@ -634,10 +636,16 @@ namespace W6OP.ContestLogAnalyzer
                     return;
                 }
             }
+            else if (logAnalyzer.LogsOwnedBy(qso.ContactCall).Count > 0)
+            {
+                // no log has a QSO with me, but the station I logged sent one: it
+                // is searched (and the QSO is not in it)
+                contestLogs = logAnalyzer.LogsOwnedBy(qso.ContactCall);
+            }
             else
             {
                 // i.e. JF2IWL made 3 qsos and those three got in the CallDictionary
-                // pointing at JF2IWL. However none of the 3 sent in a log so JF2IWL 
+                // pointing at JF2IWL. However none of the 3 sent in a log so JF2IWL
                 // does not appear in the CallDictionary as there are no logs that
                 // have a QSO for him so consider his valid
                 switch (logAnalyzer.CheckBadCallList(qso))

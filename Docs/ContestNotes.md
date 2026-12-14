@@ -820,6 +820,31 @@ two edits), the rule goes the other way: VA7TTO's own QSO is rejected as the
 busted one, because the other station was working someone else then.
 Program flow 8.4 has the same example.
 
+## A station that sent a log is never unique (2026-12-14, after 3.0.11)
+
+The contest manager asked why this counted for KH6ML:
+
+    QSO: 14270 PH 2026-08-23 0618 KH6ML 599 WHN JF1TEU 599 DX
+    QSO: 14000 PH 2026-08-23 0633 JF1TEU 599 DX KH6ML 599 WHM
+
+JF1TEU's QSO was already rejected when it loaded (WHM is not a district).
+KH6ML's was accepted as a **unique call**: `LogProcessor.CallDictionary`
+maps a call to the logs that have a QSO *with* it, and JF1TEU appears only
+in KH6ML's log, so `FindHQPMatchingQsos` took it as unique and stopped,
+without looking at JF1TEU's own log. The same happened when no log had a QSO
+with the log's owner. CW Open had the same two checks.
+
+Now both checks (HQP and CW Open) apply only when the station worked sent no
+log (`LogsOwnedBy(ContactCall)` is empty); otherwise its log is searched as
+usual. Here the two QSOs are 15 minutes apart, past the 10-minute window,
+so nothing matches, and KH6ML's QSO is rejected `NotInLog`.
+
+On the 2026 logs: KH6ML 17192 to 17080 (phone QSOs 50 to 49), the only score
+change. About 40 other QSOs with stations that sent logs lose `IsUniqueCall`
+because they are now matched, and all stay valid; nothing reads the flag
+except the review check for unique calls with an unknown grid. CW Open
+Session 3 is unchanged.
+
 ## Open logs on Compare logs (2026-12-14, after 3.0.11)
 
 Asked for by the user. **Open logs** (`MainForm.ButtonOpenLogs_Click`), next

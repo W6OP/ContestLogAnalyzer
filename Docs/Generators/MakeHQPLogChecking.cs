@@ -113,9 +113,10 @@ static class MakeHQPLogChecking
         Bullet("**Matching the QSO with the other station's log**, which finds busted and unique calls (section 6).", 1);
 
         H1("6. Matching: busted, unique and not-in-log QSOs");
-        Bullet("**A call in no other log (a unique call).** The bad call list is checked:");
+        Bullet("**A call in no other log (a unique call)**, from a station that sent no log. The bad call list is checked:");
         Bullet("listed: the QSO is rejected as a busted call, and the report shows the call it should have been;", 1);
         Bullet("not listed: the QSO is accepted as a unique call (confirmed policy, December 2026).", 1);
+        Bullet("A station that sent a log is never unique, even when no other log has its call: its log is searched like any other. (Added after 3.0.11: before, KH6ML's QSO with JF1TEU counted although JF1TEU's log has it 15 minutes later, with WHM for WHN.)", 1);
         Bullet("**A station worked by others that sent no log.** The QSO is accepted: there is nothing to check it against.");
         Bullet("**A station that sent a log.** The analyzer looks in that log for the other side of the QSO: the two calls the other way round, same band and mode, matching exchanges, within 10 minutes. If it is found, the QSO is matched and counts. The exchanges compared are the locations (district, state, province or DX); signal reports aren't compared (see question 5).");
         Bullet("If it isn't found, the search is widened one step at a time:");
