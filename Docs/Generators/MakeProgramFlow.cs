@@ -171,7 +171,7 @@ static class MakeProgramFlow
         Para("Every text field is upper case. `RawQSO` keeps the cleaned line for the reports. `QSODateTime` is parsed from the date and time when first read (`DateTime.TryParse` of \"yyyy-mm-dd HH:MM\"); a date or time that can't be read gives `DateTime.MinValue`.");
 
         H2("5.4 Call signs: ParseCallSign");
-        Para("Calls are compared without their portable parts, so W1AW/KH6, KH6/W1AW and W1AW are the same call everywhere in the analysis. The part removed is kept as a prefix or suffix. For a call with a /, A is the text before the first / and B the text after it:");
+        Para("Calls are matched without their portable parts, so W1AW/KH6, KH6/W1AW and W1AW find the same logs. Once a QSO is matched, the portable part logged must be the one the other station sent (`MarkWrongCallDesignator`, 8.4). The part removed is kept as a prefix or suffix. For a call with a /, A is the text before the first / and B the text after it:");
         Bullet("B is QRP, P, M, MM, MOBILE, AE, AG, A or R: the call is A, with no prefix or suffix.");
         Bullet("B is all digits (W6OP/6): the call is A.");
         Bullet("A is longer than B: if A has a digit, the call is A and B is the suffix, but a B of two or more characters that has a digit (KH6, W6) is a prefix instead. If A has no digit, the call is A.");
@@ -324,6 +324,7 @@ static class MakeProgramFlow
         Bullet("The first candidate at a distance of exactly 1: they copied my call with one error. Their QSO is rejected, `BustedCallSign` (\"what they logged --> my call\"); both are marked matched, and mine stays valid.");
         Bullet("No candidate at distance 1: my QSO is rejected, `BustedCallSign`. The other station was working someone else at that moment, so I am taken to have logged the wrong call.");
         Para("Distance 1 is the only tolerance: a call with two errors (or a transposition, which is two edits) is never recognized as a bust of the right call.");
+        Para("**The portable part** (`MarkWrongCallDesignator`, added after 3.0.10, both contests). The search compares calls without what is before or after their /, so W1AW/KH found W1AW/KH6's log and the QSO counted. Now, once a QSO is matched by the exact call, the part before or after the / that I logged must equal the one the other station sent (KH6/W1AW and W1AW/KH6 are the same; /P, /M, /QRP and the like are dropped when the call is read). If it differs, my QSO is rejected, `BustedCallSign` (\"W1AW/KH --> W1AW/KH6\"); the other station keeps its QSO. In the 2026 logs this rejects only AA1AO's QSO with W1AW/KH (156 to 138).");
 
         H2("8.5 Who logged the band or mode wrong: the fault score");
         Para("When two QSOs agree on everything but the band (`LogAnalyzer.DetermineBandFault`) or the mode (`HPQAnalyzer.DetermineModeFault`), each side gets a score; the lower score is taken to be wrong, and equal scores leave both valid.");
@@ -357,7 +358,7 @@ static class MakeProgramFlow
         H1("9. Exact and fuzzy comparisons: a summary");
         Table(new[] { 2200, 3300, 3860 },
             new[] { "What", "How it is compared", "Where" },
-            new[] { "Call signs", "Exact, after parsing (portable parts removed, upper case).", "`FindOtherSideQSOs`, every dictionary." },
+            new[] { "Call signs", "Exact, after parsing (portable parts removed, upper case). After matching, the portable part too (KH6/W1AW = W1AW/KH6).", "`FindOtherSideQSOs`, every dictionary; `MarkWrongCallDesignator`." },
             new[] { "Busted calls", "Fuzzy: Levenshtein distance exactly 1 between my call and the call the other station logged.", "`DetermineBustedCallFault`" },
             new[] { "Bad call list", "Exact: the call as logged, then the parsed call.", "`CheckBadCallList`" },
             new[] { "Band", "Exact integer band from the frequency ranges.", "All search levels." },

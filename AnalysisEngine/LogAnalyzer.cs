@@ -160,6 +160,7 @@ namespace W6OP.ContestLogAnalyzer
                                         if (qso.Status == QSOStatus.ValidQSO)
                                         {
                                             cwOpenAnalyzer.FindCWOpenMatchingQsos(qso);
+                                            MarkWrongCallDesignator(qso);
                                         }
                                         break;
                                     case ContestName.HQP:
@@ -217,6 +218,46 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// Calls are matched without what follows or precedes their "/", so W1AW/KH
+        /// finds W1AW/KH6's log. Once a QSO is matched, that part must be the same
+        /// as the other station sent (KH6/W1AW and W1AW/KH6 are the same; /P, /M,
+        /// /QRP and the like are dropped when the call is read). If it isn't, the
+        /// call was copied wrong and this QSO is rejected as busted; the other
+        /// station logged the call correctly and keeps its QSO.
+        /// </summary>
+        internal void MarkWrongCallDesignator(QSO qso)
+        {
+            QSO theirs = qso.MatchingQSO;
+
+            // a last chance match pairs different calls; that is judged there
+            if (qso.Status != QSOStatus.ValidQSO || theirs == null || theirs.OperatorCall != qso.ContactCall)
+            {
+                return;
+            }
+
+            string logged = CallDesignator(qso.ContactPrefix, qso.ContactSuffix);
+            string sent = CallDesignator(theirs.OperatorPrefix, theirs.OperatorSuffix);
+
+            if (!string.Equals(logged, sent, StringComparison.OrdinalIgnoreCase))
+            {
+                string[] fields = (theirs.RawQSO ?? string.Empty).Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                string sentCall = fields.Length > 5 ? fields[5].ToUpperInvariant() : theirs.OperatorCall;
+
+                qso.CallIsBusted = true;
+                qso.IncorrectValueMessage = $"{qso.ContactCallAsLogged} --> {sentCall}";
+            }
+        }
+
+        /// <summary>
+        /// The part of a call before or after its "/" (KH6 in KH6/W1AW or W1AW/KH6),
+        /// or empty when it has none.
+        /// </summary>
+        private static string CallDesignator(string prefix, string suffix)
+        {
+            return (string.IsNullOrEmpty(prefix) ? suffix : prefix) ?? string.Empty;
+        }
+
+        /// <summary>
         /// HQP: the checks made on a QSO that is still valid once the log's dupes
         /// are marked: the entity logged for the other station, then the other
         /// station's log (not in log, busted call, bad call list, unique call).
@@ -227,6 +268,7 @@ namespace W6OP.ContestLogAnalyzer
             if (qso.Status == QSOStatus.ValidQSO)
             {
                 hpqAnalyzer.FindHQPMatchingQsos(qso);
+                MarkWrongCallDesignator(qso);
             }
 
             // a unique call that sent a grid and isn't on QRZ.com may be

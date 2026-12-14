@@ -702,6 +702,32 @@ modes. Both are N6GEO's: WD6T/KH6 at 21270 and NH6Y at 21322 (NH6Y logged
 phone on the same frequency). N6GEO goes from 360 to 300; nothing else
 changes, in the HQP or CW Open Session 3.
 
+## The part of a call after its / is checked (2026-12-14, after 3.0.10)
+
+The contest manager found this QSO counted:
+
+    QSO: 21075 DG 2026-08-23 1924 AA1AO 599 OR W1AW/KH 599 MAU
+
+There is no W1AW/KH. `ParseCallSign` reads it as W1AW with the suffix KH,
+and the search compares calls without their prefix or suffix, so it found
+W1AW/KH6's QSO (`QSO: 21074 DG 2026-08-23 1925 W1AW/KH6 ... AA1AO`) and
+both counted.
+
+Now `LogAnalyzer.MarkWrongCallDesignator` runs after each QSO is matched
+(HQP and CW Open): if the call was matched exactly, the prefix or suffix I
+logged must equal the one the other station sent, compared without regard to
+case (KH6/W1AW and W1AW/KH6 both give KH6; /P, /M, /QRP and the like are
+already dropped by `ParseCallSign`). Otherwise my QSO is rejected,
+`BustedCallSign` ("W1AW/KH --> W1AW/KH6"), and the other station keeps its
+QSO. Last chance matches, which pair different calls, are left to
+`DetermineBustedCallFault`.
+
+Only matched QSOs are checked: a W1AW/KH with no log behind it is still
+judged as before (unique, not in log and so on).
+
+On the 2026 logs only this QSO changes: AA1AO 156 to 138. CW Open Session 3
+is unchanged.
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
