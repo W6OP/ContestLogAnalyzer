@@ -14,6 +14,10 @@ namespace W6OP.ContestLogAnalyzer
     /// checks the log again. Cancel, Esc or closing the window leaves the file as
     /// it was (after asking, when there are changes).
     ///
+    /// Made with no file to save to, it only shows the log: the text can't be
+    /// changed, there is no Save, and Close (or Esc) closes it. Compare logs opens
+    /// logs this way, without a dialog, so two can be open side by side.
+    ///
     /// The text keeps the file's encoding: UTF-8 when the file is valid UTF-8,
     /// otherwise the Windows code page, which older loggers write.
     ///
@@ -29,6 +33,10 @@ namespace W6OP.ContestLogAnalyzer
         private readonly Encoding encoding;
         private readonly string originalText;
         private readonly IReadOnlyList<string> findFirst;
+        // read only: no file to save to
+        private readonly bool readOnly;
+        private readonly string note;
+        private readonly string findText;
 
         private readonly TextBox TextBoxLog = new TextBox();
         private readonly Label LabelPosition = new Label();
@@ -47,9 +55,29 @@ namespace W6OP.ContestLogAnalyzer
         /// <param name="problems">What is wrong with the log, shown above the text, or null.</param>
         /// <param name="findFirst">Text to look for at the start of a line; the first line found is selected.</param>
         public LogEditorForm(string title, string readPath, string savePath, string problems, IReadOnlyList<string> findFirst)
+            : this(title, readPath, savePath, problems, findFirst, null, null)
+        {
+        }
+
+        /// <summary>
+        /// Show a log read only.
+        /// </summary>
+        /// <param name="title">The window title, for example "KH6KB.log".</param>
+        /// <param name="readPath">The file to show.</param>
+        /// <param name="note">Shown above the text: where the file is.</param>
+        /// <param name="findText">Put in Find when the window opens, so its first match is selected, or null.</param>
+        public static LogEditorForm ReadOnlyView(string title, string readPath, string note, string findText)
+        {
+            return new LogEditorForm(title, readPath, null, null, null, note, findText);
+        }
+
+        private LogEditorForm(string title, string readPath, string savePath, string problems, IReadOnlyList<string> findFirst, string note, string findText)
         {
             this.savePath = savePath;
             this.findFirst = findFirst ?? new string[0];
+            readOnly = savePath == null;
+            this.note = note;
+            this.findText = findText;
 
             byte[] bytes = File.ReadAllBytes(readPath);
             encoding = DetectEncoding(bytes);
@@ -183,8 +211,10 @@ namespace W6OP.ContestLogAnalyzer
                 Dock = DockStyle.Fill,
                 ForeColor = Theme.TextSecondary,
                 Margin = new Padding(0),
-                Text = "Save and check saves the corrected copy in " + Path.GetDirectoryName(savePath)
-                    + " and checks the log again. The original in the log folder is not changed."
+                Text = readOnly
+                    ? (note ?? "Read only.")
+                    : "Save and check saves the corrected copy in " + Path.GetDirectoryName(savePath)
+                        + " and checks the log again. The original in the log folder is not changed."
             });
 
             return header;
@@ -343,6 +373,12 @@ namespace W6OP.ContestLogAnalyzer
             TextBoxLog.HideSelection = false;
             TextBoxLog.MaxLength = 0;
             TextBoxLog.Text = originalText;
+            if (readOnly)
+            {
+                // a read-only TextBox turns grey; keep it white, with the caret for Find
+                TextBoxLog.ReadOnly = true;
+                TextBoxLog.BackColor = SystemColors.Window;
+            }
             TextBoxLog.TextChanged += (sender, e) => UpdateState();
             TextBoxLog.KeyUp += (sender, e) => UpdatePosition();
             TextBoxLog.MouseUp += (sender, e) => UpdatePosition();
@@ -372,6 +408,17 @@ namespace W6OP.ContestLogAnalyzer
             LabelPosition.ForeColor = Theme.TextSecondary;
             LabelPosition.Margin = new Padding(0);
 
+            bar.Controls.Add(LabelPosition, 0, 0);
+
+            if (readOnly)
+            {
+                StyleButton(ButtonCancel, "Close", primary: true);
+                ButtonCancel.Margin = new Padding(0);
+                ButtonCancel.Click += (sender, e) => Close();
+                bar.Controls.Add(ButtonCancel, 2, 0);
+                return bar;
+            }
+
             StyleButton(ButtonSave, "Save and check", primary: true);
             ButtonSave.Margin = new Padding(0);
             ButtonSave.Click += (sender, e) => Save();
@@ -380,7 +427,6 @@ namespace W6OP.ContestLogAnalyzer
             ButtonCancel.DialogResult = DialogResult.Cancel;
             ButtonCancel.Margin = new Padding(S(8), 0, 0, 0);
 
-            bar.Controls.Add(LabelPosition, 0, 0);
             bar.Controls.Add(ButtonSave, 1, 0);
             bar.Controls.Add(ButtonCancel, 2, 0);
             return bar;
@@ -438,6 +484,13 @@ namespace W6OP.ContestLogAnalyzer
 
             TextBoxLog.Focus();
             SelectFirstProblem();
+
+            // selects the first match, from the top of the log
+            if (!string.IsNullOrEmpty(findText))
+            {
+                TextBoxFind.Text = findText;
+            }
+
             UpdatePosition();
         }
 
@@ -475,7 +528,10 @@ namespace W6OP.ContestLogAnalyzer
         {
             if (keyData == (Keys.Control | Keys.S))
             {
-                Save();
+                if (!readOnly)
+                {
+                    Save();
+                }
                 return true;
             }
 
@@ -505,10 +561,16 @@ namespace W6OP.ContestLogAnalyzer
                 return true;
             }
 
-            // Esc in Find goes back to the log; Esc in the log is Cancel
+            // Esc in Find goes back to the log; Esc in the log is Cancel (Close when read only)
             if (keyData == Keys.Escape && TextBoxFind.Focused)
             {
                 TextBoxLog.Focus();
+                return true;
+            }
+
+            if (keyData == Keys.Escape && readOnly)
+            {
+                Close();
                 return true;
             }
 

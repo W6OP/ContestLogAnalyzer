@@ -820,6 +820,27 @@ two edits), the rule goes the other way: VA7TTO's own QSO is rejected as the
 busted one, because the other station was working someone else then.
 Program flow 8.4 has the same example.
 
+## Open logs on Compare logs (2026-12-14, after 3.0.11)
+
+Asked for by the user. **Open logs** (`MainForm.ButtonOpenLogs_Click`), next
+to Compare, opens the logs of the call signs in the two boxes read only, each
+in its own window; with one box filled, only that log opens. Two windows split
+the screen the main window is on, side by side; one is centered on it.
+
+- **Which log:** `LogEntriesFor` takes the loaded log whose `CALLSIGN:` line
+  is the call as typed (`LogHeader.CallSignAsSent`, so WD6T/KH6), otherwise
+  every log the call owns (`LogOwner`: WD6T opens both of WD6T's logs). A
+  call with no loaded log gets a message; the other still opens.
+- **Which file:** `LogFileToShow` shows the copy in Working, which is what
+  was loaded (the corrected copy when there is one), falling back to the
+  corrected copy or the original.
+- **The window** is `LogEditorForm.ReadOnlyView`: the log editor with the
+  text read only (kept white), no Save and check, Close instead of Cancel,
+  Esc closes, and Ctrl+S does nothing. Find works as in the editor, and it
+  starts filled with the other call, so the first QSO between the two is
+  selected. The windows are not dialogs, so both stay open beside the app.
+- Needs the logs loaded, not analyzed (unlike Compare).
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to

@@ -3189,6 +3189,125 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// Open the logs of the call signs entered, read only, side by side; with
+        /// one call sign, just its log. Each opens with Find set to the other call,
+        /// so its first QSO with that station is selected. Needs the logs loaded,
+        /// not analyzed.
+        /// </summary>
+        private void ButtonOpenLogs_Click(object sender, EventArgs e)
+        {
+            string call1 = TextBoxLog1.Text.Trim();
+            string call2 = TextBoxLog2.Text.Trim();
+
+            if (!LogEntries.Any(l => l.Log != null))
+            {
+                MessageBox.Show("You must load the logs before you can open them.", "Missing Log Files", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (call1.Length == 0 && call2.Length == 0)
+            {
+                MessageBox.Show("Enter at least one call sign to open its log.", "Missing Call Sign", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // each call's log(s), with the other call to find in them
+            List<(LogEntry entry, string find)> toOpen = new List<(LogEntry, string)>();
+            List<string> notFound = new List<string>();
+
+            foreach ((string call, string other) in new[] { (call1, call2), (call2, call1) })
+            {
+                if (call.Length == 0)
+                {
+                    continue;
+                }
+
+                List<LogEntry> entries = LogEntriesFor(call);
+                if (entries.Count == 0)
+                {
+                    notFound.Add(call);
+                }
+
+                foreach (LogEntry entry in entries.Where(x => !toOpen.Any(t => t.entry == x)))
+                {
+                    toOpen.Add((entry, other.Length == 0 ? null : other));
+                }
+            }
+
+            if (notFound.Count > 0)
+            {
+                MessageBox.Show("No log was loaded for " + string.Join(" or ", notFound) + ".", "Unable to find log", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            // side by side on the screen the window is on, or one centered on it
+            Rectangle area = Screen.FromControl(this).WorkingArea;
+            int width = toOpen.Count > 1 ? area.Width / toOpen.Count : 0;
+
+            for (int i = 0; i < toOpen.Count; i++)
+            {
+                LogEntry entry = toOpen[i].entry;
+                string path = LogFileToShow(entry);
+                LogEditorForm view;
+
+                try
+                {
+                    view = LogEditorForm.ReadOnlyView(entry.FileName, path,
+                        "Read only: the log as it was loaded, from " + path + ".", toOpen[i].find);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    MessageBox.Show(ex.Message, "Unable to open the log", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    continue;
+                }
+
+                view.StartPosition = FormStartPosition.Manual;
+                if (width > 0)
+                {
+                    view.Bounds = new Rectangle(area.Left + i * width, area.Top, width, area.Height);
+                }
+                else
+                {
+                    view.Location = new Point(
+                        Math.Max(area.Left, Left + (Width - view.Width) / 2),
+                        Math.Max(area.Top, Top + (Height - view.Height) / 2));
+                }
+
+                view.Show(this);
+            }
+        }
+
+        /// <summary>
+        /// The loaded logs for a call: the one whose CALLSIGN: line is the call as
+        /// typed (WD6T/KH6), otherwise every log the call owns (WD6T's two logs).
+        /// </summary>
+        private List<LogEntry> LogEntriesFor(string call)
+        {
+            List<LogEntry> loaded = LogEntries.Where(l => l.Log != null).OrderBy(l => l.FileName, StringComparer.OrdinalIgnoreCase).ToList();
+
+            List<LogEntry> exact = loaded.Where(l => string.Equals(l.Log.LogHeader?.CallSignAsSent, call, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            return exact.Count > 0
+                ? exact
+                : loaded.Where(l => string.Equals(l.Log.LogOwner, call, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        /// <summary>
+        /// The file a log was loaded from: its copy in Working, else the corrected
+        /// copy or the original.
+        /// </summary>
+        private string LogFileToShow(LogEntry entry)
+        {
+            string working = WorkingFolder == null ? null : Path.Combine(WorkingFolder, entry.FileName);
+            if (working != null && File.Exists(working))
+            {
+                return working;
+            }
+
+            string corrected = CorrectedFolder == null ? null : Path.Combine(CorrectedFolder, entry.FileName);
+            return entry.FromCorrected && corrected != null && File.Exists(corrected) ? corrected : entry.File.FullName;
+        }
+
+        /// <summary>
         /// Find the two logs to compare.
         /// </summary>
         /// <param name="call1"></param>

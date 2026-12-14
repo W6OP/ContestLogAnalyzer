@@ -84,6 +84,7 @@ static class MakeWhatsNew
         Bullet("**Save and check** saves the corrected log and checks it again straight away. Its line on Log status updates without loading the other logs again, and analysis can start as soon as no flagged logs are left.");
         Bullet("**The original log is never changed.** The corrected copy is kept in a Corrected folder in the output folder and is used every time the logs are loaded. To go back to the original, delete the corrected copy and reload.");
         Bullet("**Cancel** leaves the log as it was, and closing the editor with unsaved changes asks whether to save them.");
+        Bullet("**Open logs on Compare logs** opens the logs of the two call signs read only, side by side, each with the other call already in Find, so the first QSO between them is selected. With one call sign entered, just its log opens. A call sign with two logs (WD6T and WD6T/KH6) opens both unless the full call is typed. The logs only need to be loaded, not analyzed. Added after 3.0.11.");
 
         H1("Hawaii QSO Party");
         Bullet("**QRZ.com lookup for grid squares.** When a station sends a grid square instead of a state, province or country, the analyzer looks the call up on QRZ.com to find its state or province.");

@@ -109,6 +109,7 @@
             this.LabelLog2 = new System.Windows.Forms.Label();
             this.TextBoxLog2 = new System.Windows.Forms.TextBox();
             this.ButtonCompareLogs = new System.Windows.Forms.Button();
+            this.ButtonOpenLogs = new System.Windows.Forms.Button();
             this.TabPageSearchLogs = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewLogSearch = new System.Windows.Forms.ListView();
             this.columnHeader14 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -877,6 +878,7 @@
             this.FlowCompareBar.Controls.Add(this.LabelLog2);
             this.FlowCompareBar.Controls.Add(this.TextBoxLog2);
             this.FlowCompareBar.Controls.Add(this.ButtonCompareLogs);
+            this.FlowCompareBar.Controls.Add(this.ButtonOpenLogs);
             this.FlowCompareBar.Dock = System.Windows.Forms.DockStyle.Top;
             this.FlowCompareBar.Name = "FlowCompareBar";
             this.FlowCompareBar.Padding = new System.Windows.Forms.Padding(10, 10, 10, 10);
@@ -932,6 +934,22 @@
             this.ButtonCompareLogs.Text = "Compare";
             this.ButtonCompareLogs.UseVisualStyleBackColor = false;
             this.ButtonCompareLogs.Click += new System.EventHandler(this.ButtonCompareLogs_Click);
+            //
+            // ButtonOpenLogs
+            //
+            this.ButtonOpenLogs.AutoSize = true;
+            this.ButtonOpenLogs.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.ButtonOpenLogs.BackColor = System.Drawing.Color.White;
+            this.ButtonOpenLogs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonOpenLogs.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonOpenLogs.Margin = new System.Windows.Forms.Padding(8, 3, 3, 3);
+            this.ButtonOpenLogs.MinimumSize = new System.Drawing.Size(0, 30);
+            this.ButtonOpenLogs.Name = "ButtonOpenLogs";
+            this.ButtonOpenLogs.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
+            this.ButtonOpenLogs.TabIndex = 5;
+            this.ButtonOpenLogs.Text = "Open logs";
+            this.ButtonOpenLogs.UseVisualStyleBackColor = false;
+            this.ButtonOpenLogs.Click += new System.EventHandler(this.ButtonOpenLogs_Click);
             //
             // TabPageSearchLogs
             //
@@ -1164,6 +1182,7 @@
         private System.Windows.Forms.Label LabelLog2;
         private System.Windows.Forms.TextBox TextBoxLog2;
         private System.Windows.Forms.Button ButtonCompareLogs;
+        private System.Windows.Forms.Button ButtonOpenLogs;
         private ViewPage TabPageSearchLogs;
         private System.Windows.Forms.ListView ListViewLogSearch;
         private System.Windows.Forms.ColumnHeader columnHeader14;
