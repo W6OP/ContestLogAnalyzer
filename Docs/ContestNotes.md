@@ -949,9 +949,15 @@ the screen the main window is on, side by side; one is centered on it.
   against 3.0.10: N6GEO 360 to 300, AA1AO 156 to 138, K6FA 572 to 539, W5RAW
   2 to 0, NH6Y 5320 to 5376, WD6T/KH6 45260 to 45384. CW Open Session 3 is
   unchanged.
+- **3.0.12** (2026-12-14) adds Open logs on Compare logs (one or both logs,
+  read only, side by side), searches a station's own log before calling its
+  call unique (KH6ML 17192 to 17080, the only 2026 score change against
+  3.0.11), and asks QRZ.com for a call's country when the prefix list gives
+  more than one DXCC entity (no 2026 changes). CW Open Session 3 is
+  unchanged.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.11 is the Latest release.** Whether a superseded release is deleted on
+**3.0.12 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -966,7 +972,7 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.12 -m "Contest Log Analyzer 3.0.12"`,
+2. Commit, push and tag it (`git tag -a v3.0.13 -m "Contest Log Analyzer 3.0.13"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
@@ -981,7 +987,7 @@ To make a release:
    installer still has them, unused. PDFsharp needs only the two
    `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.12 --verify-tag --latest --title "Contest Log Analyzer 3.0.12" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.13 --verify-tag --latest --title "Contest Log Analyzer 3.0.13" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
