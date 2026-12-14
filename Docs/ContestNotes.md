@@ -746,6 +746,14 @@ To make a release:
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
    `Setup` is ignored by git: installers go on GitHub, not in the repository.
    (The 2.x installers were committed there; they stay in the 2.x tags.)
+   The installer takes its files from `Deploy`, which the Release build of
+   ContestLogAnalyzer fills. Until 2026-12-14 it also listed five package DLLs
+   that nothing uses (Microsoft.Extensions.DependencyInjection, Logging,
+   Options and Primitives, and Newtonsoft.Json): the build never copied them,
+   so the installer built only where old copies sat in `Deploy`. They were
+   removed from `Product.wxs` and from PrintEngine's packages; the 3.0.10
+   installer still has them, unused. PDFsharp needs only the two
+   `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
    `gh release create v3.0.11 --verify-tag --latest --title "Contest Log Analyzer 3.0.11" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes

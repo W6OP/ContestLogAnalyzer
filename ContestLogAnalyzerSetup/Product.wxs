@@ -61,13 +61,8 @@
        <File Id="PdfSharp.Shared" Name="PdfSharp.Shared.dll" Source="$(var.DeployDir)PdfSharp.Shared.dll" />
        <File Id="PdfSharp.System" Name="PdfSharp.System.dll" Source="$(var.DeployDir)PdfSharp.System.dll" />
        <File Id="Microsoft.Bcl.AsyncInterfaces" Name="Microsoft.Bcl.AsyncInterfaces.dll" Source="$(var.DeployDir)Microsoft.Bcl.AsyncInterfaces.dll" />
-       <File Id="Microsoft.Extensions.DependencyInjection" Name="Microsoft.Extensions.DependencyInjection.dll" Source="$(var.DeployDir)Microsoft.Extensions.DependencyInjection.dll" />
        <File Id="Microsoft.Extensions.DependencyInjection.Abstractions" Name="Microsoft.Extensions.DependencyInjection.Abstractions.dll" Source="$(var.DeployDir)Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
-       <File Id="Microsoft.Extensions.Logging" Name="Microsoft.Extensions.Logging.dll" Source="$(var.DeployDir)Microsoft.Extensions.Logging.dll" />
        <File Id="Microsoft.Extensions.Logging.Abstractions" Name="Microsoft.Extensions.Logging.Abstractions.dll" Source="$(var.DeployDir)Microsoft.Extensions.Logging.Abstractions.dll" />
-       <File Id="Microsoft.Extensions.Options" Name="Microsoft.Extensions.Options.dll" Source="$(var.DeployDir)Microsoft.Extensions.Options.dll" />
-       <File Id="Microsoft.Extensions.Primitives" Name="Microsoft.Extensions.Primitives.dll" Source="$(var.DeployDir)Microsoft.Extensions.Primitives.dll" />
-       <File Id="Newtonsoft.Json" Name="Newtonsoft.Json.dll" Source="$(var.DeployDir)Newtonsoft.Json.dll" />
        <File Id="System.Buffers" Name="System.Buffers.dll" Source="$(var.DeployDir)System.Buffers.dll" />
        <File Id="System.Diagnostics.DiagnosticSource" Name="System.Diagnostics.DiagnosticSource.dll" Source="$(var.DeployDir)System.Diagnostics.DiagnosticSource.dll" />
        <File Id="System.Memory" Name="System.Memory.dll" Source="$(var.DeployDir)System.Memory.dll" />
