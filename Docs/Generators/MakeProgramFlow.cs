@@ -302,7 +302,7 @@ static class MakeProgramFlow
             new[] { "4 `SearchWithoutBand`", "mode, both locations, time", "A band disagreement: the fault scoring (8.5) decides who logged the band wrong, and that QSO is rejected, `Band`. Equal scores: both keep the QSO." },
             new[] { "5 `SearchWithoutModeHQP`", "band, both locations, time", "A mode disagreement: the band plan, then the same fault scoring, on mode (8.5); the loser is rejected, `Mode`." },
             new[] { "Last chance (8.4)", "a busted call", "Found: one side is rejected as a busted call." },
-            new[] { "Nothing", "", "Rejected, `NotInLog`, unless any log the contact owns is a check log, in which case it stays valid." });
+            new[] { "Nothing", "", "Busted if the call is on the bad call list (`CheckBadCallList`) or its portable part is one the station never used (`MarkCallDesignatorNotUsed`, 8.4). Otherwise rejected, `NotInLog`, unless any log the contact owns is a check log, in which case it stays valid." });
 
         H2("8.3 The CW Open search ladder");
         Para("The calls already match exactly in both directions (8.1). The exchange is a serial number and a name.");
@@ -325,6 +325,7 @@ static class MakeProgramFlow
         Bullet("No candidate at distance 1: my QSO is rejected, `BustedCallSign`. The other station was working someone else at that moment, so I am taken to have logged the wrong call.");
         Para("Distance 1 is the only tolerance: a call with two errors (or a transposition, which is two edits) is never recognized as a bust of the right call.");
         Para("**The portable part** (`MarkWrongCallDesignator`, added after 3.0.10, both contests). The search compares calls without what is before or after their /, so W1AW/KH found W1AW/KH6's log and the QSO counted. Now, once a QSO is matched by the exact call, the part before or after the / that I logged must equal the one the other station sent (KH6/W1AW and W1AW/KH6 are the same; /P, /M, /QRP and the like are dropped when the call is read). If it differs, my QSO is rejected, `BustedCallSign` (\"W1AW/KH --> W1AW/KH6\"); the other station keeps its QSO. In the 2026 logs this rejects only AA1AO's QSO with W1AW/KH (156 to 138).");
+        Para("An HQP QSO that matched nothing is checked against how the station signed (`MarkCallDesignatorNotUsed`, added after 3.0.10): the portable part logged must be one found on the station's CALLSIGN: line or in its own QSOs, or the QSO is rejected, `BustedCallSign` (\"W1AW/KH7 --> W1AW/KH6\"). This matters when the station's log is a check log, which may not hold every QSO. In the 2026 logs this rejects only K6FA's QSO with W1AW/KH7 (572 to 539).");
 
         H2("8.5 Who logged the band or mode wrong: the fault score");
         Para("When two QSOs agree on everything but the band (`LogAnalyzer.DetermineBandFault`) or the mode (`HPQAnalyzer.DetermineModeFault`), each side gets a score; the lower score is taken to be wrong, and equal scores leave both valid.");

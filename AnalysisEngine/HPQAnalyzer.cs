@@ -712,6 +712,15 @@ namespace W6OP.ContestLogAnalyzer
                 case 0:
                     logAnalyzer.LastChanceMatch(qso);
 
+                    // a call on the bad call list, or one signed in a way the station
+                    // never used (W1AW/KH7 for W1AW/KH6), is busted even though the
+                    // other station's log may be a check log that doesn't hold this QSO
+                    if (!qso.HasBeenMatched && (logAnalyzer.CheckBadCallList(qso) || logAnalyzer.MarkCallDesignatorNotUsed(qso)))
+                    {
+                        qso.HasBeenMatched = true;
+                        return;
+                    }
+
                     // nothing in the other station's log matches this QSO, not even one with a
                     // busted call, so it is not in that log and is rejected (rule confirmed 2026-12-09).
                     // A check log may cover only part of the station's operating (W1AW/KH6 in 2026

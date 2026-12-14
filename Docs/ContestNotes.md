@@ -728,6 +728,28 @@ judged as before (unique, not in log and so on).
 On the 2026 logs only this QSO changes: AA1AO 156 to 138. CW Open Session 3
 is unchanged.
 
+## Unmatched QSOs are checked for busted calls too (2026-12-14, after 3.0.10)
+
+The contest manager found this QSO counted, when every other QSO with W1AW
+used /KH6:
+
+    QSO: 7031 CW 2026-08-23 0556 K6FA 599 CA W1AW/KH7 599 LHN
+
+W1AW/KH6's log is a check log holding only the Maui operating, so this QSO
+matched nothing, and a QSO missing from a check log counts. The check above
+needs a matched QSO, and the bad call list (which has W1AW/KH7) was only
+consulted for calls found in a single log.
+
+Now, in `HPQAnalyzer.SelectQSOs`, a QSO that matched nothing is checked first
+against the bad call list (`CheckBadCallList`), then by
+`LogAnalyzer.MarkCallDesignatorNotUsed`: the portable part logged must be one
+the station used, on its CALLSIGN: line or in its own QSOs. Either rejects the
+QSO, `BustedCallSign` ("W1AW/KH7 --> W1AW/KH6"), before the not-in-log and
+check log rules.
+
+On the 2026 logs only this QSO changes: K6FA 572 to 539. CW Open Session 3 is
+unchanged.
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to

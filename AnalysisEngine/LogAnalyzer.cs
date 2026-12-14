@@ -249,6 +249,50 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
+        /// A QSO that matched nothing in the other station's log (possible when that
+        /// log is a check log covering only part of its operating) is still checked
+        /// against how the station signed: the part of the call after or before its
+        /// "/" must be one the station used, on its CALLSIGN: line or in its QSOs.
+        /// W1AW/KH7 when W1AW only signed W1AW/KH6 is busted. Returns true when
+        /// the call is busted.
+        /// </summary>
+        internal bool MarkCallDesignatorNotUsed(QSO qso)
+        {
+            List<ContestLog> owned = LogsOwnedBy(qso.ContactCall);
+
+            if (owned.Count == 0)
+            {
+                return false;
+            }
+
+            HashSet<string> used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (ContestLog log in owned)
+            {
+                if (log.LogHeader != null)
+                {
+                    used.Add(CallDesignator(log.LogHeader.OperatorPrefix, log.LogHeader.OperatorSuffix));
+                }
+
+                foreach (QSO sent in log.QSOCollection)
+                {
+                    used.Add(CallDesignator(sent.OperatorPrefix, sent.OperatorSuffix));
+                }
+            }
+
+            if (used.Contains(CallDesignator(qso.ContactPrefix, qso.ContactSuffix)))
+            {
+                return false;
+            }
+
+            string loggedCall = string.IsNullOrEmpty(qso.ContactCallAsLogged) ? qso.ContactCall : qso.ContactCallAsLogged;
+            string signedCall = owned[0].LogHeader?.CallSignAsSent ?? qso.ContactCall;
+
+            qso.CallIsBusted = true;
+            qso.IncorrectValueMessage = $"{loggedCall} --> {signedCall}";
+            return true;
+        }
+
+        /// <summary>
         /// The part of a call before or after its "/" (KH6 in KH6/W1AW or W1AW/KH6),
         /// or empty when it has none.
         /// </summary>

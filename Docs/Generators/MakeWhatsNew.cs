@@ -73,6 +73,7 @@ static class MakeWhatsNew
         Bullet("**CW Open: a sent name that changes during a session** flags the log for review.");
         Bullet("**Two logs with the same owner** each get their own reject report instead of sharing one.");
         Bullet("**The part of a call before or after its / is checked.** Calls are looked up without it, so a QSO with W1AW/KH used to count as a QSO with W1AW/KH6. Now a call logged with a different part than the other station sent is rejected as a busted call, for both contests. In the 2026 logs this rejects one QSO in AA1AO's log (156 to 138). Added after 3.0.10.");
+        Bullet("**A QSO missing from a check log is still checked for a busted call.** A call on the bad call list, or one the station never signed (W1AW/KH7 when W1AW only used W1AW/KH6), is rejected even when the station's check log doesn't hold the QSO. In the 2026 logs this rejects one QSO in K6FA's log (572 to 539). Added after 3.0.10.");
         Bullet("**Fewer logs fail to load.** A mode in lower case, such as cw, and a SOAPBOX: or other header line that mentions QSO: no longer stop a log loading. Added in 3.0.10.");
         Bullet("**A QSO line that sends someone else's call is rejected.** Each QSO line's own call must be the log's CALLSIGN:; one that isn't is rejected as an invalid call. This check existed but did nothing before. Added in 3.0.10.");
 
