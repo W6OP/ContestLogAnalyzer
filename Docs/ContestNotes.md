@@ -820,6 +820,33 @@ two edits), the rule goes the other way: VA7TTO's own QSO is rejected as the
 busted one, because the other station was working someone else then.
 Program flow 8.4 has the same example.
 
+## A call's country: CallParser, then QRZ.com (2026-12-14, after 3.0.11)
+
+The contest manager's rule for a call's DXCC entity: look in the CallParser
+first; if it returns more than one, ask QRZ.com; if QRZ.com has no entry,
+take the first one the CallParser returned.
+
+Before, every country lookup took the CallParser's first hit and never asked
+QRZ.com (QRZ.com was used only to turn a grid into a US state or Canadian
+province). It matters for the HQP, where a Hawai'i station's DX contacts
+score one multiplier per country (`ScoreHQP`, by `ContactCountry`).
+
+Now all eight lookups in `LogProcessor` and `HPQAnalyzer` go through
+`CountryLookUp.Hits` (AnalysisEngine): the CallParser's hits, with the one
+the rule chooses moved to the front, so the code that reads the first hit is
+unchanged. QRZ.com is asked only when the hits are for more than one DXCC
+entity: hits for one entity (a country and one of its provinces) agree on
+the entity. The hit whose `DXCC` equals QRZ.com's `Dxcc` is used; when
+QRZ.com has no entry, isn't logged on, fails, or gives an entity none of the
+hits has (a portable call it knows only by the home call), the first hit is
+used. The lookups still use the call they used before (some the call
+without its portable part).
+
+On the 2026 HQP logs (1,876 calls) only two calls have hits for two
+entities: 3D2USU (Rotuma or Conway Reef) and FK4AP (New Caledonia or
+Chesterfield). Both stay with the first hit, so no QSO or score changes. CW
+Open doesn't use countries and is unchanged.
+
 ## A station that sent a log is never unique (2026-12-14, after 3.0.11)
 
 The contest manager asked why this counted for KH6ML:

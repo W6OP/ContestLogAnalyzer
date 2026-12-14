@@ -69,6 +69,7 @@
   <ItemGroup>
     <Compile Include="CabrilloFile.cs" />
     <Compile Include="ContestDetector.cs" />
+    <Compile Include="CountryLookUp.cs" />
     <Compile Include="CWOpenAnalyzer.cs" />
     <Compile Include="HPQAnalyzer.cs" />
     <Compile Include="LogAnalyzer.cs" />

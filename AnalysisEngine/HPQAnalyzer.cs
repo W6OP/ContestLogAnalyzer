@@ -155,7 +155,7 @@ namespace W6OP.ContestLogAnalyzer
             if (winnerGroup == null || winnerGroup.Count() <= 1)
             {
                 // Use the call lookup to retrieve potential country/province information.
-                var hitList = logAnalyzer.CallLookUp.LookUpCall(qso.ContactCall)?.ToList() ?? new List<Hit>();
+                var hitList = CountryLookUp.Hits(logAnalyzer.CallLookUp, qso.ContactCall)?.ToList() ?? new List<Hit>();
 
                 if (hitList.Count != 0)
                 {
@@ -263,7 +263,7 @@ namespace W6OP.ContestLogAnalyzer
                     break;
                 default:
                     // "DX": the country from the call sign prefix
-                    Hit hit = logAnalyzer.CallLookUp.LookUpCall(qso.ContactCall)?.FirstOrDefault();
+                    Hit hit = CountryLookUp.Hits(logAnalyzer.CallLookUp, qso.ContactCall)?.FirstOrDefault();
                     if (hit == null)
                     {
                         return;
@@ -406,7 +406,7 @@ namespace W6OP.ContestLogAnalyzer
                 }
                 else
                 { // two entries, either could be correct
-                    IEnumerable<Hit> hitCollection = logAnalyzer.CallLookUp.LookUpCall(qso.ContactCall);
+                    IEnumerable<Hit> hitCollection = CountryLookUp.Hits(logAnalyzer.CallLookUp, qso.ContactCall);
                     List<Hit> hitList = hitCollection.ToList();
                     if (hitList.Count != 0)
                     {

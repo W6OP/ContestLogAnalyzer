@@ -1209,7 +1209,7 @@ namespace W6OP.ContestLogAnalyzer
             else
             {
                 // DX, or no state from QRZ.com: the country from the call sign prefix
-                Hit hit = CallLookUp.LookUpCall(callSign: fullCall).FirstOrDefault();
+                Hit hit = CountryLookUp.Hits(CallLookUp, callSign: fullCall).FirstOrDefault();
 
                 if (hit != null)
                 {
@@ -1368,7 +1368,7 @@ namespace W6OP.ContestLogAnalyzer
             if (qso.ContactEntity == "DX")
             {
                 // need to look it up
-                hitCollection = CallLookUp.LookUpCall(contactFullCall);
+                hitCollection = CountryLookUp.Hits(CallLookUp, contactFullCall);
                 hitList = hitCollection.ToList();
                 if (hitList.Count != 0)
                 {
@@ -1397,7 +1397,7 @@ namespace W6OP.ContestLogAnalyzer
                     default:
                         qso.IsInvalidEntity = true;
 
-                        hitCollection = CallLookUp.LookUpCall(qso.ContactCall);
+                        hitCollection = CountryLookUp.Hits(CallLookUp, qso.ContactCall);
                         hitList = hitCollection.ToList();
                         if (hitList.Count != 0)
                         {
@@ -1452,7 +1452,7 @@ namespace W6OP.ContestLogAnalyzer
                 switch (qso.OperatorEntity)
                 {
                     case "DX":
-                        IEnumerable<Hit> hitCollection = CallLookUp.LookUpCall(qso.OperatorCall);
+                        IEnumerable<Hit> hitCollection = CountryLookUp.Hits(CallLookUp, qso.OperatorCall);
                         List<Hit> hitList = hitCollection.ToList();
                         if (hitList.Count != 0)
                         {
@@ -1502,7 +1502,7 @@ namespace W6OP.ContestLogAnalyzer
             if (qso.ContactEntity == "DX")
             {
                 // this is very rarely hit -  This is only for when the US or Canada entry is input as DX by the operator
-                IEnumerable<Hit> hitCollection = CallLookUp.LookUpCall(qso.ContactCall);
+                IEnumerable<Hit> hitCollection = CountryLookUp.Hits(CallLookUp, qso.ContactCall);
                 List<Hit> hitList = hitCollection.ToList();
                 if (hitList.Count != 0)
                 {
