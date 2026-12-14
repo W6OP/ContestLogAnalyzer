@@ -253,7 +253,10 @@ namespace W6OP.ContestLogAnalyzer
         /// log, the part of the call after or before its "/" must be one the station
         /// used, on its CALLSIGN: line or in its QSOs. W1AW/KH7, W1AW/7 or W1AW
         /// alone when W1AW only signed W1AW/KH6 is busted, even when its log is a
-        /// check log that doesn't hold the QSO. Returns true when the call is busted.
+        /// check log that doesn't hold the QSO. The exception is a call-area suffix
+        /// (W1AW/7) with a location outside Hawai'i: that is another station, with
+        /// no log, and the QSO counts. Returns true when the QSO is settled (busted,
+        /// or another station) and no other check is needed.
         /// </summary>
         internal bool MarkCallDesignatorNotUsed(QSO qso)
         {
@@ -286,9 +289,30 @@ namespace W6OP.ContestLogAnalyzer
             string loggedCall = string.IsNullOrEmpty(qso.ContactCallAsLogged) ? qso.ContactCall : qso.ContactCallAsLogged;
             string signedCall = owned[0].LogHeader?.CallSignAsSent ?? qso.ContactCall;
 
+            // the same call in another call area (W1AW/7) that sent a location outside
+            // Hawai'i (OR) is another station: W1AW operated from several states in
+            // 2026. It sent no log, so it gets the QSO. With a Hawai'i district it
+            // can't be in that call area, so it is the station's call copied wrong.
+            if (IsCallAreaCall(loggedCall) && !Enum.IsDefined(typeof(HQPMults), qso.ContactEntity ?? string.Empty))
+            {
+                qso.NoMatchingLog = true;
+                qso.HasBeenMatched = true;
+                return true;
+            }
+
             qso.CallIsBusted = true;
             qso.IncorrectValueMessage = $"{loggedCall} --> {signedCall}";
             return true;
+        }
+
+        /// <summary>
+        /// A call followed by a single call-area digit, as logged (W1AW/7).
+        /// ParseCallSign drops that digit, so it is read from the call as logged.
+        /// </summary>
+        private static bool IsCallAreaCall(string call)
+        {
+            int slash = call.IndexOf('/');
+            return slash > 0 && slash == call.Length - 2 && char.IsDigit(call[call.Length - 1]);
         }
 
         /// <summary>
@@ -308,9 +332,10 @@ namespace W6OP.ContestLogAnalyzer
         /// </summary>
         private void CheckHQPQso(QSO qso)
         {
-            // a call signed in a way the station never used (W1AW/7 for W1AW/KH6)
+            // a call signed in a way the station never used (W1AW/KH7 for W1AW/KH6)
             // is busted whatever district was logged; checked first so the reject
-            // report gives the call, not the district, as the reason
+            // report gives the call, not the district, as the reason. W1AW/7 with
+            // a mainland location is another station and counts.
             if (MarkCallDesignatorNotUsed(qso))
             {
                 return;

@@ -773,6 +773,19 @@ five were rejected before and now say "W1AW/7 --> W1AW/KH6". W5RAW's plain
 `W1AW ... LHN` is now busted too (W5RAW 2 to 0), as a matched W1AW alone
 already was. No other score changes; CW Open is unchanged.
 
+**W1AW/7 in OR counts (2026-12-14, later).** The user found that W1AW was
+operating from several states that day, which is allowed, so
+`QSO: 21297 PH 2026-08-22 1945 NH6Y 599 MAU W1AW/7 599 OR` is fine. In
+`MarkCallDesignatorNotUsed`, a call logged with a single call-area digit
+after its / (`IsCallAreaCall`, read from `ContactCallAsLogged` since
+`ParseCallSign` drops the digit) whose location isn't a Hawai'i district
+(`HQPMults`) is now another station with no log: `NoMatchingLog`, valid, and
+no other check. With a Hawai'i district (the three MAU ones) it is still
+busted as W1AW/KH6. (`QSO.IsHQPEntity` can't be used for this: it says the
+log is a Hawai'i log, not that the location is a district.) On the 2026 logs:
+NH6Y 5320 to 5376 and WD6T/KH6 45260 to 45384; nothing else changes, and
+CW Open is unchanged.
+
 ## Releases (2026-12-11)
 
 **3.0.0** was tagged `v3.0.0` on 2026-12-11, when `main` was fast-forwarded to
