@@ -62,7 +62,6 @@ namespace W6OP.ContestLogAnalyzer
         private const string HQPCanadaLiteral = "CANADA";
 
         public PrintManager _PrintManager = null;
-        public Lookup<string, string> CountryPrefixes { get; set; }
         public Lookup<string, string> Kansas { get; set; }
         public Lookup<string, string> Ohio { get; set; }
 
@@ -80,8 +79,6 @@ namespace W6OP.ContestLogAnalyzer
         /// the values are a list of all logs those calls are in
         /// </summary>
         public Dictionary<string, List<ContestLog>> CallDictionary;
-        private Dictionary<string, string> SubmittedLogDictionary;
-        private Dictionary<string, List<string>> QSOContactDictionary;
         public Dictionary<string, List<Tuple<string, int>>> NameDictionary;
         public List<string> QSOStoInspect;
         /// <summary>
@@ -90,8 +87,6 @@ namespace W6OP.ContestLogAnalyzer
         public LogProcessor()
         {
             CallDictionary = new Dictionary<string, List<ContestLog>>(2000);
-            SubmittedLogDictionary = new Dictionary<string, string>(100);
-            QSOContactDictionary = new Dictionary<string, List<string>>(500);
             NameDictionary = new Dictionary<string, List<Tuple<string, int>>>(500);
 
             FailingLine = "";
@@ -428,8 +423,6 @@ namespace W6OP.ContestLogAnalyzer
         {
             CallDictionary = new Dictionary<string, List<ContestLog>>(2000);
             NameDictionary = new Dictionary<string, List<Tuple<string, int>>>(2000);
-            SubmittedLogDictionary = new Dictionary<string, string>(100);
-            QSOContactDictionary = new Dictionary<string, List<string>>(500);
 
             foreach (ContestLog contestLog in contestLogs)
             {
@@ -481,11 +474,6 @@ namespace W6OP.ContestLogAnalyzer
                     CallDictionary.Add(qso.ContactCall, contestLogs);
                 }
 
-
-                if (ActiveContest == ContestName.HQP)
-                {
-                    BuildHQPDictionaries(qso);
-                }
 
                 if (ActiveContest == ContestName.CW_OPEN)
                 {
@@ -564,36 +552,6 @@ namespace W6OP.ContestLogAnalyzer
                                 name
                             };
                 NameDictionary[qso.ContactCall] = names;
-            }
-        }
-
-        /// <summary>
-        /// All participants most common entity keyed by call sign.
-        /// </summary>
-        /// <param name="qso"></param>
-        private void BuildHQPDictionaries(QSO qso)
-        {
-            List<string> entities;
-
-            // all who submitted a log
-            if (!SubmittedLogDictionary.ContainsKey(qso.OperatorCall))
-            {
-                SubmittedLogDictionary.Add(qso.OperatorCall, qso.OperatorEntity);
-            }
-
-            // all who are in any log and the listed entity - updated in ConvertGridToEntity)
-            if (QSOContactDictionary.ContainsKey(qso.ContactCall))
-            {
-                entities = QSOContactDictionary[qso.ContactCall];
-                entities.Add(qso.ContactEntity);
-            }
-            else
-            {
-                entities = new List<string>
-                    {
-                        qso.ContactEntity
-                    };
-                QSOContactDictionary.Add(qso.ContactCall, entities);
             }
         }
 
@@ -1284,20 +1242,6 @@ namespace W6OP.ContestLogAnalyzer
                 }
             }
 
-            if (QSOContactDictionary.ContainsKey(fullCall))
-            {
-                List<string> entities = QSOContactDictionary[fullCall];
-                // find out if one is a grid?
-                foreach (var (item, index) in entities.WithIndex())
-                {
-                    if (item.Length > 3)
-                    {
-                        entities[index] = entity;
-                        break;
-                    }
-                }
-            }
-
             switch (isOperator)
             {
                 case true:
@@ -1844,13 +1788,14 @@ namespace W6OP.ContestLogAnalyzer
 
         /// <summary>
         /// Normalize all the modes to make searches easier.
-        /// Only used in the HQP.
+        /// The mode is read ignoring case (until 3.0.10 a lower case mode such as
+        /// "cw" failed the log); a mode that isn't a QSOMode still fails it.
         /// </summary>
         /// <param name="mode"></param>
         /// <returns></returns>
         private QSOMode NormalizeMode(string mode)
         {
-            QSOMode qsoMode = (QSOMode)Enum.Parse(typeof(QSOMode), mode);
+            QSOMode qsoMode = (QSOMode)Enum.Parse(typeof(QSOMode), mode, true);
 
             switch (qsoMode)
             {
@@ -2107,6 +2052,15 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns></returns>
         private int ConvertSerialNumber(string serialNumber, string line)
         {
+            // N is the CW cut number for 9: 5NN is 599, not 5. Only a field of digits
+            // and N's that starts with a digit is read this way
+            if (serialNumber.Length > 1 && char.IsDigit(serialNumber[0]) &&
+                serialNumber.IndexOfAny(new[] { 'N', 'n' }) > 0 &&
+                serialNumber.All(c => char.IsDigit(c) || c == 'N' || c == 'n'))
+            {
+                serialNumber = serialNumber.Replace('N', '9').Replace('n', '9');
+            }
+
             // the first run of digits, as the regex \d+ used to find it
             int start = 0;
             while (start < serialNumber.Length && !char.IsDigit(serialNumber[start]))

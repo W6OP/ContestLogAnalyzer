@@ -246,41 +246,31 @@ namespace W6OP.ContestLogAnalyzer
                     }
                     return matches;
                 default:
-                    // duplicate incorrect serial number QSOs
-                    bool matchFound = false;
-
+                    // several QSOs in the other log fit: check each one's copy of my serial,
+                    // and mine against all of them
                     qso.MatchingQSO = matches[0];
                     qso.HasBeenMatched = true;
 
-                    // This QSO is not in the other operators log or the call may be busted:
                     foreach (QSO matchQSO in matches)
                     {
                         matchQSO.MatchingQSO = qso;
                         matchQSO.HasBeenMatched = true;
 
-                        // determine which serial number(s) are incorrect
-                        if (matchQSO.ReceivedSerialNumber != qso.SentSerialNumber)
+                        // as for one match: a QSO already rejected keeps its reason
+                        if (matchQSO.Status != QSOStatus.InvalidQSO && matchQSO.ReceivedSerialNumber != qso.SentSerialNumber)
                         {
                             matchQSO.IsIncorrectSerialNumber = true;
-                            matchQSO.IncorrectValueMessage += $"{matchQSO.ReceivedSerialNumber} --> {qso.SentSerialNumber}";
-                        }
-
-                        // we don't know the order they are evaluated so a later bad QSO could invalidate a good QSO
-                        if (qso.Status != QSOStatus.InvalidQSO && qso.ReceivedSerialNumber != matchQSO.SentSerialNumber)
-                        {
-                            qso.IsIncorrectSerialNumber = true;
-                            qso.IncorrectValueMessage = $"{qso.ReceivedSerialNumber} --> {matchQSO.SentSerialNumber}";
-                        }
-                        else
-                        {
-                            matchFound = true;
+                            matchQSO.IncorrectValueMessage = $"{matchQSO.ReceivedSerialNumber} --> {qso.SentSerialNumber}";
                         }
                     }
 
-                    if (matchFound == true)
+                    // my received serial is wrong only if none of them sent it (until 3.0.10
+                    // the loop cleared the rejection as soon as it had made it, so mine was
+                    // never rejected here)
+                    if (qso.Status != QSOStatus.InvalidQSO && !matches.Any(m => m.SentSerialNumber == qso.ReceivedSerialNumber))
                     {
-                        qso.IsIncorrectSerialNumber = false;
-                        qso.IncorrectValueMessage = "";
+                        qso.IsIncorrectSerialNumber = true;
+                        qso.IncorrectValueMessage = $"{qso.ReceivedSerialNumber} --> {matches[0].SentSerialNumber}";
                     }
                     return matches;
             }
@@ -323,22 +313,24 @@ namespace W6OP.ContestLogAnalyzer
                     }
                     return matches;
                 default:
-                    // duplicate QSOs
-                    if (qso.HasBeenMatched == false)
-                    {
-                        qso.MatchingQSO = matches[0];
-                        qso.HasBeenMatched = true;
-                    }
+                    // several QSOs in the other log agree on the serials, band and time, and
+                    // none has the name I logged: treated like one match. Until 3.0.10 the
+                    // loop below tested qso.HasBeenMatched just after setting it, so it never
+                    // ran and my QSO kept its credit. The other log's QSOs aren't marked as
+                    // dupes here: CW Open dupes are marked after matching (MarkDuplicates).
+                    qso.MatchingQSO = matches[0];
+                    qso.HasBeenMatched = true;
 
                     foreach (QSO matchQSO in matches)
                     {
-                        if (qso.HasBeenMatched == false)
-                        {
-                            matchQSO.MatchingQSO = qso;
-                            matchQSO.HasBeenMatched = true;
+                        matchQSO.MatchingQSO = qso;
+                        matchQSO.HasBeenMatched = true;
+                    }
 
-                            matchQSO.IsDuplicateMatch = true;
-                        }
+                    if (qso.Status != QSOStatus.InvalidQSO)
+                    {
+                        qso.IsIncorrectContactName = true;
+                        qso.IncorrectValueMessage = $"{qso.ContactName} --> {matches[0].OperatorName}";
                     }
                     return matches;
             }

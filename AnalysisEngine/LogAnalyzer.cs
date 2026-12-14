@@ -460,18 +460,18 @@ namespace W6OP.ContestLogAnalyzer
 
         /// <summary>
         /// Mark all QSOs where the operator call sign doesn't match the log call sign as invalid.
-        /// This is very rare.
+        /// This is very rare. Both calls are compared without their portable parts, so
+        /// a QSO sending W1AW/KH6 in a log with CALLSIGN: W1AW is not marked.
+        /// (Until 3.0.10 this set the flag to false, so nothing was ever marked.)
         /// </summary>
         /// <param name="qsoList"></param>
         /// <param name="call"></param>
         private void MarkIncorrectOperatorCallSigns(List<QSO> qsoList, string call)
         {
-            List<QSO> qsos = qsoList.Where(q => q.OperatorCall != call && q.Status == QSOStatus.ValidQSO).ToList();
-
-            if (qsos.Any())
+            foreach (QSO qso in qsoList.Where(q => q.OperatorCall != call && q.Status == QSOStatus.ValidQSO))
             {
-                Console.WriteLine("Incorrect operator call found:");
-                qsos.Select(c => { c.IsIncorrectOperatorCall = false; return c; }).ToList();
+                qso.IsIncorrectOperatorCall = true;
+                qso.IncorrectValueMessage = $"{qso.OperatorCall} --> {call}";
             }
         }
 
@@ -579,7 +579,9 @@ namespace W6OP.ContestLogAnalyzer
 
                 if (contestLogs.Count() > 0)
                 {
-                    qsos = contestLogs.SelectMany(z => z.QSODictionary).Where(x => x.Key != qso.ContactCall);
+                    // the QSOs with my exact call were searched already; a busted call is
+                    // one of the others (until 3.0.10 this left out the contact's own call)
+                    qsos = contestLogs.SelectMany(z => z.QSODictionary).Where(x => x.Key != qso.OperatorCall);
                     qsosFlattened = qsos.SelectMany(x => x.Value);
                     if (ActiveContest == ContestName.CW_OPEN)
                     {
@@ -744,7 +746,7 @@ namespace W6OP.ContestLogAnalyzer
                     else
                     {
                         qso.IsIncorrectBand = true;
-                        qso.IncorrectValueMessage = $"{qso} --> {matches[0].Band}";
+                        qso.IncorrectValueMessage = $"{qso.Band} --> {matches[0].Band}";
                     }
                     return matches;
                 default:
@@ -777,7 +779,7 @@ namespace W6OP.ContestLogAnalyzer
                             else
                             {
                                 qso.IsIncorrectBand = true;
-                                qso.IncorrectValueMessage = $"{qso} --> {matchQSO.Band}";
+                                qso.IncorrectValueMessage = $"{qso.Band} --> {matchQSO.Band}";
                             }
                         }
                     }

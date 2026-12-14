@@ -49,24 +49,21 @@ namespace W6OP.ContestLogAnalyzer
 
         private void Add(string line)
         {
-            // QSO lines: the same rule as before, "QSO:" anywhere in the line;
-            // "XQSO:" or "X-QSO:" anywhere makes it an X-QSO
-            if (line.IndexOf("QSO:", StringComparison.Ordinal) >= 0)
-            {
-                if (line.IndexOf("XQSO:", StringComparison.Ordinal) >= 0 || line.IndexOf("X-QSO:", StringComparison.Ordinal) >= 0)
-                {
-                    XQSOLines.Add(line);
-                }
-                else
-                {
-                    QSOLines.Add(line);
-                }
+            // QSO lines start with QSO:, and X-QSOs with X-QSO: or XQSO: (leading spaces
+            // allowed, any case). Until 3.0.10 "QSO:" anywhere in a line made it a QSO
+            // line, so a SOAPBOX: mentioning one failed the log.
+            string start = line.TrimStart();
 
-                // no header tag starts with QSO: or X-QSO:
-                if (line.StartsWith("QSO:", StringComparison.Ordinal) || line.StartsWith("X-QSO:", StringComparison.Ordinal))
-                {
-                    return;
-                }
+            if (start.StartsWith("QSO:", StringComparison.OrdinalIgnoreCase))
+            {
+                QSOLines.Add(line);
+                return;
+            }
+
+            if (start.StartsWith("X-QSO:", StringComparison.OrdinalIgnoreCase) || start.StartsWith("XQSO:", StringComparison.OrdinalIgnoreCase))
+            {
+                XQSOLines.Add(line);
+                return;
             }
 
             int colon = line.IndexOf(':');

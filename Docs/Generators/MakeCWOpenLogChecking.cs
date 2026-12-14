@@ -72,7 +72,9 @@ static class MakeCWOpenLogChecking
 
         H1("3. Loading each log: the QSO lines");
         Bullet("**The fields.** Each QSO line has the frequency, mode, date, time, the station's call, the serial number and name it sent, the other station's call, and the serial number and name received. A call with a /P, /M, /QRP or similar suffix, or a prefix such as KH6/, is compared without it.");
-        Bullet("**Serial numbers.** The first run of digits is used, so O39 is read as 39.");
+        Bullet("**Serial numbers.** N is read as the cut number 9 in a field of digits and N's, so 5NN is 599. Then the first run of digits is used, so O39 is read as 39.");
+        Bullet("**The station's own call** on each QSO line must be the log's CALLSIGN:, compared without /P, /QRP and the like. A QSO line that sends another call is rejected: \"The call sign is invalid\". (Until 3.0.10 this check did nothing.)");
+        Bullet("**Mode** in upper or lower case is accepted (until 3.0.10 a lower case cw stopped the log loading).");
         Bullet("**Lines that make the whole log unreadable.** The log is left out, with a copy in the Inspect folder, when a QSO line:");
         Bullet("is missing a column;", 1);
         Bullet("has a serial number with no digits (often the name and serial number swapped);", 1);
@@ -106,8 +108,8 @@ static class MakeCWOpenLogChecking
         Bullet("no log has this log's station in it.", 1);
         Bullet("**A station that sent a log.** The analyzer looks in that log for the other side of the QSO: the two calls the other way round, the name sent matching the name copied, both serial numbers, the same band, and within 10 minutes. If several QSOs match, the first is used.");
         Bullet("If it isn't found, the search is widened one step at a time:");
-        Bullet("ignoring the serial numbers: found means a serial number was copied wrong. The side whose received number doesn't match the other side's sent number is rejected (\"The received serial number is incorrect\");", 1);
-        Bullet("ignoring the names: found means this QSO copied the wrong name, and it is rejected (\"The contact name does not match\");", 1);
+        Bullet("ignoring the serial numbers: found means a serial number was copied wrong. The side whose received number doesn't match the other side's sent number is rejected (\"The received serial number is incorrect\"). When the other station logged this station more than once at that time, this QSO is rejected only if none of those QSOs sent the number copied (until 3.0.10 it was never rejected in that case);", 1);
+        Bullet("ignoring the names: found means this QSO copied the wrong name, and it is rejected (\"The contact name does not match\"), also when several QSOs in the other log fit (until 3.0.10 it then kept its credit);", 1);
         Bullet("ignoring the band: found means one side logged the wrong band. The analyzer decides which from rig control and the bands of the 10 QSOs before and after on each side, and rejects that side (\"The band does not match\"). A log all on one band with rig-control frequencies always wins; if the two sides come out even, both keep the QSO;", 1);
         Bullet("ignoring the time: found means the clocks differ by more than 10 minutes. The QSO is accepted with no penalty.", 1);
         Bullet("**Still not found:** the analyzer looks in the other station's log for a QSO with a different call that matches everything else (name, serial numbers, band and time).");

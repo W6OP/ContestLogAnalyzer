@@ -565,8 +565,8 @@ flow from opening a folder to the score sheets, with the classes and
 methods, what is done to each log as it loads and what waits for the
 analysis, the header and QSO parsing, every search level used to match
 QSOs, the exact and fuzzy comparisons, scoring and the output files. Its
-last section lists oddities in the 3.0.9 code found while writing it; none
-was changed.
+last section lists oddities in the 3.0.9 code found while writing it, and
+what was done about each (see "Oddities from Program flow fixed").
 
 To change a document, edit the `Content()` method of its generator, build the
 solution in Visual Studio, then run `Docs\Generators\MakeDocs.ps1` (see "The app
@@ -628,6 +628,54 @@ Tested through the scoring harness, which calls `WriteRunInfo` by reflection
 on the 2026 HQP and CW Open Session 3 logs, and with `pdftotext` on the PDFs.
 An earlier "·" separator in the footer came out as an unreadable character,
 so it is a comma. Scores and reports are unchanged.
+
+## Oddities from Program flow fixed (2026-12-14)
+
+Section 14 of `Program flow.docx` listed oddities in the 3.0.9 code. All but
+one were fixed (for 3.0.10, not yet released):
+
+- `MarkIncorrectOperatorCallSigns` now rejects a valid QSO whose sent call
+  isn't the log's call, `InvalidCall` ("sent --> log call"). Before, it set the
+  flag to false and did nothing. The station worked then loses that QSO as
+  not in log (HQP), since it can't be found under the call sent.
+- The band fault message in `SearchWithoutBand` shows the band, not
+  "W6OP.ContestLogAnalyzer.QSO --> 20".
+- `InspectNextQSOsForMode` checks the neighbours' wrong mode, not wrong band.
+- CW Open `SearchWithoutSerialNumber` with several candidates: mine is rejected
+  only if no candidate sent the serial I received (before, it always ended
+  valid). `SearchWithoutNames` with several candidates now rejects mine and
+  links the candidates (before, it did nothing).
+- `LastChanceMatch` leaves out QSOs with my call, not with the contact's call.
+- `CabrilloFile`: only a line starting with QSO: (or X-QSO:/XQSO:) is a QSO
+  line, so a SOAPBOX: mentioning QSO: no longer fails the log.
+- Modes are parsed ignoring case (cw no longer fails the log).
+- Removed: the dead 84 cap, `SubmittedLogDictionary`, `QSOContactDictionary`,
+  `CountryPrefixes` and `EmbedCountryPrefixes.txt`.
+- `LoadEntry` passes the Working copy to `BuildContestLog`.
+- The mainland `IsMultiplier` flag marks the first QSO with each district on
+  each band (nothing reads it).
+
+Left alone: candidates aren't filtered by status. A CW Open dupe is rejected
+only after matching and must still confirm the other station's QSO.
+
+ScoreBench on the 2026 HQP and CW Open Session 3 copies: no score changed.
+Five CW Open reject reports changed: four band messages, and DK9PY's 2118 QSO
+with KU8E now rejected for a received serial of 34 (KU8E sent 134) instead of
+its 2119 dupe being listed. 657 HQP QSOs moved their multiplier flag. A
+test copy of AA0FO's log with cw, a SOAPBOX: mentioning QSO: and AA0FX sent
+on one line failed to load before; now it loads, that line is rejected
+`InvalidCall`, and WH6R's QSO with AA0FO is rejected as not in log.
+
+5NN: `ConvertSerialNumber` read only the first run of digits, so 5NN, the CW
+short form of 599, was 5. N is now read as the cut number 9 when the field is
+digits and N's starting with a digit (5NN and 5N9 give 599; O39 is still 39).
+No 2026 HQP or CW Open Session 3 log has such a field, so nothing changed
+there; a test copy of AA0FO's log with 5NN and 5nn read both as 599.
+
+Also seen while testing, and fixed: every valid QSO had `ReasonRejected`
+Band. `Band` is the first value of `RejectReason`, so it was the default for
+a new QSO; `ReasonRejected` now starts at None. Only rejected and review QSOs
+had their reason read, so no score or report changed.
 
 ## Releases (2026-12-11)
 

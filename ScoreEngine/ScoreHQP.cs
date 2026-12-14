@@ -150,20 +150,9 @@ namespace W6OP.ContestLogAnalyzer
             List<QSO> validQSOs = contestLog.QSOCollection.Where(item => item.CountsForScore).ToList();
             string entity;
 
-            // the first valid QSO on each band
-            Dictionary<int, QSO> firstByBand = new Dictionary<int, QSO>();
-
-            foreach (QSO qso in validQSOs)
-            {
-                if (!firstByBand.ContainsKey(qso.Band))
-                {
-                    firstByBand[qso.Band] = qso;
-                }
-            }
-
             // Visiting every valid QSO in order gives the same result as visiting each
             // entity/band/status/call group once, because a repeat finds its entity and
-            // band already counted.
+            // band already counted. With 14 districts and 6 bands there are at most 84.
             foreach (var qso in validQSOs)
             {
                 if (Enum.IsDefined(typeof(HQPMults), qso.ContactEntity))
@@ -175,15 +164,11 @@ namespace W6OP.ContestLogAnalyzer
                         // if not in hashset, add it
                         contestLog.Entities.Add(entity + qso.Band);
                         contestLog.EntitiesList[entity + qso.Band] = entity + " -- " + qso.Band.ToString() + "m ";
-                        // now set the first one as a multiplier
-                        // (as before, this marks the first valid QSO on the band, which may not be this entity)
-                        firstByBand[qso.Band].IsMultiplier = true;
+                        // this QSO is the first with the district on the band (until 3.0.10
+                        // the flag went on the first valid QSO on the band, which could be
+                        // another district's)
+                        qso.IsMultiplier = true;
                         contestLog.HQPMultipliers += 1;
-
-                        if (contestLog.HQPMultipliers > 84)
-                        {
-                            contestLog.HQPTotalMultipliers = 84;
-                        }
                     }
                 }
             }

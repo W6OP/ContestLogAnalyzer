@@ -501,24 +501,6 @@ namespace W6OP.ContestLogAnalyzer
 
             LoadOhioCounties(assembly);
             LoadKansasCounties(assembly);
-            LoadCountryPrefixes(assembly);
-        }
-
-        /// <summary>
-        /// Load the country prefixes.
-        /// </summary>
-        /// <param name="assembly">Assembly</param>
-        private void LoadCountryPrefixes(Assembly assembly)
-        {
-            string resourceName = assembly.GetManifestResourceNames()
-                          .Single(str => str.EndsWith("EmbedCountryPrefixes.txt"));
-
-            using Stream stream = assembly.GetManifestResourceStream(resourceName);
-            using StreamReader reader = new StreamReader(stream);
-            string result = reader.ReadToEnd();
-            result = result.Replace("\r\n", "|");
-
-            LogProcessor.CountryPrefixes = (Lookup<string, string>)result.Split('|').Select(x => x.Split(',')).ToLookup(x => x[0], x => x[1]);
         }
 
         /// <summary>
@@ -1176,7 +1158,12 @@ namespace W6OP.ContestLogAnalyzer
         private void LoadEntry(LogEntry entry, List<ContestLog> contestLogs)
         {
             int countBefore = contestLogs.Count;
-            string failedFile = LogProcessor.BuildContestLog(entry.File, contestLogs, Session);
+
+            // read the copy in Working (made from the original or the corrected copy just
+            // before), so the file checked is the one moved to Inspect if it fails; until
+            // 3.0.10 the original was read
+            FileInfo working = new FileInfo(Path.Combine(WorkingFolder, entry.FileName));
+            string failedFile = LogProcessor.BuildContestLog(working.Exists ? working : entry.File, contestLogs, Session);
 
             if (failedFile != null || contestLogs.Count == countBefore)
             {

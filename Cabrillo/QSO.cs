@@ -46,7 +46,9 @@ namespace W6OP.ContestLogAnalyzer
         public ContestLog ParentLog { get; set; }
         // The reason a qso was rejected.
         // TODO: change to a collection as there could be multiple reasons
-        public RejectReason ReasonRejected { get; set; }
+        // starts at None: Band is RejectReason's first value, so the default (0)
+        // would give every new QSO the reason Band (until 3.0.10 it did)
+        public RejectReason ReasonRejected { get; set; } = RejectReason.None;
         // The status of the QSO.
         public QSOStatus Status { get; set; }
         // The QSO in another log that matches this QSO.

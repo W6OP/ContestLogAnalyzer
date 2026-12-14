@@ -49,7 +49,6 @@ static class ScoreBench
         LogProcessor lp = new LogProcessor { ActiveContest = contest, LogSourceFolder = logFolder, InspectionFolder = inspect, WorkingFolder = working, _PrintManager = pm, CallLookUp = callLookUp };
         lp.Ohio = (Lookup<string, string>)Resource(app, "EmbedCounties_Ohio.txt").Replace("\r\n", "|").Split('|').Select(x => x.Split(',')).ToLookup(x => x[0], x => x[1]);
         lp.Kansas = (Lookup<string, string>)Resource(app, "EmbedCounties_Kansas.txt").Replace("\r\n", "|").Split('|').Select(x => x.Split(',')).ToLookup(x => x[0], x => x[1]);
-        lp.CountryPrefixes = (Lookup<string, string>)Resource(app, "EmbedCountryPrefixes.txt").Replace("\r\n", "|").Split('|').Select(x => x.Split(',')).ToLookup(x => x[0], x => x[1]);
         if (args.Length > 6) lp.HawaiiCallList = Pairs(args[6]);
 
         var logs = new List<ContestLog>();

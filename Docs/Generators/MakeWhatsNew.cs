@@ -72,6 +72,8 @@ static class MakeWhatsNew
         Bullet("**Stricter header checks**, for example on CALLSIGN:, CATEGORY-OPERATOR: and CATEGORY-ASSISTED:. A missing NAME: is only noted and never holds up the analysis.");
         Bullet("**CW Open: a sent name that changes during a session** flags the log for review.");
         Bullet("**Two logs with the same owner** each get their own reject report instead of sharing one.");
+        Bullet("**Fewer logs fail to load.** A mode in lower case, such as cw, and a SOAPBOX: or other header line that mentions QSO: no longer stop a log loading. Added in 3.0.10.");
+        Bullet("**A QSO line that sends someone else's call is rejected.** Each QSO line's own call must be the log's CALLSIGN:; one that isn't is rejected as an invalid call. This check existed but did nothing before. Added in 3.0.10.");
 
         H1("Correcting a log in the app");
         Bullet("**Edit a log from Log status.** Double-click a log, or right-click it and choose Edit, to open it in the analyzer's own log editor. There's no need to open the file in another program and copy it back.");
@@ -101,6 +103,7 @@ static class MakeWhatsNew
         Bullet("**X-QSOs earn no credit for the log that marked them**, for either contest. The other station still gets credit for the QSO.");
         Bullet("**Pre-analysis report fixes.** The report no longer drops its first entry, and for the HQP it shows the district, state, province or DX logged for each call (its Entity column was empty until 3.0.4).");
         Bullet("**CW Open dupes follow the rules.** A station counts once per band in each session; a dupe on the same band scores zero, with no penalty, and is listed in the reject report with the QSO that counts. Before, a dupe earned a point. In 2026 Session 3 this affects 107 QSOs in 63 logs.");
+        Bullet("**CW Open serial number and name checks when the other station logged a call more than once.** A wrong serial number or name is now rejected in that case too; before, the QSO always kept its credit. The band in \"The band does not match\" is now shown correctly. No 2026 Session 3 score changes. Fixed in 3.0.10.");
         Bullet("**CW Open bands and mode are checked.** Only QSOs on 160, 80, 40, 20, 15 and 10 m in CW count, as the rules say; other QSOs are rejected and listed in the reject report.");
 
         H1("Speed");

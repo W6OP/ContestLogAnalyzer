@@ -1125,7 +1125,8 @@ namespace W6OP.ContestLogAnalyzer
             {
                 if (nextQSO != null)
                 {
-                    if (nextQSO.IsIncorrectBand == true)
+                    // the mode flag, as looking back does (until 3.0.10 this read the band flag)
+                    if (nextQSO.IsIncorrectMode == true)
                     {
                         qsoPoints -= 1;
                     }

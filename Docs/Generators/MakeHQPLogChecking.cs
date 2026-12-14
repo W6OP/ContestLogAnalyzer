@@ -73,7 +73,8 @@ static class MakeHQPLogChecking
 
         H1("3. Loading each log: the QSO lines");
         Bullet("**Hawai'i station or not.** Decided from what the log sends: a Mult Map district (or a Hawai'i grid square) makes it a Hawai'i station; a state, province or DX makes it a mainland or DX station.");
-        Bullet("**Modes.** CW is CW. PH, SSB and USB are phone. RY, RTTY, DG, FT8 and the other digital modes are digital.");
+        Bullet("**Modes.** CW is CW. PH, SSB and USB are phone. RY, RTTY, DG, FT8 and the other digital modes are digital. Upper or lower case is accepted (until 3.0.10 a lower case mode stopped the log loading).");
+        Bullet("**The station's own call** on each QSO line must be the log's CALLSIGN:, compared without /P, KH6/ and the like. A QSO line that sends another call is rejected: \"The call sign is invalid\". The station worked loses that QSO too, as not in log, because its QSO can't be found under the call that was sent. (Until 3.0.10 this check did nothing.)");
         Bullet("**Band.** Only 160, 80, 40, 20, 15 and 10 m count. A QSO on any other band, or a frequency that can't be placed on a band, is rejected: \"This band is not used in this contest\".");
         Bullet("**Call sign.** A contact call that is all letters or all digits is rejected as an invalid call.");
         Bullet("**What a Hawai'i station sends** must be a Mult Map district. Only the Mult Map names are accepted: LNI for Lanai, and no other spellings (KAM, LAN, HILO and so on are rejected). A Hawai'i grid square is turned into the district with the Hawaii call list.");

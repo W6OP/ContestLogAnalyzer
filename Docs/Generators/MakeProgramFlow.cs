@@ -81,7 +81,7 @@ static class MakeProgramFlow
         H1("3. Start-up");
         Bullet("`Program.Main` allows one copy of the app (a named mutex; a second launch brings the open window forward and exits).");
         Bullet("`MainForm_Load` creates one `LogProcessor` and one `LogAnalyzer` for the life of the window and hooks their progress events.");
-        Bullet("`LoadResourceFiles` reads three embedded text files into `ILookup` tables on the `LogProcessor`: `EmbedCounties_Ohio.txt` (`LogProcessor.Ohio`, four-letter county codes), `EmbedCounties_Kansas.txt` (`LogProcessor.Kansas`, three-letter codes) and `EmbedCountryPrefixes.txt` (`LogProcessor.CountryPrefixes`, not used by the checks). Each line is `code,name`.");
+        Bullet("`LoadResourceFiles` reads two embedded text files into `ILookup` tables on the `LogProcessor`: `EmbedCounties_Ohio.txt` (`LogProcessor.Ohio`, four-letter county codes), `EmbedCounties_Kansas.txt` (`LogProcessor.Kansas`, three-letter codes) Each line is `code,name`.");
         Bullet("The CallParser prefix list is not loaded at start-up. It is loaded on a background `Task` (`LoadPrefixList`) the first time an HQP folder is opened, and the load worker waits for it before the first log is built. The CW Open never uses the CallParser.");
 
         // 4 ---------------------------------------------------------------
@@ -125,11 +125,11 @@ static class MakeProgramFlow
 
         // 5 ---------------------------------------------------------------
         H1("5. Loading one log");
-        Para("`BackgroundWorkerLoadLogs_DoWork` empties `LogProcessor.CallDictionary` and `NameDictionary`, waits for the HQP prefix list, then calls `LoadEntry` for each pending entry in file name order. `LoadEntry` calls `LogProcessor.BuildContestLog(file, contestLogs, session)`, which reads the file named by the entry (the original, or its corrected copy), not the copy in Working. The steps below happen in that order. Any exception ends the log: see 5.12.");
+        Para("`BackgroundWorkerLoadLogs_DoWork` empties `LogProcessor.CallDictionary` and `NameDictionary`, waits for the HQP prefix list, then calls `LoadEntry` for each pending entry in file name order. `LoadEntry` calls `LogProcessor.BuildContestLog(file, contestLogs, session)`, which reads the log's copy in Working (made from the original, or from its corrected copy). Until 3.0.10 it read the original or corrected file itself. The steps below happen in that order. Any exception ends the log: see 5.12.");
 
         H2("5.1 Sorting the lines: CabrilloFile");
         Para("`CabrilloFile.Read(File.ReadAllLines(...))` makes one pass:");
-        Bullet("A line containing QSO: anywhere is a QSO line, or an X-QSO line if it also contains XQSO: or X-QSO:. (A header line with QSO: in it, a SOAPBOX: for example, is taken as a QSO line.)");
+        Bullet("A line that starts with QSO: (after any leading spaces, in any case) is a QSO line; one that starts with X-QSO: or XQSO: is an X-QSO line. Until 3.0.10 any line containing QSO: was taken as a QSO line, so a SOAPBOX: that mentioned one failed the log.");
         Bullet("Any other line with a colon after its first character is a header line. Its tag is the text up to and including the first colon; only the **first** line with each tag is kept, compared without regard to case. Every OPERATORS: line is kept, and the first CONTEST: line.");
 
         H2("5.2 The header: ProcessHeader and BuildHeader");
@@ -191,10 +191,10 @@ static class MakeProgramFlow
         Para("Anything else is band 0. A band shorthand in the frequency field (7 for 40 m, for example) is band 0. Both contests count only 160, 80, 40, 20, 15 and 10 m (5.8, 5.9).");
 
         H2("5.6 Modes: NormalizeMode");
-        Para("The mode field must be one of the `QSOMode` names exactly, upper case (SSB, USB, CW, DIGI, DG, PH, RTTY, RY, FT8, and a few category values); anything else (FM, LSB, cw) throws and the log fails. Then CW stays CW; RTTY, RY, FT8, DG and DIGI become DG; PH, SSB and USB become PH. Setting `Mode` sets `HQPPoints`: 3 for CW and digital, 2 for phone. All later mode comparisons use the normalized mode.");
+        Para("The mode field must be one of the `QSOMode` names (SSB, USB, CW, DIGI, DG, PH, RTTY, RY, FT8, and a few category values), in any case (until 3.0.10, upper case only); anything else (FM, LSB) throws and the log fails. Then CW stays CW; RTTY, RY, FT8, DG and DIGI become DG; PH, SSB and USB become PH. Setting `Mode` sets `HQPPoints`: 3 for CW and digital, 2 for phone. All later mode comparisons use the normalized mode.");
 
         H2("5.7 Serial numbers and names");
-        Bullet("`ConvertSerialNumber` takes the first run of digits in the field (O39 gives 39, 5NN gives 5). A field with no digit throws \"Serial Number Format Incorrect\" and the log fails. The HQP stores its RST the same way; it is never compared.");
+        Bullet("`ConvertSerialNumber` first reads N as the CW cut number for 9 when the field is digits and N's starting with a digit, so 5NN gives 599 (until 3.0.10 it gave 5). It then takes the first run of digits in the field (O39 gives 39). A field with no digit throws \"Serial Number Format Incorrect\" and the log fails. The HQP stores its RST the same way; it is never compared.");
         Bullet("CW Open names are kept as written, upper case. Nothing else is done to them at load.");
 
         H2("5.8 X-QSOs and the per-log properties");
@@ -234,9 +234,8 @@ static class MakeProgramFlow
             new[] { "Dictionary", "Key → value", "Used for" },
             new[] { "`ContestLog.QSODictionary` (one per log)", "contact call → that log's QSOs with it", "Finding the QSOs a log has with one call, without scanning the log." },
             new[] { "`LogProcessor.CallDictionary`", "contact call → every log that has a QSO with that call", "Which logs worked a call: the candidate logs for matching, and whether a call is unique (only one log worked it)." },
-            new[] { "`LogProcessor.NameDictionary` (CW Open)", "call → (name, count) pairs", "Every QSO adds one count for the name its operator sent and one for the name logged for its contact. The contact name check (8.7) takes the most common." },
-            new[] { "`SubmittedLogDictionary`, `QSOContactDictionary` (HQP)", "call → entity", "Built but not read by any check. `ConvertGridToEntity` updates the second." });
-        Para("`LogAnalyzer` builds one more at the start of the analysis: `logsByOwner`, log owner → that owner's logs (usually one; WD6T and WD6T/KH6 are two), used through `LogsOwnedBy(call)`.");
+            new[] { "`LogProcessor.NameDictionary` (CW Open)", "call → (name, count) pairs", "Every QSO adds one count for the name its operator sent and one for the name logged for its contact. The contact name check (8.7) takes the most common." });
+        Para("Two HQP dictionaries, `SubmittedLogDictionary` and `QSOContactDictionary`, were built but never read, and were removed in 3.0.10. `LogAnalyzer` builds one more at the start of the analysis: `logsByOwner`, log owner → that owner's logs (usually one; WD6T and WD6T/KH6 are two), used through `LogsOwnedBy(call)`.");
 
         H2("5.12 A log that fails, and what Log status shows");
         Bullet("Any exception while building a log goes to `HandleExceptions`. The working copy is moved to Inspect, and `PrintManager.PrintInspectionReport` writes `Inspect\\<file>.txt` with `FailReason` (the reason and the failing lines). The log is not added to the list.");
@@ -269,7 +268,7 @@ static class MakeProgramFlow
         H2("7.3 The main pass");
         Para("For each log, in owner order, skipping check logs and invalid logs:");
         StartNumbers();
-        Number("`MarkIncorrectOperatorCallSigns` (both contests): see section 14; it changes nothing.");
+        Number("`MarkIncorrectOperatorCallSigns` (both contests): every valid QSO whose sent call (field 5, parsed) isn't the log's call is rejected, `InvalidCall` (\"sent call --> log call\"). Until 3.0.10 this did nothing (section 14).");
         Number("HQP: `MarkIncorrectSentEntity`. A one-QSO log's sent location must be DX, a state, a province or a district. Otherwise the most used sent location wins and every valid QSO sending another is rejected, `InvalidSentEntity`. (A log that sends more than one location is normally held back for review before this.)");
         Number("HQP: `MarkDuplicates` (8.6), before any matching.");
         Number("For each QSO still valid, in file order: CW Open: `MarkIncorrectContactNames` (8.7), then, if still valid, `FindCWOpenMatchingQsos` (8.3). HQP: `CheckHQPQso`, which is `MarkIncorrectContactEntities` (8.8), then, if still valid, `FindHQPMatchingQsos` (8.2), then a valid unique call that logged a grid not on QRZ.com becomes a review QSO, `UniqueCallNotOnQrz` (it scores, and is listed in Review.rpt).");
@@ -310,15 +309,15 @@ static class MakeProgramFlow
         Table(new[] { 1500, 3700, 4160 },
             new[] { "Level (method)", "Compared", "Result" },
             new[] { "1 `FullParameterSearch`", "their sent name = name I logged, their sent serial = serial I received, serial they received = my sent serial, band, time", "Matched with the first; both valid." },
-            new[] { "2 `SearchWithoutSerialNumber`", "name, band, time", "1 found: each side whose received serial isn't the other's sent serial is rejected, `SerialNumber` (\"received --> sent\"). More than 1: mine is linked to the first, and every candidate whose received serial isn't my sent serial is rejected. Mine always ends valid (section 14)." },
-            new[] { "3 `SearchWithoutNames`", "both serials, band, time", "1 found: mine is rejected, `ContactName` (\"name I logged --> name they sent\"). The other side keeps its QSO." },
+            new[] { "2 `SearchWithoutSerialNumber`", "name, band, time", "1 found: each side whose received serial isn't the other's sent serial is rejected, `SerialNumber` (\"received --> sent\"). More than 1: every candidate is linked to mine and is rejected if its received serial isn't my sent serial; mine is linked to the first and rejected only if no candidate sent the serial I received. (Until 3.0.10 mine always ended valid.)" },
+            new[] { "3 `SearchWithoutNames`", "both serials, band, time", "1 or more found: mine is rejected, `ContactName` (\"name I logged --> name they sent\", the first candidate's name), and the candidates are linked to it. The other side keeps its QSO. (Until 3.0.10, with more than one, nothing was done.)" },
             new[] { "4 `SearchWithoutBand`", "name, both serials, time", "Fault scoring (8.5) on band; the loser is rejected, `Band`." },
             new[] { "5 (in `SearchWithoutBand`)", "name, both serials, band; no time", "1 found: matched, both valid (a clock error is not penalized)." },
             new[] { "Last chance (8.4)", "a busted call", "Found: one side is rejected as a busted call." },
             new[] { "Nothing", "", "The QSO stays valid. The CW Open has no not-in-log rule." });
 
         H2("8.4 Last chance: busted calls (the only fuzzy call comparison)");
-        Para("`LastChanceMatch` runs when no level found anything. It looks in the log(s) of the station I logged, at all of their QSOs (not only those with my call), for a QSO that matches mine on everything but the call:");
+        Para("`LastChanceMatch` runs when no level found anything. It looks in the log(s) of the station I logged, at all of their QSOs except those with my call (already searched exactly; until 3.0.10 it left out the calls matching their own call instead), for a QSO that matches mine on everything but the call:");
         Bullet("HQP level 6: band, mode, both locations, time. None found: level 7, band, mode, time, and either location matching. More than one found at level 6: level 8, band, mode and time only.");
         Bullet("CW Open level 6: name, both serials, band, time.");
         Para("If anything is found, `DetermineBustedCallFault` compares **my call** with the call each candidate logged, using `LevenshteinDistance.Compute` (the number of single-character insertions, deletions and substitutions to turn one into the other):");
@@ -329,7 +328,7 @@ static class MakeProgramFlow
         H2("8.5 Who logged the band or mode wrong: the fault score");
         Para("When two QSOs agree on everything but the band (`LogAnalyzer.DetermineBandFault`) or the mode (`HPQAnalyzer.DetermineModeFault`), each side gets a score; the lower score is taken to be wrong, and equal scores leave both valid.");
         Bullet("**Rig control.** A frequency other than a band edge (1800, 3500, 7000, 14000, 21000, 28000) is taken as rig control: +1, and if the log is all on one band (or, for mode, all one mode) the score is 99 at once. A band-edge frequency: −1.");
-        Bullet("**The 10 QSOs before and the 10 after** in the log's file order (`StepsBack`, `StepsForward`). For each neighbour: −1 if it was already found to have the wrong band (or, looking back for the mode check, the wrong mode); +1 for rig control, else −1; +1 if it is on the same band (or mode) as the QSO next to it in the chain, else −1. Each step compares with the previous step's QSO, not the QSO being judged.");
+        Bullet("**The 10 QSOs before and the 10 after** in the log's file order (`StepsBack`, `StepsForward`). For each neighbour: −1 if it was already found to have the wrong band (or, for the mode check, the wrong mode; until 3.0.10 the mode check looked at the wrong band going forward); +1 for rig control, else −1; +1 if it is on the same band (or mode) as the QSO next to it in the chain, else −1. Each step compares with the previous step's QSO, not the QSO being judged.");
         Bullet("A step past the end of the log scores +1.5. Looking back, a QSO at the very start of the log scores 10 × 1.5; a QSO a few lines in repeats the first QSO of the log for the remaining steps.");
 
         H2("8.6 Dupes");
@@ -380,9 +379,9 @@ static class MakeProgramFlow
         H2("10.1 HQP (ScoreHQP)");
         Bullet("**Points:** the sum of `HQPPoints`: 3 for CW and digital, 2 for phone.");
         Bullet("**A Hawai'i log's multipliers** (`TotalMultipliersForHPQContestant`): each different location logged for the contacts, once for the whole contest (not per band or mode): districts, states and provinces by their code, and DX by the contact's country. A contact still `ContactLocationUnknown` earns none. Hawai'i itself isn't a multiplier for a Hawai'i station.");
-        Bullet("**A mainland or DX log's multipliers** (`TotalMultipliersForNonHPQContestant`): each district once per band, whatever the mode (at most 14 × 6 = 84).");
+        Bullet("**A mainland or DX log's multipliers** (`TotalMultipliersForNonHPQContestant`): each district once per band, whatever the mode (at most 14 × 6 = 84; there is no separate cap).");
         Bullet("**Score:** points × multipliers. The CSV also gets the phone, CW and digital QSO counts.");
-        Bullet("The QSO flagged `IsMultiplier` is the first counting QSO with that country or location (Hawai'i log) or the first counting QSO on that band (mainland log, which may not be the district's own QSO). Nothing reads the flag.");
+        Bullet("The QSO flagged `IsMultiplier` is the first counting QSO with that country or location (Hawai'i log) or the first counting QSO with that district on that band (mainland log; until 3.0.10 the first counting QSO on the band, which might be another district's). Nothing reads the flag.");
         H2("10.2 CW Open (ScoreCWOpen)");
         Bullet("**QSOs:** each counting QSO is one point.");
         Bullet("**Multipliers:** each different contact call, once per session (`MarkMultipliers` flags the first counting QSO with each call).");
@@ -410,32 +409,33 @@ static class MakeProgramFlow
 
         // 13 --------------------------------------------------------------
         H1("13. QSO status and reasons");
-        Para("`QSO.Status` is `ValidQSO`, `InvalidQSO`, `ReviewQSO` (counts, but listed in Review.rpt) or `IncompleteQSO` (fails the log at load). `ReasonRejected` holds one reason; the flag setters on `QSO` set both, and setting a flag back to false restores the QSO only if its reason is still that flag's. A later check can overwrite an earlier reason, which is why most checks look at `Status` first.");
+        Para("`QSO.Status` is `ValidQSO`, `InvalidQSO`, `ReviewQSO` (counts, but listed in Review.rpt) or `IncompleteQSO` (fails the log at load). `ReasonRejected` holds one reason and starts at `None`; the flag setters on `QSO` set both, and setting a flag back to false restores the QSO only if its reason is still that flag's. A later check can overwrite an earlier reason, which is why most checks look at `Status` first.");
         Table(new[] { 2700, 6660 },
             new[] { "Set at", "Reasons" },
             new[] { "Load", "`InvalidCall`, `InvalidEntity`, `EntityName`, `InvalidBand`, `InvalidMode`, `InvalidSession` (CW Open; those QSOs are taken out of the log)." },
-            new[] { "Analysis, before matching", "`OutsideContestPeriod`, `NoStateForGrid`, `InvalidSentEntity`, `DuplicateQSO` (HQP), `ContactName` and `InvalidEntity` (majority and other-side checks)." },
+            new[] { "Analysis, before matching", "`InvalidCall` (sent call not the log's), `OutsideContestPeriod`, `NoStateForGrid`, `InvalidSentEntity`, `DuplicateQSO` (HQP), `ContactName` and `InvalidEntity` (majority and other-side checks)." },
             new[] { "Matching", "`BustedCallSign`, `NotInLog`, `InvalidEntity`, `SerialNumber`, `ContactName`, `Band`, `Mode`; `UniqueCallNotOnQrz` (review)." },
             new[] { "After matching", "`DuplicateQSO` (CW Open); HQP promoted dupes take the reason of their own check." });
 
         // 14 --------------------------------------------------------------
         H1("14. Things a programmer should know");
-        Para("Found while writing this document. None is changed here; each is how 3.0.9 behaves.");
-        Bullet("**`MarkIncorrectOperatorCallSigns` does nothing.** It finds valid QSOs whose sent call isn't the log owner's and sets `IsIncorrectOperatorCall = false`, which only restores a QSO already rejected for `InvalidCall`. So a QSO line with someone else's call in field 5 isn't rejected.");
-        Bullet("**The band fault message prints the QSO object.** In `SearchWithoutBand`, when my QSO loses, the message is built from `{qso}` instead of `{qso.Band}`, so the reject report shows the class name (W6OP.ContestLogAnalyzer.QSO --> 20).");
-        Bullet("**The mode fault score looks at the wrong flag going forward.** `InspectNextQSOsForMode` subtracts for neighbours with the wrong band, while `InspectPreviousQSOsForMode` subtracts for the wrong mode.");
-        Bullet("**`SearchWithoutNames` with several candidates** sets `qso.HasBeenMatched` and then loops only while it is false, so the candidates are never linked or marked.");
-        Bullet("**`LastChanceMatch` leaves out the contacted station's own call** (`x.Key != qso.ContactCall`) from its log's dictionary, where leaving out my call (already searched exactly) seems to be what was meant. A candidate there with my exact call is at distance 0, not 1, so if one were found my QSO would be rejected as busted; in practice the earlier levels find such a QSO first.");
-        Bullet("**CW Open level 2 with several candidates never rejects my QSO.** The loop rejects mine on the first candidate whose serial disagrees, then, because mine is no longer valid, counts the next candidate as agreeing and clears the rejection.");
-        Bullet("**Candidates aren't filtered by status** (8.1): a rejected QSO in the other log can still confirm or contradict mine.");
-        Bullet("**`CabrilloFile` treats any line containing QSO: as a QSO line,** even a header line such as a SOAPBOX: that mentions one; such a line usually fails the log.");
-        Bullet("**Modes are parsed case-sensitively** (`Enum.Parse`), so a lower case mode or one not in `QSOMode` fails the whole log.");
-        Bullet("**The 84 multiplier cap is never applied:** `TotalMultipliersForNonHPQContestant` sets `HQPTotalMultipliers`, which `ScoreContestant` then overwrites. With 14 districts and 6 bands the total can't exceed 84 anyway.");
-        Bullet("**`SubmittedLogDictionary` and `QSOContactDictionary` are built but never read,** and `CountryPrefixes` is loaded but unused.");
-        Bullet("**`BuildContestLog` reads the original (or corrected) file, not the Working copy.** Working matters only as the copy moved to Inspect when a log fails.");
-        Bullet("**The HQP multiplier flag** (10.1) on a mainland log may sit on a QSO with another district; nothing reads it.");
+        Para("Oddities found while writing this document, and what 3.0.10 did about each.");
+        Bullet("**Fixed in 3.0.10:**");
+        Bullet("`MarkIncorrectOperatorCallSigns` set `IsIncorrectOperatorCall = false`, so a QSO line with someone else's call in field 5 was never rejected. It now rejects it, `InvalidCall`.", 1);
+        Bullet("The band fault message in `SearchWithoutBand` printed the QSO object (W6OP.ContestLogAnalyzer.QSO --> 20) instead of its band.", 1);
+        Bullet("`InspectNextQSOsForMode` subtracted for neighbours with the wrong band instead of the wrong mode.", 1);
+        Bullet("CW Open `SearchWithoutNames` with several candidates set `HasBeenMatched` and then looped only while it was false, so nothing was linked or rejected.", 1);
+        Bullet("`LastChanceMatch` left out the contacted station's call (`x.Key != qso.ContactCall`) instead of mine (`qso.OperatorCall`).", 1);
+        Bullet("CW Open `SearchWithoutSerialNumber` with several candidates rejected my QSO on one candidate and cleared it on the next, so mine always ended valid.", 1);
+        Bullet("`CabrilloFile` took any line containing QSO: as a QSO line.", 1);
+        Bullet("Modes were parsed case-sensitively, so cw failed the log.", 1);
+        Bullet("A dead 84 multiplier cap in `TotalMultipliersForNonHPQContestant` was removed; the unused `SubmittedLogDictionary`, `QSOContactDictionary`, `CountryPrefixes` and `EmbedCountryPrefixes.txt` were removed.", 1);
+        Bullet("`BuildContestLog` read the original (or corrected) file rather than the Working copy; it now reads the Working copy, the one moved to Inspect if the log fails.", 1);
+        Bullet("The mainland `IsMultiplier` flag now marks the first QSO with each district on each band.", 1);
+        Bullet("A new QSO's `ReasonRejected` started at `Band`, the first value of `RejectReason`, so every valid QSO carried that reason. It now starts at `None`. Nothing read the reason of a valid QSO, so nothing visible changed.", 1);
+        Bullet("**Left as it is: candidates aren't filtered by status** (8.1). A rejected QSO in the other log can still confirm or contradict mine. This is intended: a CW Open dupe is rejected only after matching (2026-12-11 note in ContestNotes.md) and still has to confirm the other station's QSO, and an HQP QSO rejected for, say, the wrong location was still made.");
+        Bullet("**Effect on the 2026 logs:** no score changed in the HQP or in CW Open Session 3. Five CW Open reject reports changed: four band messages now show the band, and DK9PY's QSO with KU8E at 2118 is now rejected for a received serial of 34 (KU8E sent 134) instead of its 2119 dupe being listed. 657 HQP mainland QSOs moved their (unused) multiplier flag.");
     }
-
     // ---------------------------------------------------------------- writing
 
     static void Title(string text) => body.Append(P("Title", text));

@@ -192,7 +192,6 @@
     <EmbeddedResource Include="EmbedCounties_Kansas.txt" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="EmbedCountryPrefixes.txt" />
     <EmbeddedResource Include="AppIcon.ico" />
   </ItemGroup>
   <ItemGroup>
