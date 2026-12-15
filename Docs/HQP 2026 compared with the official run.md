@@ -425,7 +425,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 
 ## C. Busted portable calls (W1AW/KH6 written another way) (8)
 
-First reading: the part after the / must be what the station sent or signed (W1AW/KH6); W1AW alone, W1AW/7, W1AW/KH, W1AW/KH7 and the misspelled W1QW/KH6 and W6AW/KH6 are busted. The official run accepted them. KH7 is a question for the manager (ContestNotes, "Question for the HQP manager: KH7").
+**Contest manager ruling (2026-12-15):** W1AW, W1AW/7, W1AW/KH7 and W1AW/KH6 are all good calls. W1AW was running several stations that weekend, some in Hawai'i and some on the mainland, which makes it an anomaly. KH7 now covers all of Hawai'i, not just Kure. The app was changed to follow the ruling (ContestNotes, "W1AW's calls are all good"): D37, D38, D40, D41 and D42 now count. W1AW/KH (D35) and the misspelled W1QW/KH6 (D36) and W6AW/KH6 (D39) aren't among the good forms.
 
 ### D35. AA1AO with W1AW/KH, 15m DG 2026-08-23 1924
 
@@ -433,8 +433,8 @@ First reading: the part after the / must be what the station sent or signed (W1A
 - **Other side:** `QSO: 21074 DG 2026-08-23 1925 W1AW/KH6 599 MAU AA1AO 599 OR` [+1 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/KH --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right: it's a busted call. AA1AO logged W1AW/KH, which isn't one of W1AW's good forms (W1AW, W1AW/7, W1AW/KH7, W1AW/KH6, per the manager), and the manager's own bad call list has W1AW/KH --> W1AW/KH6. The QSO itself happened: AD6E's MAU check log has AA1AO at 1925 on 21074, and the district matches, but the call was copied wrong, so AA1AO doesn't get it. Its other W1AW/KH6 QSO (LHN, 21307 at 0031) counts in both runs.
+- **Status:** Settled
 
 ### D36. AC7RX with W1QW/KH6, 15m CW 2026-08-22 2021
 
@@ -451,8 +451,8 @@ First reading: the part after the / must be what the station sent or signed (W1A
 - **Other side:** (W1AW-KH6 log: no QSO with AH6K on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station, on 21297).
+- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
 
 ### D38. K6FA with W1AW/KH7, 40m CW 2026-08-23 0556
 
@@ -460,8 +460,8 @@ First reading: the part after the / must be what the station sent or signed (W1A
 - **Other side:** (W1AW-KH6 log: no QSO with K6FA on 40m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/KH7 --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/KH7 is read as W1AW/KH6).
+- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
 
 ### D39. NO5Z with W6AW/KH6, 15m CW 2026-08-22 2059
 
@@ -478,8 +478,8 @@ First reading: the part after the / must be what the station sent or signed (W1A
 - **Other side:** (W1AW-KH6 log: no QSO with W5RAW on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (plain W1AW logged LHN at 2225 in the LHN run on 21307).
+- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
 
 ### D41. WH6EY with W1AW/7, 10m DG 2026-08-23 2317
 
@@ -487,8 +487,8 @@ First reading: the part after the / must be what the station sent or signed (W1A
 - **Other side:** (W1AW-KH6 log: no QSO with WH6EY on 10m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station; this one was on 10m FT8).
+- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
 
 ### D42. WH6FBP with W1AW/7, 15m PH 2026-08-22 2105
 
@@ -496,8 +496,8 @@ First reading: the part after the / must be what the station sent or signed (W1A
 - **Other side:** (W1AW-KH6 log: no QSO with WH6FBP on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station, on 21297).
+- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
 
 ## D. Locations checked against the other station's log or the call's other QSOs (12)
 

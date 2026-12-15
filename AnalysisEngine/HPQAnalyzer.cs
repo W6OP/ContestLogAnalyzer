@@ -129,6 +129,16 @@ namespace W6OP.ContestLogAnalyzer
                 }
             }
 
+            // a call on the air as several stations at once (W1AW): only the QSOs
+            // with the same one of its stations vote (W1AW/7 apart from W1AW/KH6)
+            string group = LogAnalyzer.MultiStationGroup(qso.ContactCall, qso.ContactCallAsLogged);
+            if (group.Length > 0)
+            {
+                matchingQSOsGeneral = matchingQSOsGeneral
+                    .Where(q => LogAnalyzer.MultiStationGroup(q.ContactCall, q.ContactCallAsLogged) == group)
+                    .ToList();
+            }
+
             // If every QSO with this call has the same ContactEntity as the QSO
             // under inspection, they all agree. No further checks are needed.
             if (matchingQSOsGeneral.All(q => q.ContactEntity == qso.ContactEntity)) return;
@@ -347,8 +357,16 @@ namespace W6OP.ContestLogAnalyzer
             QSO best = null;
             double bestMinutes = double.MaxValue;
 
+            string group = LogAnalyzer.MultiStationGroup(qso.ContactCall, qso.ContactCallAsLogged);
+
             foreach (ContestLog contestLog in logAnalyzer.LogsOwnedBy(qso.ContactCall))
             {
+                // W1AW/7 isn't the station that sent the W1AW/KH6 log
+                if (group.Length > 0 && LogAnalyzer.MultiStationGroup(qso.ContactCall, contestLog.LogHeader?.CallSignAsSent) != group)
+                {
+                    continue;
+                }
+
                 if (!contestLog.QSODictionary.TryGetValue(qso.OperatorCall, out List<QSO> theirQSOs))
                 {
                     continue;

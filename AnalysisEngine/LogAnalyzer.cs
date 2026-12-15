@@ -230,7 +230,7 @@ namespace W6OP.ContestLogAnalyzer
             QSO theirs = qso.MatchingQSO;
 
             // a last chance match pairs different calls; that is judged there
-            if (qso.Status != QSOStatus.ValidQSO || theirs == null || theirs.OperatorCall != qso.ContactCall)
+            if (qso.Status != QSOStatus.ValidQSO || theirs == null || theirs.OperatorCall != qso.ContactCall || IsMultiStationVariant(qso))
             {
                 return;
             }
@@ -292,12 +292,20 @@ namespace W6OP.ContestLogAnalyzer
             // the same call in another call area (W1AW/7) that sent a location outside
             // Hawai'i (OR) is another station: W1AW operated from several states in
             // 2026. It sent no log, so it gets the QSO. With a Hawai'i district it
-            // can't be in that call area, so it is the station's call copied wrong.
+            // can't be in that call area, so it is the station's call copied wrong,
+            // except for a call on the air as several stations (below).
             if (IsCallAreaCall(loggedCall) && !Enum.IsDefined(typeof(HQPMults), qso.ContactEntity ?? string.Empty))
             {
                 qso.NoMatchingLog = true;
                 qso.HasBeenMatched = true;
                 return true;
+            }
+
+            // W1AW, W1AW/7 and W1AW/KH7 are good calls (manager, 2026-12-15): the
+            // location and the other station's log are checked as usual
+            if (IsMultiStationVariant(qso))
+            {
+                return false;
             }
 
             qso.CallIsBusted = true;
@@ -317,11 +325,64 @@ namespace W6OP.ContestLogAnalyzer
 
         /// <summary>
         /// The part of a call before or after its "/" (KH6 in KH6/W1AW or W1AW/KH6),
-        /// or empty when it has none.
+        /// or empty when it has none. KH7 is read as KH6: KH7 covers all of Hawai'i,
+        /// not only Kure (contest manager, 2026-12-15).
         /// </summary>
         private static string CallDesignator(string prefix, string suffix)
         {
-            return (string.IsNullOrEmpty(prefix) ? suffix : prefix) ?? string.Empty;
+            string designator = (string.IsNullOrEmpty(prefix) ? suffix : prefix) ?? string.Empty;
+            return string.Equals(designator, "KH7", StringComparison.OrdinalIgnoreCase) ? "KH6" : designator;
+        }
+
+        /// <summary>
+        /// Calls that were on the air as several stations at once, in Hawai'i and on
+        /// the mainland. In 2026 W1AW ran stations as W1AW/KH6 (LHN and MAU), W1AW/7
+        /// and plain W1AW; the contest manager ruled (2026-12-15) that W1AW, W1AW/7,
+        /// W1AW/KH7 and W1AW/KH6 are all good calls.
+        /// </summary>
+        private static readonly HashSet<string> MultiStationCalls = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "W1AW" };
+
+        /// <summary>
+        /// A QSO with one of the MultiStationCalls logged in one of its good forms:
+        /// the call alone, with a call-area digit (W1AW/7), or with a Hawai'i
+        /// designator (W1AW/KH6, W1AW/KH7, KH6/W1AW). Such a call is never busted for
+        /// its portable part, by the station's own log or by the bad call list; the
+        /// location and the other station's log are checked as usual. Anything else
+        /// (W1AW/KH) is checked as before.
+        /// </summary>
+        /// <summary>
+        /// For the location check: which of a multi-station call's stations a QSO
+        /// was with, as far as the call shows. A call-area form (W1AW/7) is its own
+        /// station ("/7"); the call alone and its Hawai'i forms are one group ("HI"),
+        /// since QSOs logged as plain W1AW went to the Hawai'i stations' runs. Any
+        /// other call gives an empty string: all its QSOs are one station.
+        /// </summary>
+        internal static string MultiStationGroup(string contactCall, string contactCallAsLogged)
+        {
+            if (contactCall == null || !MultiStationCalls.Contains(contactCall))
+            {
+                return string.Empty;
+            }
+
+            string logged = string.IsNullOrEmpty(contactCallAsLogged) ? contactCall : contactCallAsLogged;
+            return IsCallAreaCall(logged) ? logged.Substring(logged.Length - 2) : "HI";
+        }
+
+        private static bool IsMultiStationVariant(QSO qso)
+        {
+            if (qso.ContactCall == null || !MultiStationCalls.Contains(qso.ContactCall))
+            {
+                return false;
+            }
+
+            string logged = string.IsNullOrEmpty(qso.ContactCallAsLogged) ? qso.ContactCall : qso.ContactCallAsLogged;
+
+            if (!logged.Contains("/") || IsCallAreaCall(logged))
+            {
+                return true;
+            }
+
+            return CallDesignator(qso.ContactPrefix, qso.ContactSuffix).Equals("KH6", StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -456,7 +517,9 @@ namespace W6OP.ContestLogAnalyzer
         /// <returns></returns>
         internal bool CheckBadCallList(QSO qso)
         {
-            if (_BadCallList != null && qso.ContactCall != null)
+            // a good form of a call on the air as several stations (W1AW/KH7) is not
+            // busted even when the list has it (the 2026 list does)
+            if (_BadCallList != null && qso.ContactCall != null && !IsMultiStationVariant(qso))
             {
                 // look the call up directly; a call that is not listed gives an empty list
                 string correctCall = (string.IsNullOrEmpty(qso.ContactCallAsLogged) ? null : _BadCallList[qso.ContactCallAsLogged].FirstOrDefault())

@@ -871,6 +871,38 @@ the same frequency when both are real frequencies would be a refinement,
 not needed for 2026. A question for the manager is under "Question for the
 HQP manager: W1AW/KH6 logs and the nearby vote".
 
+## W1AW's calls are all good (2026-12-15, after 3.0.13)
+
+Ruling from the contest manager, given while going through the comparison
+with the official run (group C of `Docs\HQP 2026 compared with the official
+run.md`): W1AW is ok, W1AW/7 is ok, W1AW/KH7 is ok, W1AW/KH6 is ok. W1AW was
+running several stations that weekend, some in Hawai'i and some on the
+mainland, which makes it an anomaly. KH7 now covers all of Hawai'i, not
+just Kure (this answers the KH7 question below).
+
+Changed in `LogAnalyzer`:
+
+- `CallDesignator` reads KH7 as KH6, for every call.
+- `MultiStationCalls` holds W1AW. A QSO with it logged as W1AW, W1AW/<digit>,
+  W1AW/KH6 or W1AW/KH7 (`IsMultiStationVariant`) is never busted for its
+  portable part: not by `MarkCallDesignatorNotUsed`, not by
+  `MarkWrongCallDesignator`, and not by the bad call list, although the 2026
+  list has W1AW/KH7 --> W1AW/KH6. W1AW/7 with a mainland location is still
+  another station that sent no log. Other spellings (W1AW/KH, and W1QW/KH6
+  and W6AW/KH6, which are on the bad call list) are still busted.
+- The location is checked as usual, but for W1AW the QSOs logged with a
+  call-area digit (W1AW/7) are a separate station: they vote only with each
+  other, and AD6E's W1AW/KH6 check log isn't searched for them
+  (`MultiStationGroup`, used by `MarkIncorrectContactEntities` and
+  `FindOtherSideForEntity`). W1AW/7 was on 21297, apart from the W1AW/KH6
+  runs. Plain W1AW votes with W1AW/KH6: W5RAW's plain W1AW at 2225 is in the
+  LHN run on 21307.
+
+2026 HQP against the previous build (CW Open unchanged): K6FA's W1AW/KH7
+LHN counts (539 to 572), W5RAW's W1AW LHN (2 to 8), AH6K's and WH6FBP's
+W1AW/7 MAU on 21297 (2304 to 2470, 460 to 528), WH6EY's W1AW/7 MAU on 10m
+FT8 (150624 to 150912). Nothing else changes.
+
 ## The fallback entity vote counts the same mode (2026-12-15, after 3.0.13)
 
 Found going through the comparison with the official run (D22 in
@@ -1744,7 +1776,7 @@ the original to Review and reload. A choice, not automatic, because a few
 QSOs with a mistyped district would otherwise become a tiny log. Until then
 such a log is split by hand.
 
-### Question for the HQP manager: KH7 (2026-12-14, not sent yet)
+### Question for the HQP manager: KH7 (2026-12-14) — answered 2026-12-15
 
 1. **Is a /KH7 call a Hawai'i station?** K6FA logged
    `QSO: 7031 CW 2026-08-23 0556 K6FA 599 CA W1AW/KH7 599 LHN`. The app now
@@ -1758,6 +1790,11 @@ such a log is split by hand.
    call count, and with which district? And should a station signing from
    Kure Atoll count at all? Calls whose own prefix is KH7 or WH7 (WH7T,
    AH7RF) are Hawai'i calls and aren't the question.
+
+   **Answer (contest manager, 2026-12-15):** KH7 now covers all of Hawai'i,
+   not just Kure. W1AW, W1AW/7, W1AW/KH7 and W1AW/KH6 are all good: W1AW
+   ran several stations that weekend, some in Hawai'i and some on the
+   mainland. See "W1AW's calls are all good" above.
 
 ### Question for the HQP manager: W1AW/KH6 logs and the nearby vote (2026-12-14, not sent yet)
 
