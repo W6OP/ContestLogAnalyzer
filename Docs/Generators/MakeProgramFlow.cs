@@ -63,7 +63,7 @@ static class MakeProgramFlow
             new[] { "Cabrillo", "`ContestLog`, `LogHeader`, `QSO`", "The data model. `QSO`'s flag setters (`IsDuplicateMatch`, `CallIsBusted`, `IsInvalidEntity`...) also set `Status` and `ReasonRejected`." },
             new[] { "LogAnalyzerCommon", "`Utility`, `LevenshteinDistance`, enums", "Frequency to band, header text to enum, the edit distance used for busted calls; `QSOMode`, `HQPMults`, `RejectReason`, `QSOStatus`." },
             new[] { "ScoreEngine", "`ScoreHQP`, `ScoreCWOpen`", "Multipliers, points and the score of each log." },
-            new[] { "PrintEngine", "`PrintManager`, `PDFGenerator`", "Inspect reasons, the reject reports, Review.rpt, the CSV score sheet, the pre-analysis workbook and the PDF score sheets." },
+            new[] { "PrintEngine", "`PrintManager`, `PDFGenerator`", "Inspect reasons, the reject reports, Review.rpt, the CSV score sheet, the Calls as logged workbook and the PDF score sheets." },
             new[] { "Support\\CallParser.dll", "`PrefixFileParser`, `CallLookUp`, `QrzSession`", "A separate repository, used as a DLL. Call sign prefix to country (`LookUpCall`, returning `Hit` objects with `Country`, `Province`, `Admin1`) and QRZ.com lookups (`LookUpQrz`, returning a `QrzRecord`, cached per call for the run). HQP only." });
 
         // 2 ---------------------------------------------------------------
@@ -407,13 +407,13 @@ static class MakeProgramFlow
             new[] { "Review\\Review.rpt", "`PrintManager.PrintReviewReport`", "At scoring: review QSOs (unique calls that logged a grid and aren't on QRZ.com)." },
             new[] { "Score\\ CSV and PDF score sheets", "`PrintManager`, `PDFGenerator`", "At scoring. The PDFs (PDFsharp-MigraDoc 6.2.4) carry the version and time on each page." },
             new[] { "Run info.txt (base folder)", "`MainForm.WriteRunInfo`", "At scoring: version, time, logs used, left out and corrected, call lists, failed QRZ.com lookups." },
-            new[] { "Report\\ pre-analysis workbook", "`PrintManager.PrintPreAnalysisReport`", "On request, before or after analysis: every call and the name or location copied for it, with counts." });
+            new[] { "Report\\Calls as logged.xlsx (CW Open: Calls as logged <session>.xlsx)", "`PrintManager.PrintCallsAsLogged`", "On request, before or after analysis: every call and the name or location copied for it, with counts. Called the Pre-analysis report until 3.0.14." });
 
         // 12 --------------------------------------------------------------
         H1("12. The other tools");
         Bullet("**Compare logs:** lists the QSOs in each of two logs with the other call (exact call match), side by side.");
         Bullet("**Log search:** every QSO in every analyzed log whose contact call is exactly the text entered.");
-        Bullet("**Pre-analysis report:** see section 11.");
+        Bullet("**Calls as logged** (the Pre-analysis report until 3.0.14): see section 11.");
 
         // 13 --------------------------------------------------------------
         H1("13. QSO status and reasons");

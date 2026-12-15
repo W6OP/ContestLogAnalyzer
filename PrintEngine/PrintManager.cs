@@ -951,29 +951,31 @@ namespace W6OP.PrintEngine
 
         #endregion
 
-        #region Create Pre Analysis Reports
+        #region Calls as logged
 
         /// <summary>
-        /// Print the PreAnalysis report. Unique call signs how many times each call sign
-        /// is listed in logs.
+        /// Write the Calls as logged workbook (called the Pre-analysis report until
+        /// 3.0.15): for every call in the logs, what the other stations logged for
+        /// it (the location in the HQP, the name in the CW Open) and how many times.
+        /// It can be written before or after analysis and changes nothing.
         /// </summary>
         /// <param name="reportPath"></param>
         /// <param name="session"></param>
         /// <param name="contestLogs"></param>
-        public void PrintPreAnalysisReport(string reportPath, string session, List<ContestLog> contestLogs)
+        public void PrintCallsAsLogged(string reportPath, string session, List<ContestLog> contestLogs)
         {
             ListUniqueCallNamePairs(reportPath, session, contestLogs);
         }
 
         /// <summary>
-        /// Create the unique callsign/(name or entity) pair worksheet.
+        /// Create the workbook and its first sheet, one row for each distinct pair of
+        /// call and value (location or name).
         /// </summary>
-        /// <param name="distinctQSOs"></param>
         /// <param name="reportPath"></param>
         /// <param name="session"></param>
+        /// <param name="contestLogs"></param>
         private void ListUniqueCallNamePairs(string reportPath, string session, List<ContestLog> contestLogs)
         {
-            string worksheetName;
             string header1 = "Call Sign";
             string header2 = null;
             string workbookName = null;
@@ -984,16 +986,14 @@ namespace W6OP.PrintEngine
             switch (ActiveContest)
             {
                 case ContestName.HQP:
-                    worksheetName = @"\Unique_Calls_Entities_";
-                    header2 = "Entity";
-                    workbookName = "Unique Call Entity Pairs";
-                    fileName = reportPath + worksheetName + ".xlsx";
+                    header2 = "Location";
+                    workbookName = "Every call and location";
+                    fileName = Path.Combine(reportPath, "Calls as logged.xlsx");
                     break;
                 case ContestName.CW_OPEN:
-                    worksheetName = @"\Unique_Call_Names_";
                     header2 = "Operator Name";
-                    workbookName = "Unique Call Name Pairs";
-                    fileName = reportPath + worksheetName + session + ".xlsx";
+                    workbookName = "Every call and name";
+                    fileName = Path.Combine(reportPath, "Calls as logged " + session + ".xlsx");
                     break;
             }
 
@@ -1049,13 +1049,13 @@ namespace W6OP.PrintEngine
             switch (ActiveContest)
             {
                 case ContestName.HQP:
-                    worksheetName = @"Call-Entity Counts";
+                    worksheetName = @"Counts";
                     header2 = "Total";
-                    header3 = "Entity";
+                    header3 = "Location";
                     header4 = "Count";
                     break;
                 case ContestName.CW_OPEN:
-                    worksheetName = @"Call-Name Counts";
+                    worksheetName = @"Counts";
                     header2 = "Total";
                     header3 = "Operator Name";
                     header4 = "Count";

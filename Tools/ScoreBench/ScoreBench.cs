@@ -84,6 +84,7 @@ static class ScoreBench
         var pdf = new PDFGenerator(contest, 2026) { ScoreFolder = score, FooterText = "W6OP Contest Log Analyzer TEST, scored 2026-12-13 12:00" };
         if (contest == ContestName.CW_OPEN) pdf.PrintCWOpenPdfScoreSheet(logs); else pdf.PrintHQPPdfScoreSheet(logs);
         t.Add("score pdf " + sw.Elapsed.TotalMilliseconds.ToString("F0")); sw.Stop(); sw.Restart(); pm.PrintLogSummaryReports(logs); t.Add("reject again " + sw.Elapsed.TotalMilliseconds.ToString("F0")); sw.Restart(); if (contest == ContestName.CW_OPEN) pdf.PrintCWOpenPdfScoreSheet(logs); else pdf.PrintHQPPdfScoreSheet(logs); t.Add("pdf again " + sw.Elapsed.TotalMilliseconds.ToString("F0")); sw.Stop();
+        if (Environment.GetEnvironmentVariable("CALLSASLOGGED") == "1") pm.PrintCallsAsLogged(report, "3", logs);
         if (Environment.GetEnvironmentVariable("RUNINFO") == "1") RunInfoTest.Run(app, contest, logs, work, logFolder, args.Length > 6 ? args[6] : null, args.Length > 5 ? args[5] : null);
         Console.WriteLine("  ms: analysis " + analysisMs.ToString("F0") + ", " + string.Join(", ", t));
         sw.Stop();

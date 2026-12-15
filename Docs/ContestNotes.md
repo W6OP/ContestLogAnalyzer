@@ -278,21 +278,32 @@ Measured on the same two contests, from scoring through every report.
 The scores, every QSO and every report file (compared by hash) came out the
 same for both contests. The PDFs were compared by size only.
 
-## Pre-analysis report
+## Calls as logged (the Pre-analysis report until 3.0.14)
 
-The **Pre-analysis report** button in Tools writes
-`Unique_Call_Names_<session>.xlsx` (CW Open) or `Unique_Calls_Entities_.xlsx`
-(Hawaii) to the Report folder. Before analysis it covers the included logs. It
+The **Calls as logged** button in Tools writes `Calls as logged.xlsx` (HQP)
+or `Calls as logged <session>.xlsx` (CW Open) to the Report folder. Before
+analysis it covers the included logs; after analysis, the logs analyzed. It
 uses what each station copied for the other station (contact call, and the
 name in the CW Open or the district, state, province or DX in the HQP),
 X-QSOs included:
 
-- **Unique Call Name Pairs:** every distinct call and copied name, sorted by call.
-- **Call-Name Counts:** for each call, how many times it was worked, then each
-  name copied for it and how many times. A call worked once or twice may be
-  busted; a name copied once when everyone else copied another may be wrong.
+- **Every call and location** (HQP) or **Every call and name** (CW Open):
+  every distinct call and copied value, sorted by call.
+- **Counts:** for each call, how many times it was worked, then each value
+  copied for it and how many times. A call worked once or twice may be
+  busted; a value copied once when everyone else copied another may be wrong.
 
-Code: `PrintManager.PrintPreAnalysisReport()` (PrintEngine).
+Code: `PrintManager.PrintCallsAsLogged()` (PrintEngine).
+
+**Renamed (2026-12-15, after 3.0.14).** It was the Pre-analysis report, with
+`Unique_Calls_Entities_.xlsx` / `Unique_Call_Names_<session>.xlsx` and sheets
+"Unique Call Entity Pairs" / "Unique Call Name Pairs" and "Call-Entity Counts"
+/ "Call-Name Counts". The name was misleading: it can be made before or after
+analysis, and it reports what was logged, not what the analysis found. The
+HQP column heading Entity is now Location. The content is unchanged. The
+Mac version was given a specification with the new names:
+`Docs\Calls as logged for the Mac.md`. ScoreBench writes the workbook when
+`CALLSASLOGGED=1` is set.
 
 ### Fixes (2026-12-08)
 
@@ -1054,7 +1065,7 @@ the screen the main window is on, side by side; one is centered on it.
   Scores, reports and CSV files on the 2026 HQP and CW Open Session 3 logs
   are unchanged; the installer is 3.3 MB instead of 3.9 MB.
 - **3.0.4** fixes the HQP pre-analysis report, whose Entity column was empty
-  (see "Pre-analysis report" below), and removes the unused
+  (see "Calls as logged" below), and removes the unused
   `RefineHQPEntities` method. Scores are unchanged.
 
 - **3.0.5** (2026-12-12) makes bad call list entries for calls with a `/`
@@ -1243,9 +1254,9 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
    - What happens to a log with no `NAME:` line?
    - Until this is settled the app keeps the first-QSO rule, which still
      catches names that change mid-session (for example `BUDNT4QX`).
-9. **Is the Pre-analysis report used? (2026-12-08)** The Tools button writes
+9. **Is Calls as logged (then the Pre-analysis report) used? (2026-12-08)** The Tools button writes
    a workbook listing every call in the included logs, the names others
-   copied for it and how often (see "Pre-analysis report" above). Until
+   copied for it and how often (see "Calls as logged" above). Until
    2026-12-08 it left out the first call in sort order. Does the organizer
    use it, for example to spot busted calls or wrong names before scoring? If
    not, it could be removed; if so, is there anything they want added?

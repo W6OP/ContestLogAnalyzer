@@ -1371,7 +1371,7 @@ namespace W6OP.ContestLogAnalyzer
             WorkflowStage = 1;
             PopulateLogList();
 
-            EnableControl(ButtonPreScoreReports, true);
+            EnableControl(ButtonCallsAsLogged, true);
             EnableControl(buttonLogSearch, true);
 
             UpdateDetails();
@@ -2447,7 +2447,7 @@ namespace W6OP.ContestLogAnalyzer
             ListViewLogSearch.Items.Clear();
             LabelEmpty.Visible = true;
 
-            EnableControl(ButtonPreScoreReports, false);
+            EnableControl(ButtonCallsAsLogged, false);
             EnableControl(buttonLogSearch, false);
 
             TabControlMain.SelectTab(TabPageLogStatus);
@@ -3081,27 +3081,27 @@ namespace W6OP.ContestLogAnalyzer
 
         #endregion
 
-        #region Pre Analysis Reports
+        #region Calls as logged
 
         /// <summary>
         /// Handle button click.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ButtonPreScoreReports_Click(object sender, EventArgs e)
+        private void ButtonCallsAsLogged_Click(object sender, EventArgs e)
         {
             if (Busy || PrintManager == null)
             {
                 return;
             }
 
-            CreateCallNameFile();
+            CreateCallsAsLogged();
         }
 
         /// <summary>
-        /// Start the background worker to create the pre-analysis reports.
+        /// Start the background worker that writes the Calls as logged workbook.
         /// </summary>
-        private void CreateCallNameFile()
+        private void CreateCallsAsLogged()
         {
             // before analysis the report covers the logs that are included
             if (!AnalysisStarted)
@@ -3113,40 +3113,37 @@ namespace W6OP.ContestLogAnalyzer
 
             ResetProgressBar(true);
 
-            BackgroundWorkerPreAnalysis.RunWorkerAsync();
+            BackgroundWorkerCallsAsLogged.RunWorkerAsync();
         }
 
         /// <summary>
-        /// Create a report with all the calls and all the names and summarize
-        /// how many times each call and each name is referenced in other logs.
-        /// Should this be called form the print manager ???
+        /// Write the Calls as logged workbook: every call in the logs, what the other
+        /// stations logged for it and how many times (PrintManager.PrintCallsAsLogged).
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void BackgroundWorkerPreAnalysis_DoWork(object sender, DoWorkEventArgs e)
+        private void BackgroundWorkerCallsAsLogged_DoWork(object sender, DoWorkEventArgs e)
         {
-            // calls with <= 3 hits
             string session = Session.ToString();
 
-            // list of all call/name pairs
-            UpdateLabel("Listing unique call and name pairs");
-            PrintManager.PrintPreAnalysisReport(ReportFolder, session, ContestLogs);
+            UpdateLabel("Listing the calls as logged");
+            PrintManager.PrintCallsAsLogged(ReportFolder, session, ContestLogs);
         }
 
-        private void BackgroundWorkerPreAnalysis_ProgressChanged(object sender, ProgressChangedEventArgs e)
+        private void BackgroundWorkerCallsAsLogged_ProgressChanged(object sender, ProgressChangedEventArgs e)
         {
 
         }
 
-        private void BackgroundWorkerPreAnalysis_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
+        private void BackgroundWorkerCallsAsLogged_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
             if (e.Error != null)
             {
-                UpdateLabel("Pre-analysis report failed. " + e.Error.Message);
+                UpdateLabel("Calls as logged failed. " + e.Error.Message);
             }
             else
             {
-                UpdateLabel("Pre-analysis report completed. It is in " + ReportFolder);
+                UpdateLabel("Calls as logged is in " + ReportFolder);
             }
         }
 

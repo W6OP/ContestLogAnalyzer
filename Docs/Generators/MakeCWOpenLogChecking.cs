@@ -131,7 +131,7 @@ static class MakeCWOpenLogChecking
         Bullet("**Reject report, one per log:** the QSOs outside the session, every rejected QSO with the reason, and the multipliers the log earned.");
         Bullet("**Score sheet:** a CSV file and a PDF with each log's call, operator, station, name, QSOs, multipliers, score, power and assisted (Y or N), highest score first. Every page of the PDF gives, at the foot, the analyzer version, when the logs were scored and the page number.");
         Bullet("**Run info.txt,** in the session's output folder, written each time the logs are scored: the analyzer version, when the logs were scored, the contest and session, the log folder, and how many logs were analyzed and which were corrected, left out or couldn't be used. It shows which version and which inputs produced a set of results.");
-        Bullet("**Pre-analysis report:** a workbook of every call, the names others copied for it and how often, for spotting busted calls and wrong names before scoring.");
+        Bullet("**Calls as logged** (called the Pre-analysis report until 3.0.14): a workbook of every call, the names others copied for it and how often, for spotting busted calls and wrong names. It can be made before or after analysis.");
 
         H1("9. Where the analyzer differs from the published rules");
         Para("Compared with the 2026 CW Open rules published by CWops (cwops.org, CW Open page). Everything in sections 2 to 8 not listed here agrees with them: the session times, the exchange, 1 point per QSO with a correct exchange, each different call a multiplier once per session, no multiplier for a busted call, score = QSO points × multipliers, and, since 11 December 2026, dupes, bands and mode.");

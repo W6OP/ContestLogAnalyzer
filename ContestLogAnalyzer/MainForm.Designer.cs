@@ -33,7 +33,7 @@
             this.BackgroundWorkerLoadLogs = new System.ComponentModel.BackgroundWorker();
             this.BackgroundWorkerScoreLogs = new System.ComponentModel.BackgroundWorker();
             this.BackgroundWorkerAnalyzeLogs = new System.ComponentModel.BackgroundWorker();
-            this.BackgroundWorkerPreAnalysis = new System.ComponentModel.BackgroundWorker();
+            this.BackgroundWorkerCallsAsLogged = new System.ComponentModel.BackgroundWorker();
             this.OpenCSVFileDialog = new System.Windows.Forms.OpenFileDialog();
             this.OpenHawaiiCallFileDialog = new System.Windows.Forms.OpenFileDialog();
             this.ToolTipMain = new System.Windows.Forms.ToolTip(this.components);
@@ -69,7 +69,7 @@
             this.FlowToolButtons = new System.Windows.Forms.FlowLayoutPanel();
             this.LabelTools = new System.Windows.Forms.Label();
             this.ButtonQrzLogon = new System.Windows.Forms.Button();
-            this.ButtonPreScoreReports = new System.Windows.Forms.Button();
+            this.ButtonCallsAsLogged = new System.Windows.Forms.Button();
             this.TabControlMain = new W6OP.ContestLogAnalyzer.PageView();
             this.TabPageLogStatus = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewLoad = new W6OP.ContestLogAnalyzer.CheckListView();
@@ -163,13 +163,13 @@
             this.BackgroundWorkerAnalyzeLogs.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerAnalyzeLogs_DoWork);
             this.BackgroundWorkerAnalyzeLogs.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerAnalyzeLogs_RunWorkerCompleted);
             //
-            // BackgroundWorkerPreAnalysis
+            // BackgroundWorkerCallsAsLogged
             //
-            this.BackgroundWorkerPreAnalysis.WorkerReportsProgress = true;
-            this.BackgroundWorkerPreAnalysis.WorkerSupportsCancellation = true;
-            this.BackgroundWorkerPreAnalysis.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerPreAnalysis_DoWork);
-            this.BackgroundWorkerPreAnalysis.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.BackgroundWorkerPreAnalysis_ProgressChanged);
-            this.BackgroundWorkerPreAnalysis.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerPreAnalysis_RunWorkerCompleted);
+            this.BackgroundWorkerCallsAsLogged.WorkerReportsProgress = true;
+            this.BackgroundWorkerCallsAsLogged.WorkerSupportsCancellation = true;
+            this.BackgroundWorkerCallsAsLogged.DoWork += new System.ComponentModel.DoWorkEventHandler(this.BackgroundWorkerCallsAsLogged_DoWork);
+            this.BackgroundWorkerCallsAsLogged.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.BackgroundWorkerCallsAsLogged_ProgressChanged);
+            this.BackgroundWorkerCallsAsLogged.RunWorkerCompleted += new System.ComponentModel.RunWorkerCompletedEventHandler(this.BackgroundWorkerCallsAsLogged_RunWorkerCompleted);
             //
             // OpenCSVFileDialog
             //
@@ -578,7 +578,7 @@
             //
             this.FlowToolButtons.AutoSize = true;
             this.FlowToolButtons.Controls.Add(this.ButtonQrzLogon);
-            this.FlowToolButtons.Controls.Add(this.ButtonPreScoreReports);
+            this.FlowToolButtons.Controls.Add(this.ButtonCallsAsLogged);
             this.FlowToolButtons.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             this.FlowToolButtons.Margin = new System.Windows.Forms.Padding(0);
             this.FlowToolButtons.Name = "FlowToolButtons";
@@ -601,21 +601,21 @@
             this.ButtonQrzLogon.UseVisualStyleBackColor = false;
             this.ButtonQrzLogon.Click += new System.EventHandler(this.ButtonQrzLogon_Click);
             //
-            // ButtonPreScoreReports
+            // ButtonCallsAsLogged
             //
-            this.ButtonPreScoreReports.BackColor = System.Drawing.Color.White;
-            this.ButtonPreScoreReports.Enabled = false;
-            this.ButtonPreScoreReports.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
-            this.ButtonPreScoreReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.ButtonPreScoreReports.Font = new System.Drawing.Font("Segoe UI", 8.25F);
-            this.ButtonPreScoreReports.Margin = new System.Windows.Forms.Padding(0);
-            this.ButtonPreScoreReports.Name = "ButtonPreScoreReports";
-            this.ButtonPreScoreReports.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.ButtonPreScoreReports.Size = new System.Drawing.Size(140, 22);
-            this.ButtonPreScoreReports.TabIndex = 1;
-            this.ButtonPreScoreReports.Text = "Pre-analysis report";
-            this.ButtonPreScoreReports.UseVisualStyleBackColor = false;
-            this.ButtonPreScoreReports.Click += new System.EventHandler(this.ButtonPreScoreReports_Click);
+            this.ButtonCallsAsLogged.BackColor = System.Drawing.Color.White;
+            this.ButtonCallsAsLogged.Enabled = false;
+            this.ButtonCallsAsLogged.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonCallsAsLogged.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonCallsAsLogged.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.ButtonCallsAsLogged.Margin = new System.Windows.Forms.Padding(0);
+            this.ButtonCallsAsLogged.Name = "ButtonCallsAsLogged";
+            this.ButtonCallsAsLogged.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.ButtonCallsAsLogged.Size = new System.Drawing.Size(140, 22);
+            this.ButtonCallsAsLogged.TabIndex = 1;
+            this.ButtonCallsAsLogged.Text = "Calls as logged";
+            this.ButtonCallsAsLogged.UseVisualStyleBackColor = false;
+            this.ButtonCallsAsLogged.Click += new System.EventHandler(this.ButtonCallsAsLogged_Click);
             //
             // TabControlMain
             //
@@ -1106,7 +1106,7 @@
         private System.ComponentModel.BackgroundWorker BackgroundWorkerLoadLogs;
         private System.ComponentModel.BackgroundWorker BackgroundWorkerScoreLogs;
         private System.ComponentModel.BackgroundWorker BackgroundWorkerAnalyzeLogs;
-        private System.ComponentModel.BackgroundWorker BackgroundWorkerPreAnalysis;
+        private System.ComponentModel.BackgroundWorker BackgroundWorkerCallsAsLogged;
         private System.Windows.Forms.OpenFileDialog OpenCSVFileDialog;
         private System.Windows.Forms.OpenFileDialog OpenHawaiiCallFileDialog;
         private System.Windows.Forms.ToolTip ToolTipMain;
@@ -1142,7 +1142,7 @@
         private System.Windows.Forms.FlowLayoutPanel FlowToolButtons;
         private System.Windows.Forms.Label LabelTools;
         private System.Windows.Forms.Button ButtonQrzLogon;
-        private System.Windows.Forms.Button ButtonPreScoreReports;
+        private System.Windows.Forms.Button ButtonCallsAsLogged;
         private PageView TabControlMain;
         private ViewPage TabPageLogStatus;
         private CheckListView ListViewLoad;
