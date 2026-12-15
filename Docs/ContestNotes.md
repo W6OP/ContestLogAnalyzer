@@ -871,7 +871,7 @@ the same frequency when both are real frequencies would be a refinement,
 not needed for 2026. A question for the manager is under "Question for the
 HQP manager: W1AW/KH6 logs and the nearby vote".
 
-## A log with no QSOs in a mode doesn't cover that mode (2026-12-15, after 3.0.13)
+## A log with no QSOs in a mode doesn't cover that mode (2026-12-15, 3.0.14)
 
 Found going through the official comparison (D59 to D62, D70 to D74, D77):
 ten FT8 QSOs by KH6HAM and WH6EY with K5CM, WD0BRP, N5KW, VE3RQ, F4BHK and
@@ -888,7 +888,7 @@ put it to the manager as question 5.
 2026 HQP against the previous build: exactly those ten QSOs count (KH6HAM
 33801 to 34485, WH6EY 150912 to 152640). CW Open is unchanged.
 
-## A contact logged again within three minutes is a correction (2026-12-15, after 3.0.13)
+## A contact logged again within three minutes is a correction (2026-12-15, 3.0.14)
 
 Found going through the official comparison (D51). KH6TU logged
 `QSO: 21033 CW 2026-08-23 1948 KH6TU 599 MAU K9DX 599 IL` and a minute later
@@ -906,7 +906,7 @@ the earlier one its dupe. Chosen by the user over leaving it as it was.
 2026 HQP against the previous build: only KH6TU's pair swaps (no score
 change). It is the only such pair in the 2026 logs. CW Open is unchanged.
 
-## W1AW's calls are all good (2026-12-15, after 3.0.13)
+## W1AW's calls are all good (2026-12-15, 3.0.14)
 
 Ruling from the contest manager, given while going through the comparison
 with the official run (group C of `Docs\HQP 2026 compared with the official
@@ -938,7 +938,7 @@ LHN counts (539 to 572), W5RAW's W1AW LHN (2 to 8), AH6K's and WH6FBP's
 W1AW/7 MAU on 21297 (2304 to 2470, 460 to 528), WH6EY's W1AW/7 MAU on 10m
 FT8 (150624 to 150912). Nothing else changes.
 
-## The fallback entity vote counts the same mode (2026-12-15, after 3.0.13)
+## The fallback entity vote counts the same mode (2026-12-15, 3.0.14)
 
 Found going through the comparison with the official run (D22 in
 `Docs\HQP 2026 compared with the official run.md`). JH7UJU logged
@@ -1108,9 +1108,20 @@ the screen the main window is on, side by side; one is centered on it.
   46 W1AW/KH6 MAU QSOs count again and 42 scores go up against 3.0.12 (for
   example K6GHA 5208 to 5320, W0ZB 855 to 944); W3KZX stays rejected. CW
   Open Session 3 is unchanged.
+- **3.0.14** (2026-12-15) comes from going through every difference between
+  3.0.13 and the official 2026 HQP results (`Docs\HQP 2026 compared with the
+  official run.md`). When nothing nearby decides a location, only the QSOs
+  in the same mode vote; W1AW, W1AW/7, W1AW/KH7 and W1AW/KH6 are all good
+  calls (the manager's ruling; KH7 covers all of Hawai'i); a contact logged
+  again within three minutes with a different location or call is the
+  correction; and a QSO in a mode the other station's log doesn't have at
+  all is judged as if that station sent no log. 2026 HQP against 3.0.13:
+  JH7UJU 350 to 418, K6FA 539 to 572, W5RAW 2 to 8, AH6K 2304 to 2470,
+  WH6FBP 460 to 528, KH6HAM 33801 to 34485, WH6EY 150624 to 152640, IX1CKN
+  5 to 2. CW Open Session 3 is unchanged.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.13 is the Latest release.** Whether a superseded release is deleted on
+**3.0.14 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -1125,7 +1136,7 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.14 -m "Contest Log Analyzer 3.0.14"`,
+2. Commit, push and tag it (`git tag -a v3.0.15 -m "Contest Log Analyzer 3.0.15"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
@@ -1140,7 +1151,7 @@ To make a release:
    installer still has them, unused. PDFsharp needs only the two
    `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.14 --verify-tag --latest --title "Contest Log Analyzer 3.0.14" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.15 --verify-tag --latest --title "Contest Log Analyzer 3.0.15" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
