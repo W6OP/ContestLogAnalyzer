@@ -302,7 +302,7 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
 - **Why:** The official run is right; the app was wrong and is fixed. AD6E's MAU check log doesn't have this QSO (AD6E ran digital only 0346-0420 and 1855-1959 on 08-23), and nobody else worked W1AW/KH6 on 15m between 0600 and 0830, so the nearby vote had nothing and the whole-weekend vote decided: all modes, LHN 232 to MAU 155. But all 18 digital QSOs with W1AW/KH6 in all logs were with MAU (16 logged MAU; the two logged LHN, D21 and D26, are in AD6E's log as MAU), and WH6EY worked a MAU digital operator at 0742 who isn't in AD6E's log either. The LHN operation didn't work digital. Fix: when the nearby vote doesn't decide, only QSOs in the same mode vote (every mode when there are no others in that mode); see ContestNotes, "The fallback entity vote counts the same mode". With it this QSO counts. The fix also rejects one QSO the official run accepted: D81.
-- **Status:** Fixed (after 3.0.13, not committed yet)
+- **Status:** Fixed in 5aacf22 (after 3.0.13)
 
 ### D23. K1GQ with W1AW/KH6, 15m CW 2026-08-22 2006
 
@@ -310,8 +310,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 21048 CW 2026-08-22 2006 W1AW/KH6 599 MAU K1GQ 599 NH` [+0 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - LHN --> MAU
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right: K1GQ worked the MAU station and logged the wrong district. AD6E's MAU check log has K1GQ at 2006 on 21048, in a CW run from 2000 to about 2130 on 08-22, and shows it sent MAU. Everyone else who logged W1AW/KH6 on 15m CW from 2004 to 2020 logged MAU: K7GK 2004, K2YG and OM2VL 2005, KB4DE 2006, K3QP 2007, N6RO and N7IR 2008, and 21 more; on 15m CW from 1900 to 2130 it is 65 MAU to 2 LHN (K1GQ and K6ICS, D24, both in AD6E's log). K1GQ worked the LHN station three times later (2328, 0000, 0439), which may explain the LHN. The other station's own log decides; the official run rejected AD6E's side (D28) by the whole-weekend vote.
+- **Status:** Settled
 
 ### D24. K6ICS with W1AW/KH6, 15m CW 2026-08-22 2047
 
@@ -319,8 +319,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 21048 CW 2026-08-22 2048 W1AW/KH6 599 MAU K6ICS 599 CA` [+1 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - LHN --> MAU
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right: K6ICS worked the MAU station and logged the wrong district. AD6E's MAU check log has K6ICS at 2048 on 21048 (K6ICS logged 2047 at the band edge), in the same CW run as D23, and shows it sent MAU. Every other station that logged W1AW/KH6 on 15m CW from 2037 to 2059 logged MAU, 21 of them: NN3E and KF6NCX 2043, N3KI 2044, W7GF and EA4EM 2045, K5YX 2047, W9WE 2050, AA7V, VA3IJK and VE3RQ 2051, N7EPD 2052, and more. Five of K6ICS's seven QSOs with W1AW/KH6 were logged LHN, which may explain this one. The other station's own log decides; the official run rejected AD6E's side (D29) by the whole-weekend vote.
+- **Status:** Settled
 
 ### D25. K6ICS with W1AW/KH6, 10m CW 2026-08-22 2156
 
@@ -328,8 +328,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** (W1AW-KH6 log: no QSO with K6ICS on 10m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right: K6ICS worked the LHN station and logged the wrong district. AD6E's MAU check log has no 10m QSOs at all. At that time the LHN station was running CW on 28034: from 2150 to 2228, 23 other stations logged W1AW/KH6 there, all LHN: AA7V 2150, JE1LFX 2151, KA6BIM 2152, WA5LFD 2153, KY7M and N6RO 2154, JA6GCE 2158, N7EPD 2159, and more. K6ICS logged the 28000 band edge. On 10m CW over the whole contest it is 25 LHN to this one MAU. The nearby vote decides ("MAU --> LHN"); the official run accepted it.
+- **Status:** Settled
 
 ### D26. KE8FT with W1AW/KH6, 15m DG 2026-08-23 1904
 
@@ -337,8 +337,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 21074 DG 2026-08-23 1903 W1AW/KH6 599 MAU KE8FT 599 CA` [-1 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - LHN --> MAU
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right: KE8FT worked the MAU station and logged the wrong district. AD6E's MAU check log has KE8FT at 1903 on 21074 (KE8FT logged 1904 on 21075), in an FT8 run on 15m from 1855 to 1959 on 08-23 (57 QSOs), and shows it sent MAU. The other stations that logged W1AW/KH6 in that run logged MAU: KZ3P 1859, N5JDT 1909, K6GHA 1917, N7EPD 1918, KI0I 1919, AA1AO 1924, WH6EY 1927. KE8FT's three earlier QSOs with W1AW/KH6 were all phone with LHN, which likely explains it. Every W1AW/KH6 digital QSO was with MAU (see D22). The other station's own log decides; the official run rejected AD6E's side (D30) by the whole-weekend vote.
+- **Status:** Settled
 
 ### D27. W1AW/KH6 (AD6E's check log) with JE1LFX, 20m DG 2026-08-23 0409
 
@@ -346,8 +346,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 14074 DG 2026-08-23 0409 JE1LFX 599 DX W1AW/KH6 599 LHN` [+0 min]
 - **Official:** rejected. The entity is incorrect - MAU --> LHN
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. This is AD6E's own record of the QSO in D21, and it shows the station sent MAU; the other station logged LHN, which is what's wrong (see D21). The official run rejected this side by its whole-weekend vote, which counts every W1AW/KH6 QSO in every log and doesn't look at what the station itself sent. AD6E's log is a check log, so this doesn't change any score.
+- **Status:** Settled
 
 ### D28. W1AW/KH6 (AD6E's check log) with K1GQ, 15m CW 2026-08-22 2006
 
@@ -355,8 +355,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 21048 CW 2026-08-22 2006 K1GQ 599 NH W1AW/KH6 599 LHN` [+0 min]
 - **Official:** rejected. The entity is incorrect - MAU --> LHN
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. This is AD6E's own record of the QSO in D23, and it shows the station sent MAU; the other station logged LHN, which is what's wrong (see D23). The official run rejected this side by its whole-weekend vote, which counts every W1AW/KH6 QSO in every log and doesn't look at what the station itself sent. AD6E's log is a check log, so this doesn't change any score.
+- **Status:** Settled
 
 ### D29. W1AW/KH6 (AD6E's check log) with K6ICS, 15m CW 2026-08-22 2048
 
@@ -364,8 +364,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 21000 CW 2026-08-22 2047 K6ICS 599 CA W1AW/KH6 599 LHN` [-1 min]
 - **Official:** rejected. The entity is incorrect - MAU --> LHN
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. This is AD6E's own record of the QSO in D24, and it shows the station sent MAU; the other station logged LHN, which is what's wrong (see D24). The official run rejected this side by its whole-weekend vote, which counts every W1AW/KH6 QSO in every log and doesn't look at what the station itself sent. AD6E's log is a check log, so this doesn't change any score.
+- **Status:** Settled
 
 ### D30. W1AW/KH6 (AD6E's check log) with KE8FT, 15m DG 2026-08-23 1903
 
@@ -373,8 +373,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 21075 DG 2026-08-23 1904 KE8FT 599 CA W1AW/KH6 599 LHN` [+1 min]
 - **Official:** rejected. The entity is incorrect - MAU --> LHN
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. This is AD6E's own record of the QSO in D26, and it shows the station sent MAU; the other station logged LHN, which is what's wrong (see D26). The official run rejected this side by its whole-weekend vote, which counts every W1AW/KH6 QSO in every log and doesn't look at what the station itself sent. AD6E's log is a check log, so this doesn't change any score.
+- **Status:** Settled
 
 ### D31. W3KZX with W1AW/KH6, 15m PH 2026-08-22 2342
 
@@ -382,8 +382,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** (W1AW-KH6 log: no QSO with W3KZX on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right, as far as the logs show: W3KZX worked the LHN station and logged the wrong district. AD6E's MAU check log has no phone QSOs at that time. On 21307 every other station that logged W1AW/KH6 from 2334 to 2353 logged LHN: N5GG and N6RO 2334, K9JK 2336, NO2C 2337 before W3KZX; K2YG 2346, W0PI 2349, VE3RGO 2351, K2AL 2353 after it. W3KZX logged MAU on 21307 at 2342, in the middle of that run. (N1LQ 2340, N6TQ 2341 and KN6OKY 2344, also LHN, logged the 21000 band edge.) The nearby vote rejects it ("MAU --> LHN"); the official run accepted it. This was the Mac developer's question; the Mac analyzer accepts it too (ContestNotes, "The entity vote looks at nearby QSOs first"), and the W1AW/KH6 logs are a question for the manager.
+- **Status:** Settled
 
 ### D32. W6JPL with W1AW/KH6, 15m PH 2026-08-24 0140
 
@@ -391,8 +391,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** (W1AW-KH6 log: no QSO with W6JPL on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - HIL --> MAU
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right, as far as the logs show. W6JPL and WA6OUD are one household in Downey (W6JPL's log is operated by K6ICS) and logged the same W1AW/KH6 QSO at 0140, both at the 21000 band edge, both as HIL; nobody else ever logged W1AW/KH6 in HIL. At that time the MAU phone run on 21267 described in D2 was going on: WB9HFK 0130, VE7CV and W0PI 0131, K2YG 0142, W6ECK and N6RO 0147, K2AL 0148, all MAU, and AD6E's check log has no phone then. The nearby vote rejects HIL ("HIL --> MAU"); the official run accepted it. A guess at the HIL: W6JPL worked KH6KB, a HIL station, on 20m CW at 0131.
+- **Status:** Settled
 
 ### D33. WA2JQK with W1AW/KH6, 15m PH 2026-08-22 1913
 
@@ -400,8 +400,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** `QSO: 21048 CW 2026-08-22 2030 W1AW/KH6 599 MAU WA2JQK 599 NY` [+77 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
-- **Why:** 
-- **Status:** Open
+- **Why:** The logs can't decide this one. It is the earliest W1AW/KH6 phone QSO in any log: nobody else logged W1AW/KH6 in any mode before 1945 (NH6Y, W1AW/7 in OR, a different operation), the next W1AW/KH6 phone QSO is N7NWL's at 2132 (LHN), and AD6E's MAU check log starts at 2004 on CW. With nothing nearby, the vote falls back to every W1AW/KH6 phone QSO in the contest, 82 LHN to 49 MAU, and rejects MAU; the official run accepted it. Neither district is shown to be wrong. WA2JQK's log has other problems: frequencies are band edges, and its 2030 QSO is logged on 40m while AD6E logged it on 15m (both runs reject that one). This is the case the second manager question covers: with no log and nothing nearby, should a QSO with a station on the air from two districts get the benefit of the doubt? If so, the fallback vote would accept any of that call's districts when nothing nearby decides.
+- **Status:** Manager (ContestNotes, "Question for the HQP manager: W1AW/KH6 logs and the nearby vote", part b)
 
 ### D34. WA6OUD with W1AW/KH6, 15m PH 2026-08-24 0140
 
@@ -409,8 +409,8 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Other side:** (W1AW-KH6 log: no QSO with WA6OUD on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - HIL --> MAU
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right, as far as the logs show. W6JPL and WA6OUD are one household in Downey (W6JPL's log is operated by K6ICS) and logged the same W1AW/KH6 QSO at 0140, both at the 21000 band edge, both as HIL; nobody else ever logged W1AW/KH6 in HIL. At that time the MAU phone run on 21267 described in D2 was going on: WB9HFK 0130, VE7CV and W0PI 0131, K2YG 0142, W6ECK and N6RO 0147, K2AL 0148, all MAU, and AD6E's check log has no phone then. The nearby vote rejects HIL ("HIL --> MAU"); the official run accepted it. A guess at the HIL: W6JPL worked KH6KB, a HIL station, on 20m CW at 0131.
+- **Status:** Settled
 
 ### D81. IX1CKN with W1AW/KH6, 20m RY 2026-08-23 0743
 
