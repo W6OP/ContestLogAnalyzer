@@ -852,6 +852,18 @@ namespace W6OP.ContestLogAnalyzer
                     // busted call, so it is not in that log and is rejected (rule confirmed 2026-12-09).
                     // A check log may cover only part of the station's operating (W1AW/KH6 in 2026
                     // sent one operator's QSOs as a check log), so a QSO missing from one still counts.
+                    // A log with no QSO at all in this QSO's mode doesn't cover that mode
+                    // (2026: K5CM, WD0BRP, N5KW, VE3RQ, F4BHK and K0TC sent no digital QSOs,
+                    // though KH6HAM and WH6EY logged them on FT8): the QSO is judged as if
+                    // the station sent no log, and counts (user's choice, 2026-12-15, also
+                    // put to the HQP manager).
+                    if (!qso.HasBeenMatched && !logAnalyzer.LogsOwnedBy(qso.ContactCall).Any(log => log.QSOCollection.Any(q => q.Mode == qso.Mode)))
+                    {
+                        qso.NoMatchingLog = true;
+                        qso.HasBeenMatched = true;
+                        return;
+                    }
+
                     if (!qso.HasBeenMatched && logAnalyzer.LogsOwnedBy(qso.ContactCall).All(log => !log.IsCheckLog))
                     {
                         qso.IsNotInLog = true;

@@ -871,6 +871,23 @@ the same frequency when both are real frequencies would be a refinement,
 not needed for 2026. A question for the manager is under "Question for the
 HQP manager: W1AW/KH6 logs and the nearby vote".
 
+## A log with no QSOs in a mode doesn't cover that mode (2026-12-15, after 3.0.13)
+
+Found going through the official comparison (D59 to D62, D70 to D74, D77):
+ten FT8 QSOs by KH6HAM and WH6EY with K5CM, WD0BRP, N5KW, VE3RQ, F4BHK and
+K0TC were rejected as not in log, but none of those six logs has a single
+digital QSO, and the two Hawai'i stations often logged the same station
+minutes apart. The official run accepted all ten.
+
+In `HPQAnalyzer.SelectQSOs`, when nothing matches (after `LastChanceMatch`
+and the bad call list) and none of the other station's logs has a QSO in
+this QSO's mode, the QSO is judged as if the station sent no log
+(`NoMatchingLog`) and counts, instead of not in log. The user chose this and
+put it to the manager as question 5.
+
+2026 HQP against the previous build: exactly those ten QSOs count (KH6HAM
+33801 to 34485, WH6EY 150912 to 152640). CW Open is unchanged.
+
 ## A contact logged again within three minutes is a correction (2026-12-15, after 3.0.13)
 
 Found going through the official comparison (D51). KH6TU logged
@@ -1848,6 +1865,15 @@ such a log is split by hand.
    matches and neither log has a closer QSO with the other station, or does
    the 10-minute rule stand?
 
+   A second case (D56 of the official comparison): AH7RF logged
+   `QSO: 14044 CW 2026-08-23 0024 AH7RF 599 KOH WA6OUD 599 CA` and WA6OUD
+   logged `QSO: 14000 CW 2026-08-23 0323 WA6OUD 599 CA AH7RF 599 KOH`, the
+   same minute give or take one but three hours apart, and neither log has
+   another QSO with the other. WA6OUD's six-QSO log looks typed in by hand,
+   so this is more likely a mistyped hour than a clock. The official run
+   accepted AH7RF's side and rejected WA6OUD's; the app rejects both. Does
+   the same answer cover a single QSO a whole number of hours off?
+
 ### Question for the HQP manager: a location that changes partway through (2026-12-15, not sent yet)
 
 4. **Should a location that two stations logged early, before a station
@@ -1866,6 +1892,21 @@ such a log is split by hand.
    logged, when those QSOs all come before (or after) the QSOs logging the
    other location, as a station that changed what it sent? Or is a station
    without a log held to the location most stations logged?
+
+### Question for the HQP manager: a log with no QSOs in a mode (2026-12-15, not sent yet)
+
+5. **Should a QSO count when the other station's log has no QSOs at all in
+   that mode?** Six stations sent logs with no digital QSOs, but Hawai'i
+   stations logged them on FT8, often two of them minutes apart on 15m:
+   K5CM (KH6HAM 1732, WH6EY 1743), WD0BRP (1734, 1737), N5KW (1738, 1745),
+   VE3RQ (1752, 1754), plus F4BHK and K0TC with WH6EY. They most likely made
+   the FT8 QSOs and left them out of their logs (WSJT-X QSOs that never
+   reached the logger they made the Cabrillo file from, for example). The
+   official 2026 run accepted all ten. The app used to reject them as not in
+   log; it now treats a log with no QSO in a mode as not covering that mode,
+   so the QSO is judged as if that station sent no log, and counts (KH6HAM
+   33801 to 34485, WH6EY 150912 to 152640). Is that right, or should a
+   station that sent a log be held to it, whatever it leaves out?
 
 ### Grids to states through QRZ.com (2026-12-09)
 
