@@ -1830,6 +1830,25 @@ such a log is split by hand.
    matches and neither log has a closer QSO with the other station, or does
    the 10-minute rule stand?
 
+### Question for the HQP manager: a location that changes partway through (2026-12-15, not sent yet)
+
+4. **Should a location that two stations logged early, before a station
+   apparently switched, get the benefit of the doubt?** AH6WP sent no log.
+   In time order the other logs have it as: KY7M HIL (08-23 0243, 20m PH),
+   three FT8 QSOs as HI, KY7M HIL (2339, 20m CW), K6GHA HIL (2356, 14047 CW),
+   then from AA6MU at 2359 on, 14 KON on 20m CW (with WHN, KOH and VOL once
+   each, and two HI). Every HIL comes before the first KON, from two
+   different stations, and nobody logged HIL after it, which looks as if
+   AH6WP sent HIL at first and then KON; both are Big Island districts. The
+   Hawaii call list has AH6WP in KON. The official 2026 run accepted the
+   three HIL QSOs; the app rejects them (HIL --> KON), because it treats a
+   station as being in one location all weekend: one KON nearby isn't enough
+   to decide, so the whole contest votes and KON wins. It costs K6GHA one QSO
+   and KY7M two. Should the app accept a location that two or more stations
+   logged, when those QSOs all come before (or after) the QSOs logging the
+   other location, as a station that changed what it sent? Or is a station
+   without a log held to the location most stations logged?
+
 ### Grids to states through QRZ.com (2026-12-09)
 
 A grid sent in an HQP exchange (when the mode can't send a state, FT8 for

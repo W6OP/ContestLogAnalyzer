@@ -442,8 +442,8 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Other side:** (no log from W1QW/KH6)
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1QW/KH6 --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right: it's a busted call. The QSO did happen. AD6E's MAU check log has AC7RX at 2021 on 21048, and 30 other stations logged W1AW/KH6 MAU on 21048 between 2012 and 2031. But AC7RX copied W1QW, not W1AW. That isn't one of W1AW's good forms (group C note), and W1QW/KH6 --> W1AW/KH6 is on the manager's own bad call list. AC7RX's other W1AW/KH6 QSO (20m PH at 0520, LHN) is logged correctly.
+- **Status:** Settled
 
 ### D37. AH6K with W1AW/7, 15m PH 2026-08-22 2344
 
@@ -452,7 +452,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station, on 21297).
-- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
 
 ### D38. K6FA with W1AW/KH7, 40m CW 2026-08-23 0556
 
@@ -461,7 +461,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/KH7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/KH7 is read as W1AW/KH6).
-- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
 
 ### D39. NO5Z with W6AW/KH6, 15m CW 2026-08-22 2059
 
@@ -469,8 +469,8 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Other side:** (no log from W6AW/KH6)
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W6AW/KH6 --> W1AW/KH6
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right: it's a busted call, the same case as D36. The QSO did happen. AD6E's MAU check log has NO5Z at 2059 on 21048, and the 11 other W1AW QSOs on 15m within ten minutes are all MAU. But NO5Z copied W6AW, not W1AW. That isn't one of W1AW's good forms (group C note), and W6AW/KH6 --> W1AW/KH6 is on the manager's own bad call list. This is NO5Z's only QSO with W1AW.
+- **Status:** Settled
 
 ### D40. W5RAW with W1AW, 15m PH 2026-08-22 2225
 
@@ -479,7 +479,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (plain W1AW logged LHN at 2225 in the LHN run on 21307).
-- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
 
 ### D41. WH6EY with W1AW/7, 10m DG 2026-08-23 2317
 
@@ -488,7 +488,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station; this one was on 10m FT8).
-- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
 
 ### D42. WH6FBP with W1AW/7, 15m PH 2026-08-22 2105
 
@@ -497,7 +497,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station, on 21297).
-- **Status:** Fixed (after 3.0.13, not committed yet): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
 
 ## D. Locations checked against the other station's log or the call's other QSOs (12)
 
@@ -509,8 +509,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** `QSO: 14000 DG 2026-08-24 0124 AH6HY 599 PRL AA7V 599 AZ` [-1 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - HON --> PRL
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. PRL (Pearl City, O'ahu) is a Hawai'i district, and AH6HY sent PRL in all 86 of its QSOs, this one included, so what AA7V logged (HON) is wrong. The official run went the other way for this QSO and rejected AH6HY's side instead (D44). But for the same kind of mismatch two minutes later, K2AL's HON at 0205 against AH6HY's PRL at 0204, it rejected K2AL's side, as this app does. So the official run was inconsistent here; this app always takes the station's own log for the location it sent. Many stations logged AH6HY wrong: 17 logged HI and 4 logged HON, and both runs reject those.
+- **Status:** Settled
 
 ### D44. AH6HY with AA7V, 20m DG 2026-08-24 0124
 
@@ -518,8 +518,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** `QSO: 14074 DG 2026-08-24 0125 AA7V 599 AZ AH6HY 599 HON` [+1 min]
 - **Official:** rejected. The entity is incorrect - PRL --> HON
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** This is the other side of D43. AH6HY logged what it sent (PRL) and AA7V copied it wrong, so AH6HY keeps the QSO and AA7V loses it. The official run rejected AH6HY's side here, but not in the same case with K2AL at 0204 (see D43).
+- **Status:** Settled
 
 ### D45. AH7RF with AJ2Y, 20m CW 2026-08-24 0248
 
@@ -527,8 +527,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** (no log from AJ2Y)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - OH --> GA
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. AJ2Y sent no log, and nobody else worked AJ2Y on the same band within ten minutes, so the whole contest votes. Three different stations logged GA: KH6TU (08-22 2206, 10m), WH7T (08-22 2255, 15m) and WH6R (08-24 0254, 15m, six minutes after this QSO). Only AH7RF logged OH, in both of its AJ2Y QSOs (this one and D47), so it is one station against three. AH7RF most likely put the same wrong state in both, perhaps from a call history or lookup. The official run accepted both without a check.
+- **Status:** Settled
 
 ### D46. AH7RF with KN6BAZ/KH6, 20m CW 2026-08-22 2212
 
@@ -536,8 +536,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** `QSO: 14046 CW 2026-08-22 2213 KN6BAZ/KH6 599 KOH AH7RF 599 KOH` [+1 min]
 - **Official:** rejected. The entity is incorrect - KOH --> CA
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. KN6BAZ/KH6 sent a log (CALLSIGN: KN6BAZ/KH6, LOCATION: KOH), and it has this QSO a minute later with KOH sent, so AH7RF logged the location correctly. The official run seems to have judged KN6BAZ by its home call (CA) and not matched the /KH6 log, but it contradicts itself: it scored KN6BAZ's own log as KOH, a golden log with this QSO in it. KN6BAZ/KH6's other QSO, with JA6GCE, was logged HIL, and both runs reject it.
+- **Status:** Settled
 
 ### D47. AH7RF with AJ2Y, 15m CW 2026-08-24 0229
 
@@ -545,8 +545,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** (no log from AJ2Y)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - OH --> GA
-- **Why:** 
-- **Status:** Open
+- **Why:** The same as D45, AH7RF's other QSO with AJ2Y, 19 minutes earlier: three stations logged AJ2Y as GA, and only AH7RF logged OH.
+- **Status:** Settled
 
 ### D48. K6GHA with AH6WP, 20m CW 2026-08-23 2356
 
@@ -554,8 +554,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** (no log from AH6WP)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - HIL --> KON
-- **Why:** 
-- **Status:** Open
+- **Why:** The logs show a time pattern that the app doesn't account for. AH6WP sent no log. Every HIL logged for it comes before the first KON, from two different stations (KY7M at 08-23 0243 PH and 2339 CW, K6GHA at 2356 CW), and from AA6MU at 2359 on, 14 stations logged KON on 20m CW and none logged HIL. That looks as if AH6WP sent HIL at first and then switched to KON (both Big Island districts). The app treats a station as being in one location all weekend: only one QSO falls within ten minutes of this one (AA6MU's KON at 2359), which isn't enough to decide, so the whole contest votes, KON wins, and the Hawaii call list also says KON. The official run accepted the three HIL QSOs (this one, D53 and D54).
+- **Status:** Manager (ContestNotes, "Question for the HQP manager: a location that changes partway through")
 
 ### D49. KH6HAM with KN6VTC, 15m DG 2026-08-22 2341
 
@@ -563,8 +563,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** `QSO: 21000 DG 2026-08-22 2341 KN6VTC 599 WA KH6HAM 599 MAU` [+0 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - CA --> WA
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right, the same kind of case as D43. KN6VTC sent a log: LOCATION: WA, and WA sent in all 13 of its QSOs, this one included, so KH6HAM's CA is wrong. KN6VTC's mailing address is in California (Kensington), which is probably where the CA came from: the three stations that logged CA (KH6HAM and WH6EY on FT8, WH6FBP on phone) most likely filled it in from a call lookup, while the three phone stations that copied the exchange (KH6TU, NH6Y, WD6T/KH6) all logged WA. The official run took KH6HAM's side, kept this QSO, and rejected KN6VTC's (D52); this app takes the station's own log. Both runs reject WH6EY's and WH6FBP's CA.
+- **Status:** Settled
 
 ### D50. KH6TU with KL2A, 20m CW 2026-08-23 0257
 
@@ -590,8 +590,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** `QSO: 21075 DG 2026-08-22 2341 KH6HAM 599 MAU KN6VTC 599 CA` [+0 min]
 - **Official:** rejected. The entity is incorrect - WA --> CA
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** The other side of D49. KN6VTC logged what it sent (WA), and three phone stations copied WA from it, so KN6VTC keeps the QSO and KH6HAM, which logged CA, loses it.
+- **Status:** Settled
 
 ### D53. KY7M with AH6WP, 20m CW 2026-08-23 2339
 
@@ -599,8 +599,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** (no log from AH6WP)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - HIL --> KON
-- **Why:** 
-- **Status:** Open
+- **Why:** The same case as D48: one of the three HIL QSOs with AH6WP that all come before anyone logged KON.
+- **Status:** Manager (see D48)
 
 ### D54. KY7M with AH6WP, 20m PH 2026-08-23 0243
 
@@ -608,8 +608,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** (no log from AH6WP)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - HIL --> KON
-- **Why:** 
-- **Status:** Open
+- **Why:** The same case as D48: one of the three HIL QSOs with AH6WP that all come before anyone logged KON.
+- **Status:** Manager (see D48)
 
 ## E. Not in the other station's log (23)
 
