@@ -1,17 +1,41 @@
-# HQP 2026: this app compared with the official run
+# HQP 2026: Contest Log Analyzer 3.x compared with the official run
 
-Started 2026-12-15. A working document: each QSO that one run accepted and
-the other rejected is listed once, and we go through them one at a time. For
-each, either the app is fixed, or, where the app is more accurate than the
-official run, the reason is written down under **Why** and the status set to
-**Settled**.
+Completed 2026-12-15. Each QSO that one run accepted and the other rejected
+is listed once, with the reason. Where Contest Log Analyzer 3.x was wrong it
+was fixed (3.0.14); where it is more accurate than the official run, the
+reason is given under **Why** and the status is **Settled**; a few wait for
+the contest manager's decision.
+
+## Results
+
+- **81 QSOs** differ (80 found at first, and one that a fix during the review
+  changed).
+- **57 Settled:** Version 3.x is correct, for the reason under Why. Most are
+  QSOs the official run accepted without finding them in the other station's
+  log, or a location it took from the wrong side.
+- **17 Fixed in 3.0.14:** Version 3.x was changed:
+  - when nothing nearby decides an unchecked location, only QSOs in the same
+    mode vote (D22, D81);
+  - W1AW, W1AW/7, W1AW/KH7 and W1AW/KH6 are all good calls, per the contest
+    manager, and KH7 covers all of Hawai'i (D37, D38, D40 to D42);
+  - a contact logged again within three minutes with a different location
+    or call is the correction, and the later entry is scored (D51);
+  - a QSO in a mode the other station's log doesn't contain at all is
+    judged as if that station sent no log (D59 to D62, D70 to D74, D77).
+- **7 waiting for the contest manager**, in four questions:
+  - W1AW/KH6 logs, and the benefit of the doubt for a station on the air from
+    two districts (D33);
+  - a location that changes partway through the contest (D48, D53, D54);
+  - a clock or a typed hour a whole number of hours off (D56, D65, D66);
+  - whether the last fix above is right (it is also asked for D59 to D62,
+    D70 to D74 and D77, which are counted as Fixed).
 
 ## What is compared
 
 - **Official run:** the run sent by the contest manager, made 2026-09-10 with
   the 2.x program: `Documents\Originals\HQP_2026\HQP_2026` (Report, Score and
   Working folders). Its scores are the published 2026 results.
-- **This app:** 3.0.13, run 2026-12-14 at 16:28 on the same 218 logs:
+- **Version 3.x:** 3.0.13, run 2026-12-14 at 16:28 on the same 218 logs:
   `Documents\HQP_2026`.
 - **How:** every rejected QSO in each log's report (`Report\*.rpt`) in both
   runs, compared line for line. A dupe counts as rejected only on its
@@ -20,11 +44,11 @@ official run, the reason is written down under **Why** and the status set to
   other station's); only the first is the reject.
 - **Check:** for every log, the change in rejected QSOs found this way equals
   the change in valid QSOs in the two score files, so the list below is
-  complete: **80 QSOs**, 28 rejected by the official run and accepted by this
-  app, 52 accepted by the official run and rejected by this app. Entries
+  complete: **80 QSOs**, 28 rejected by the official run and accepted by
+  3.0.13, 52 accepted by the official run and rejected by 3.0.13. Entries
   from D81 on are QSOs that a fix made during this review changed.
 - **Not differences:** the official run wrote both WD6T logs to `WD6T.rpt`,
-  so only the WD6T/KH6 (MAU) report survives there; this app writes
+  so only the WD6T/KH6 (MAU) report survives there; 3.0.13 writes
   `WD6T-KH6.rpt` and `WD6T.rpt`. The WD6T/KH6 reports are compared with each
   other. The WD6T (CA) log has the same score in both runs (264).
 - **Other side:** the nearest QSO with the two calls the other way round, on
@@ -35,7 +59,7 @@ official run, the reason is written down under **Why** and the status set to
 ## Note 1: the extra Hawai'i multiplier is no longer applied
 
 The official run gave each Hawai'i station one extra multiplier for Hawai'i
-itself. The manager dropped it for 2027 (2026-12-08), and this app no longer
+itself. The manager dropped it for 2027 (2026-12-08), and Version 3.x no longer
 applies it, so these 11 Hawai'i logs have one multiplier fewer than the
 official results, whatever else differs: AH6HY, AH6K, KH6HAM, KH6KB, KH6ML,
 KH6TU, KN6BAZ, WH6EY, WH6FBP, WH6R, WH7T. For KH6KB, KN6BAZ, WH6R and WH7T
@@ -55,15 +79,14 @@ table is at the end.
 - **Other side:** see "What is compared".
 - **Official / 3.0.13:** accepted, or rejected with the reason its report
   gives.
-- **Why:** filled in as we go: which run is right and why, or what was
-  changed in the app.
-- **Status:** Open, Settled (Version 3.x is correct, reason under Why), Fixed (the
-  app was changed; give the commit), or Manager (waiting for the contest
-  manager).
+- **Why:** which run is right and why, or what was changed in Version 3.x.
+- **Status:** Settled (Version 3.x is correct, reason under Why), Fixed
+  (Version 3.x was changed in 3.0.14; the commit is given), or Manager
+  (waiting for the contest manager).
 
 ## A. W1AW/KH6 phone QSOs the official run rejected as dupes (20)
 
-First reading: the official run treated a second QSO with W1AW/KH6 on the same band and mode as a dupe even when the district differs (the first QSO was with LHN, this one with MAU). Since 2026-12-11 the same call in a different Hawai'i district isn't a dupe (W1AW/KH6 was on the air from LHN and MAU at once), and since 3.0.13 the nearby vote accepts the MAU location.
+Summary: the official run treated a second QSO with W1AW/KH6 on the same band and mode as a dupe even when the district differs (the first QSO was with LHN, this one with MAU). Since 2026-12-11 the same call in a different Hawai'i district isn't a dupe (W1AW/KH6 was on the air from LHN and MAU at once), and since 3.0.13 the nearby vote accepts the MAU location.
 
 ### D1. AA6MU with W1AW/KH6, 20m PH 2026-08-23 1358
 
@@ -284,7 +307,7 @@ First reading: the official run treated a second QSO with W1AW/KH6 on the same b
 
 ## B. W1AW/KH6: which district was worked (15)
 
-First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's MAU check log was sent. D21, D23, D24 and D26 to D30 are QSOs that are in AD6E's log with MAU: the official run rejected AD6E's side ("MAU --> LHN", by the whole-weekend vote); this app rejects the other station's side, which logged LHN. D22, D25 and D31 to D34 aren't in AD6E's log, so the nearby vote decides (see ContestNotes, "The entity vote looks at nearby QSOs first").
+Summary: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's MAU check log was sent. D21, D23, D24 and D26 to D30 are QSOs that are in AD6E's log with MAU: the official run rejected AD6E's side ("MAU --> LHN", by the whole-weekend vote); Version 3.x rejects the other station's side, which logged LHN. D22, D25 and D31 to D34 aren't in AD6E's log, so the nearby vote decides (see ContestNotes, "The entity vote looks at nearby QSOs first").
 
 ### D21. JE1LFX with W1AW/KH6, 20m DG 2026-08-23 0409
 
@@ -302,7 +325,7 @@ First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's 
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
 - **Why:** The official run is right; the app was wrong and is fixed. AD6E's MAU check log doesn't have this QSO (AD6E ran digital only 0346-0420 and 1855-1959 on 08-23), and nobody else worked W1AW/KH6 on 15m between 0600 and 0830, so the nearby vote had nothing and the whole-weekend vote decided: all modes, LHN 232 to MAU 155. But all 18 digital QSOs with W1AW/KH6 in all logs were with MAU (16 logged MAU; the two logged LHN, D21 and D26, are in AD6E's log as MAU), and WH6EY worked a MAU digital operator at 0742 who isn't in AD6E's log either. The LHN operation didn't work digital. Fix: when the nearby vote doesn't decide, only QSOs in the same mode vote (every mode when there are no others in that mode); see ContestNotes, "The fallback entity vote counts the same mode". With it this QSO counts. The fix also rejects one QSO the official run accepted: D81.
-- **Status:** Fixed in 5aacf22 (after 3.0.13)
+- **Status:** Fixed in 5aacf22 (3.0.14)
 
 ### D23. K1GQ with W1AW/KH6, 15m CW 2026-08-22 2006
 
@@ -452,7 +475,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station, on 21297).
-- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (3.0.14): the manager's ruling on W1AW's calls (group C note).
 
 ### D38. K6FA with W1AW/KH7, 40m CW 2026-08-23 0556
 
@@ -461,7 +484,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/KH7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/KH7 is read as W1AW/KH6).
-- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (3.0.14): the manager's ruling on W1AW's calls (group C note).
 
 ### D39. NO5Z with W6AW/KH6, 15m CW 2026-08-22 2059
 
@@ -479,7 +502,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (plain W1AW logged LHN at 2225 in the LHN run on 21307).
-- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (3.0.14): the manager's ruling on W1AW's calls (group C note).
 
 ### D41. WH6EY with W1AW/7, 10m DG 2026-08-23 2317
 
@@ -488,7 +511,7 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station; this one was on 10m FT8).
-- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (3.0.14): the manager's ruling on W1AW's calls (group C note).
 
 ### D42. WH6FBP with W1AW/7, 15m PH 2026-08-22 2105
 
@@ -497,11 +520,11 @@ Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
 - **Official:** accepted.
 - **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
 - **Why:** The official run is right: per the contest manager, this form of W1AW's call is good, not busted (group C note). The app was changed and now accepts it; the location is checked as usual (W1AW/7 QSOs are compared only with each other: W1AW/7 was a separate station, on 21297).
-- **Status:** Fixed in 61058fe (after 3.0.13): the manager's ruling on W1AW's calls (group C note).
+- **Status:** Fixed in 61058fe (3.0.14): the manager's ruling on W1AW's calls (group C note).
 
 ## D. Locations checked against the other station's log or the call's other QSOs (12)
 
-First reading: a location is checked against what the other station sent in its own log when the QSO is in it (D43, D44, D46, D49, D52), otherwise against the call's other QSOs or the call list (AH6WP is KON).
+Summary: a location is checked against what the other station sent in its own log when the QSO is in it (D43, D44, D46, D49, D52); the official run sometimes took the other side instead. Otherwise the call's other QSOs decide (D45, D47, D50). D51 was fixed (a quick re-log is the correction), and D48, D53 and D54 (AH6WP logged as HIL before anyone logged KON) wait for the manager.
 
 ### D43. AA7V with AH6HY, 20m DG 2026-08-24 0125
 
@@ -582,7 +605,7 @@ First reading: a location is checked against what the other station sent in its 
 - **Official:** rejected. The entity is incorrect - IL --> DE
 - **3.0.13:** accepted.
 - **Why:** Neither run had it right. KH6TU logged K9DX as IL at 1948, then a minute later logged `QSO: 21033 CW 2026-08-23 1949 KH6TU 599 MAU K9DX/3 599 DE`. That is a correction: K9DX was signing /3 from Delaware, and the IL was probably filled in from a call history. (WH7T's NE for K9DX at 2016 is most likely DE miscopied; on CW, N and D differ by one dot.) The official run rejected both, this one as IL --> DE and the 1949 QSO as its dupe, so KH6TU lost a QSO it made. 3.0.13 read K9DX/3 as K9DX, kept this first QSO with the wrong location, and rejected the correction as its dupe. Now a contact logged again within three minutes with a different location or form of the call is taken as the correction: the 1949 QSO (DE) is scored and this one is its dupe. KH6TU's score doesn't change. This is the only such pair in the 2026 logs.
-- **Status:** Fixed in ef61c23 (after 3.0.13): the later of the two is scored.
+- **Status:** Fixed in ef61c23 (3.0.14): the later of the two is scored.
 
 ### D52. KN6VTC with KH6HAM, 15m DG 2026-08-22 2341
 
@@ -613,7 +636,7 @@ First reading: a location is checked against what the other station sent in its 
 
 ## E. Not in the other station's log (23)
 
-First reading: a station that sent a log is never taken as a unique call (2026-12-14); its log is searched, and a QSO not in it is rejected. The two QSOs must be within 10 minutes (D64 is 15 minutes apart with a wrong district, D65/D66 61 minutes apart: a manager question, D67/D68 11 and 15 minutes).
+Summary: a station that sent a log is never taken as a unique call; its log is searched, and a QSO not in it is rejected. The official run accepted all of these. The two QSOs must be within 10 minutes (D64, D67 and D68 are 15, 11 and 15 minutes apart; D56, D65 and D66 a whole number of hours apart wait for the manager). A log with no QSO at all in the QSO's mode doesn't cover that mode, so those QSOs count (D59 to D62, D70 to D74, D77, fixed in 3.0.14).
 
 ### D55. AA6MU with KH6TU, 15m CW 2026-08-22 2322
 
@@ -658,7 +681,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. K5CM's log has 11 CW and 2 phone QSOs at all, so it doesn't cover FT8; WH6EY logged K5CM on 15m FT8 too, at 1743 (D72), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if K5CM sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D60. KH6HAM with WD0BRP, 15m DG 2026-08-22 1734
 
@@ -667,7 +690,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. WD0BRP's log has no digital QSO at all, so it doesn't cover FT8; WH6EY logged WD0BRP on 15m FT8 too, at 1737 (D71), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if WD0BRP sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D61. KH6HAM with N5KW, 15m DG 2026-08-22 1738
 
@@ -676,7 +699,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. N5KW's log has no digital QSO at all, so it doesn't cover FT8; WH6EY logged N5KW on 15m FT8 too, at 1745 (D73), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if N5KW sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D62. KH6HAM with VE3RQ, 15m DG 2026-08-22 1752
 
@@ -685,7 +708,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. VE3RQ's log has no digital QSO at all, so it doesn't cover FT8; WH6EY logged VE3RQ on 15m FT8 too, at 1754 (D74), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if VE3RQ sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D63. KH6HAM with JA6GCE, 15m DG 2026-08-23 0256
 
@@ -757,7 +780,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. F4BHK's log has no digital QSO at all, so it doesn't cover FT8. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if F4BHK sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D71. WH6EY with WD0BRP, 15m DG 2026-08-22 1737
 
@@ -766,7 +789,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. WD0BRP's log has no digital QSO at all, so it doesn't cover FT8; KH6HAM logged WD0BRP on 15m FT8 too, at 1734 (D60), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if WD0BRP sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D72. WH6EY with K5CM, 15m DG 2026-08-22 1743
 
@@ -775,7 +798,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. K5CM's log has 11 CW and 2 phone QSOs at all, so it doesn't cover FT8; KH6HAM logged K5CM on 15m FT8 too, at 1732 (D59), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if K5CM sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D73. WH6EY with N5KW, 15m DG 2026-08-22 1745
 
@@ -784,7 +807,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. N5KW's log has no digital QSO at all, so it doesn't cover FT8; KH6HAM logged N5KW on 15m FT8 too, at 1738 (D61), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if N5KW sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D74. WH6EY with VE3RQ, 15m DG 2026-08-22 1754
 
@@ -793,7 +816,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. VE3RQ's log has no digital QSO at all, so it doesn't cover FT8; KH6HAM logged VE3RQ on 15m FT8 too, at 1752 (D62), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if VE3RQ sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D75. WH6EY with KE8FT, 15m DG 2026-08-22 2120
 
@@ -820,11 +843,11 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. K0TC's log has no digital QSO at all, so it doesn't cover FT8. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if K0TC sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (3.0.14), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ## F. Mode and contest period (3)
 
-First reading: D78 is at 0400, after the contest ended at 0359. D79 and D80: logged as CW on a phone frequency, while the other station logged phone at the same minute; the band plan decides the mode.
+Summary: D78 is at 0400, after the contest ended at 0359. D79 and D80 were logged as CW on a phone frequency, while the other station logged phone at the same minute.
 
 ### D78. AH7RF with KZ2V, 40m CW 2026-08-24 0400
 
@@ -854,6 +877,11 @@ First reading: D78 is at 0400, after the contest ended at 0359. D79 and D80: log
 - **Status:** Settled
 
 ## Score differences (noted only)
+
+The table compares the official scores with 3.0.13, the run this review
+started from. The fixes in 3.0.14 change eight scores: JH7UJU 350 to 418,
+K6FA 539 to 572, W5RAW 2 to 8, AH6K 2304 to 2470, WH6FBP 460 to 528,
+KH6HAM 33801 to 34485, WH6EY 150624 to 152640 and IX1CKN 5 to 2.
 
 | Log | Location | Official | 3.0.13 | Change |
 |---|---|---:|---:|---:|

@@ -43,6 +43,7 @@ try {
         'MakeCWOpenLogChecking' = 'CW Open log checking.docx'
         'MakeWhatsNew'          = "What's new in 3.0.docx"
         'MakeProgramFlow'       = 'Program flow.docx'
+        'MakeComparison'        = 'HQP 2026 compared with the official run.docx'
     }
 
     foreach ($name in $documents.Keys) {
@@ -55,7 +56,7 @@ try {
 
         $out = Join-Path $OutFolder $documents[$name]
         Write-Host ($documents[$name] + ': ') -NoNewline
-        & $exe $out
+        if ($name -eq 'MakeComparison') { & $exe $out (Join-Path (Split-Path $PSScriptRoot -Parent) 'HQP 2026 compared with the official run.md') } else { & $exe $out }
         if ($LASTEXITCODE -ne 0) { throw "$name failed." }
     }
 }
