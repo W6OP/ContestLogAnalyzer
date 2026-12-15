@@ -572,8 +572,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** (no log from KL2A)
 - **Official:** accepted.
 - **3.0.13:** rejected. The entity is incorrect - AK --> WA
-- **Why:** 
-- **Status:** Open
+- **Why:** This app is right. KL2A sent no log, and nobody else worked it on 20m CW within ten minutes, so the whole contest votes: WA 4 (AH7RF three times, KH6TU once), AK 2 (this QSO and AD6E's W1AW/KH6 check log at 08-22 2038). The details back WA. KH6TU itself logged KL2A as WA on 15m the day before (08-22 1934). AH7RF logged WA on the same frequency, 14045, 29 minutes before this QSO, so KL2A was most likely on that frequency sending WA. AK is what an Alaska call suggests, so it was most likely filled in from the prefix. The official run accepted it without a check.
+- **Status:** Settled
 
 ### D51. KH6TU with K9DX, 15m CW 2026-08-23 1948
 
@@ -581,8 +581,8 @@ First reading: a location is checked against what the other station sent in its 
 - **Other side:** (no log from K9DX)
 - **Official:** rejected. The entity is incorrect - IL --> DE
 - **3.0.13:** accepted.
-- **Why:** 
-- **Status:** Open
+- **Why:** Neither run had it right. KH6TU logged K9DX as IL at 1948, then a minute later logged `QSO: 21033 CW 2026-08-23 1949 KH6TU 599 MAU K9DX/3 599 DE`. That is a correction: K9DX was signing /3 from Delaware, and the IL was probably filled in from a call history. (WH7T's NE for K9DX at 2016 is most likely DE miscopied; on CW, N and D differ by one dot.) The official run rejected both, this one as IL --> DE and the 1949 QSO as its dupe, so KH6TU lost a QSO it made. 3.0.13 read K9DX/3 as K9DX, kept this first QSO with the wrong location, and rejected the correction as its dupe. Now a contact logged again within three minutes with a different location or form of the call is taken as the correction: the 1949 QSO (DE) is scored and this one is its dupe. KH6TU's score doesn't change. This is the only such pair in the 2026 logs.
+- **Status:** Fixed (after 3.0.13, not committed yet): the later of the two is scored.
 
 ### D52. KN6VTC with KH6HAM, 15m DG 2026-08-22 2341
 

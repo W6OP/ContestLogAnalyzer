@@ -871,6 +871,24 @@ the same frequency when both are real frequencies would be a refinement,
 not needed for 2026. A question for the manager is under "Question for the
 HQP manager: W1AW/KH6 logs and the nearby vote".
 
+## A contact logged again within three minutes is a correction (2026-12-15, after 3.0.13)
+
+Found going through the official comparison (D51). KH6TU logged
+`QSO: 21033 CW 2026-08-23 1948 KH6TU 599 MAU K9DX 599 IL` and a minute later
+`QSO: 21033 CW 2026-08-23 1949 KH6TU 599 MAU K9DX/3 599 DE`: K9DX was signing
+/3 from Delaware, and KH6TU corrected an entry probably filled in from a call
+history. K9DX/3 is read as K9DX, so the two were dupes and the app kept the
+first (IL, wrong); the official run rejected both (IL --> DE, then the dupe).
+
+`HPQAnalyzer.MarkCorrectedQSOs`, run first by `MarkDuplicates`: the same
+contact call on the same band and mode again within `CorrectionMinutes` (3),
+with a different entity or a different call as logged (and not a different
+Hawai'i district, which is a new QSO), makes the later QSO the one scored and
+the earlier one its dupe. Chosen by the user over leaving it as it was.
+
+2026 HQP against the previous build: only KH6TU's pair swaps (no score
+change). It is the only such pair in the 2026 logs. CW Open is unchanged.
+
 ## W1AW's calls are all good (2026-12-15, after 3.0.13)
 
 Ruling from the contest manager, given while going through the comparison

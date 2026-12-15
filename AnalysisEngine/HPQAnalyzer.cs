@@ -544,6 +544,8 @@ namespace W6OP.ContestLogAnalyzer
             List<QSO> matchList;
             //int count = 0;
 
+            MarkCorrectedQSOs(qsoList);
+
             //Console.WriteLine("Dupe list:" + qsoList[0].OperatorCall);
             foreach (QSO qso in qsoList)
             {
@@ -581,6 +583,58 @@ namespace W6OP.ContestLogAnalyzer
             }
             //Console.WriteLine("Number of dupes: " + count.ToString());
             //var a = 1;
+        }
+
+        /// <summary>
+        /// The longest gap, in minutes, between a QSO and the station logging the
+        /// same contact again as a correction.
+        /// </summary>
+        private const int CorrectionMinutes = 3;
+
+        /// <summary>
+        /// A station that logs the same call again on the same band and mode within
+        /// CorrectionMinutes, with a different location or form of the call, has
+        /// corrected its first entry (KH6TU in 2026: K9DX IL at 1948, then K9DX/3
+        /// DE at 1949). The later QSO is the one scored, and the earlier one is its
+        /// dupe (2026-12-15). Run before the other dupes are marked, so the later
+        /// QSO also keeps the set when the call is worked again hours later. A
+        /// different Hawai'i district is a new QSO, not a correction (see
+        /// MarkDuplicates).
+        /// </summary>
+        /// <param name="qsoList">The QSOs of one log.</param>
+        private void MarkCorrectedQSOs(List<QSO> qsoList)
+        {
+            List<QSO> ordered = qsoList
+                .Where(q => q.Status == QSOStatus.ValidQSO)
+                .OrderBy(q => q.QSODateTime)
+                .ToList();
+
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                QSO earlier = ordered[i];
+
+                QSO later = ordered
+                    .Skip(i + 1)
+                    .TakeWhile(q => (q.QSODateTime - earlier.QSODateTime).TotalMinutes <= CorrectionMinutes)
+                    .FirstOrDefault(q =>
+                        q.Band == earlier.Band &&
+                        q.Mode == earlier.Mode &&
+                        q.ContactCall == earlier.ContactCall &&
+                        !InDifferentDistricts(q, earlier) &&
+                        (q.ContactEntity != earlier.ContactEntity ||
+                         !string.Equals(q.ContactCallAsLogged ?? q.ContactCall, earlier.ContactCallAsLogged ?? earlier.ContactCall, StringComparison.OrdinalIgnoreCase)));
+
+                if (later == null)
+                {
+                    continue;
+                }
+
+                later.QSOHasDupes = true;
+                earlier.HasBeenMatched = true;
+                earlier.MatchingQSO = later;
+                earlier.FirstMatchingQSO = later;
+                earlier.IsDuplicateMatch = true;
+            }
         }
 
         /// <summary>
