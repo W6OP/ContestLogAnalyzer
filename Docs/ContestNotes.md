@@ -295,7 +295,7 @@ X-QSOs included:
 
 Code: `PrintManager.PrintCallsAsLogged()` (PrintEngine).
 
-**Renamed (2026-12-15, after 3.0.14).** It was the Pre-analysis report, with
+**Renamed (2026-12-15, 3.0.15).** It was the Pre-analysis report, with
 `Unique_Calls_Entities_.xlsx` / `Unique_Call_Names_<session>.xlsx` and sheets
 "Unique Call Entity Pairs" / "Unique Call Name Pairs" and "Call-Entity Counts"
 / "Call-Name Counts". The name was misleading: it can be made before or after
@@ -1130,9 +1130,15 @@ the screen the main window is on, side by side; one is centered on it.
   JH7UJU 350 to 418, K6FA 539 to 572, W5RAW 2 to 8, AH6K 2304 to 2470,
   WH6FBP 460 to 528, KH6HAM 33801 to 34485, WH6EY 150624 to 152640, IX1CKN
   5 to 2. CW Open Session 3 is unchanged.
+- **3.0.15** (2026-12-15) renames the Pre-analysis report to **Calls as
+  logged** (button, messages, `Calls as logged.xlsx` / `Calls as logged
+  <session>.xlsx`, sheets Every call and location (or name) and Counts; the
+  HQP heading Entity is now Location), because it can be made before or after
+  analysis and reports what was logged. Its content, and every score and
+  report, is the same as 3.0.14.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.14 is the Latest release.** Whether a superseded release is deleted on
+**3.0.15 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -1147,7 +1153,7 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.15 -m "Contest Log Analyzer 3.0.15"`,
+2. Commit, push and tag it (`git tag -a v3.0.16 -m "Contest Log Analyzer 3.0.16"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
@@ -1162,7 +1168,7 @@ To make a release:
    installer still has them, unused. PDFsharp needs only the two
    `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.15 --verify-tag --latest --title "Contest Log Analyzer 3.0.15" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.16 --verify-tag --latest --title "Contest Log Analyzer 3.0.16" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
