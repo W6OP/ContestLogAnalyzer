@@ -57,7 +57,7 @@ table is at the end.
   gives.
 - **Why:** filled in as we go: which run is right and why, or what was
   changed in the app.
-- **Status:** Open, Settled (the app is right, reason under Why), Fixed (the
+- **Status:** Open, Settled (Version 3.x is correct, reason under Why), Fixed (the
   app was changed; give the commit), or Manager (waiting for the contest
   manager).
 
@@ -658,7 +658,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. K5CM's log has 11 CW and 2 phone QSOs at all, so it doesn't cover FT8; WH6EY logged K5CM on 15m FT8 too, at 1743 (D72), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if K5CM sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D60. KH6HAM with WD0BRP, 15m DG 2026-08-22 1734
 
@@ -667,7 +667,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. WD0BRP's log has no digital QSO at all, so it doesn't cover FT8; WH6EY logged WD0BRP on 15m FT8 too, at 1737 (D71), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if WD0BRP sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D61. KH6HAM with N5KW, 15m DG 2026-08-22 1738
 
@@ -676,7 +676,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. N5KW's log has no digital QSO at all, so it doesn't cover FT8; WH6EY logged N5KW on 15m FT8 too, at 1745 (D73), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if N5KW sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D62. KH6HAM with VE3RQ, 15m DG 2026-08-22 1752
 
@@ -685,7 +685,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. VE3RQ's log has no digital QSO at all, so it doesn't cover FT8; WH6EY logged VE3RQ on 15m FT8 too, at 1754 (D74), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if VE3RQ sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D63. KH6HAM with JA6GCE, 15m DG 2026-08-23 0256
 
@@ -693,8 +693,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** (JA6GCE log: no QSO with KH6HAM on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct: the QSO isn't in JA6GCE's log. JA6GCE's log does have digital QSOs (NH6D, KH6ML and WH6EY on FT8), so it covers the mode and the D59 rule doesn't apply. It has nothing between KH6ML at 0143 (FT8) and WH7T at 0556 (CW), and no QSO with KH6HAM at all. On FT8 that usually means a QSO that KH6HAM logged and JA6GCE never finished. The official run accepted it without finding it in JA6GCE's log.
+- **Status:** Settled
 
 ### D64. KH6ML with JF1TEU, 20m PH 2026-08-23 0618
 
@@ -702,8 +702,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** `QSO: 14000 PH 2026-08-23 0633 JF1TEU 599 DX KH6ML 599 WHM` [+15 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct by the rules. It is the same QSO: JF1TEU's whole log is `QSO: 14000 PH 2026-08-23 0633 JF1TEU 599 DX KH6ML 599 WHM`, typed in by hand (the frequency is a band edge, and WHM is a typo for WHN). KH6ML logged JF1TEU at 0618 in a run on 14270, and KH6ML's clock is good (K6GHA logged its KH6ML QSO at 0622, the same minute as KH6ML). But the two logs are 15 minutes apart, and the logs must agree within 10 minutes (kept on 2026-12-09, and kept again for this entry on 2026-12-15). Both runs reject JF1TEU's side for WHM; the official run accepted KH6ML's.
+- **Status:** Settled
 
 ### D65. KH6TU with VE7CV, 15m CW 2026-08-23 1958
 
@@ -711,8 +711,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** `QSO: 21033 CW 2026-08-23 1857 VE7CV 599 BC KH6TU 599 MAU` [-61 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct by the rules: the two logs are 61 minutes apart. But it is the same QSO: same band, frequency, mode, calls and exchanges, and neither log has another QSO with the other station. It looks like one clock was an hour off. This is the case the third manager question was written for. D66 is the other side, and D56 was added to the question as a second case.
+- **Status:** Manager (ContestNotes, "Question for the HQP manager: a clock an hour off")
 
 ### D66. VE7CV with KH6TU, 15m CW 2026-08-23 1857
 
@@ -720,8 +720,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** `QSO: 21033 CW 2026-08-23 1958 KH6TU 599 MAU VE7CV 599 BC` [+61 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** The other side of D65: the same QSO, 61 minutes apart.
+- **Status:** Manager (see D65)
 
 ### D67. WD6T/KH6 with W6JPL, 20m PH 2026-08-24 0354
 
@@ -729,8 +729,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** `QSO: 14000 PH 2026-08-24 0343 W6JPL 599 CA WD6T/KH6 599 MAU` [-11 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct by the rules: the two logs are 11 minutes apart, one more than the 10 allowed (kept for D64). It is almost certainly the same QSO. WD6T/KH6 logged W6JPL at 0354 in a fast run on 14200, and its clock is good (K6ICS's QSOs at 0043 and 0053 match WD6T/KH6's 0042 and 0052). W6JPL's and WA6OUD's logs, from one household in Downey, look typed in by hand (every frequency a band edge), and both put WD6T/KH6 at 0343. WD6T/KH6 has no WA6OUD QSO then, and both runs reject WA6OUD's 0343. The official run accepted WD6T/KH6's side.
+- **Status:** Settled
 
 ### D68. WD6T/KH6 with WA6OUD, 15m PH 2026-08-23 2103
 
@@ -738,8 +738,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** `QSO: 21000 PH 2026-08-23 2118 WA6OUD 599 CA WD6T/KH6 599 MAU` [+15 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct by the rules: the two logs are 15 minutes apart. WD6T/KH6 logged WA6OUD and W6JPL together at 2103 in its run on 21200. W6JPL logged its QSO at 2105, which matches and counts, but WA6OUD logged 2118, most likely because the time was typed in later (WA6OUD's log is hand-entered; see D56 and D67). Same rule as D64 and D67. The official run accepted WD6T/KH6's side and rejected WA6OUD's.
+- **Status:** Settled
 
 ### D69. WD6T/KH6 with KA6BIM, 15m PH 2026-08-23 0016
 
@@ -747,8 +747,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** (KA6BIM log: no QSO with WD6T/KH6 on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct: the QSO isn't in KA6BIM's log. KA6BIM's log (N1MM, 19 QSOs) has no QSO with WD6T/KH6 at all, and nothing between W1AW/KH6 at 2218 and W1AW/KH6 at 0414. WD6T/KH6 logged KA6BIM at 0016 in a fast phone run on 21300, three QSOs a minute. In a run that fast, a busted call or a QSO that wasn't completed is likely. KA6BIM's other QSOs with Hawai'i stations all match. The official run accepted it without finding it in KA6BIM's log.
+- **Status:** Settled
 
 ### D70. WH6EY with F4BHK, 20m DG 2026-08-23 0515
 
@@ -757,7 +757,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. F4BHK's log has no digital QSO at all, so it doesn't cover FT8. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if F4BHK sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D71. WH6EY with WD0BRP, 15m DG 2026-08-22 1737
 
@@ -766,7 +766,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. WD0BRP's log has no digital QSO at all, so it doesn't cover FT8; KH6HAM logged WD0BRP on 15m FT8 too, at 1734 (D60), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if WD0BRP sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D72. WH6EY with K5CM, 15m DG 2026-08-22 1743
 
@@ -775,7 +775,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. K5CM's log has 11 CW and 2 phone QSOs at all, so it doesn't cover FT8; KH6HAM logged K5CM on 15m FT8 too, at 1732 (D59), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if K5CM sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D73. WH6EY with N5KW, 15m DG 2026-08-22 1745
 
@@ -784,7 +784,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. N5KW's log has no digital QSO at all, so it doesn't cover FT8; KH6HAM logged N5KW on 15m FT8 too, at 1738 (D61), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if N5KW sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D74. WH6EY with VE3RQ, 15m DG 2026-08-22 1754
 
@@ -793,7 +793,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. VE3RQ's log has no digital QSO at all, so it doesn't cover FT8; KH6HAM logged VE3RQ on 15m FT8 too, at 1752 (D62), so the station was on FT8 and left those QSOs out of its log. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if VE3RQ sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ### D75. WH6EY with KE8FT, 15m DG 2026-08-22 2120
 
@@ -801,8 +801,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** (KE8FT log: no QSO with WH6EY on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct: the QSO isn't in KE8FT's log. KE8FT's log (23 QSOs, FT8 and phone) has nothing between NH6D at 2033 and KH6TU at 2252. Each station has one 15m FT8 QSO with the other that the other didn't log: WH6EY at 08-22 2120 (this one) and KE8FT at 08-23 1718. They are 20 hours apart, and WH6EY's log around 1718 (W0RH 1716, N5WJS 1719) has no KE8FT, so they aren't one QSO with a wrong date. Most likely each was a QSO only one side finished. Both runs reject KE8FT's 1718, and the official run accepted this one without finding it in KE8FT's log. The other two QSOs between them (20m at 0813 and 40m at 1550 on 08-23) are in both logs and count.
+- **Status:** Settled
 
 ### D76. WH6EY with JA6GCE, 15m DG 2026-08-22 2124
 
@@ -810,8 +810,8 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Other side:** (JA6GCE log: no QSO with WH6EY on 15m within 2 hours)
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct, the same as D63: JA6GCE's log covers FT8 but has no QSO at 2124. It goes from AH7RF at 2115 (CW) to WH6R at 2154 (CW). JA6GCE's other two QSOs with WH6EY (20m at 0710 and 40m at 0926 on 08-23) are in both logs and count. The official run accepted this one without finding it in JA6GCE's log.
+- **Status:** Settled
 
 ### D77. WH6EY with K0TC, 15m DG 2026-08-23 1956
 
@@ -820,7 +820,7 @@ First reading: a station that sent a log is never taken as a unique call (2026-1
 - **Official:** accepted.
 - **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
 - **Why:** The official run is right, pending the manager. K0TC's log has no digital QSO at all, so it doesn't cover FT8. 3.0.13 rejected this as not in log; now a log with no QSO in a mode is treated as not covering that mode, and the QSO is judged as if K0TC sent no log, so it counts. Put to the manager as question 5.
-- **Status:** Fixed (after 3.0.13, not committed yet), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
+- **Status:** Fixed in eb3ef53 (after 3.0.13), and Manager (ContestNotes, "Question for the HQP manager: a log with no QSOs in a mode")
 
 ## F. Mode and contest period (3)
 
@@ -832,8 +832,8 @@ First reading: D78 is at 0400, after the contest ended at 0359. D79 and D80: log
 - **Other side:** (no log from KZ2V)
 - **Official:** accepted.
 - **3.0.13:** rejected. The QSO is outside the contest period
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct: rule 1 ends the contest at 0359 UTC (6 pm Sunday in Hawai'i), and this QSO is logged at 0400. AH7RF's clock is good: of the QSOs other logs share with AH7RF, 168 have the same minute, 27 are a minute earlier in AH7RF's log and 8 a minute later, and its last QSOs match (AD7N 0351, KY7M 0356). So the QSO was made after the end. It is the only 2026 QSO outside the contest period. KZ2V sent no log; its two other QSOs with AH7RF count in both runs. The official run accepted it.
+- **Status:** Settled
 
 ### D79. N6GEO with WD6T/KH6, 15m CW 2026-08-22 2358
 
@@ -841,8 +841,8 @@ First reading: D78 is at 0400, after the contest ended at 0359. D79 and D80: log
 - **Other side:** `QSO: 21300 PH 2026-08-22 2358 WD6T/KH6 599 MAU N6GEO 599 CA` [+0 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The mode does not match - CW --> PH
-- **Why:** 
-- **Status:** Open
+- **Why:** Version 3.x is correct by the rules: the mode is part of the QSO, and N6GEO logged it wrong. N6GEO's log (N1MM) has every QSO as CW, but three are on phone frequencies, in the middle of phone runs: 21307 at 2339 (the W1AW/KH6 LHN run), 21322 at 2340 (NH6Y, D80) and 21270 at 2358 (WD6T/KH6, this one). WD6T/KH6 and NH6Y logged their QSOs as phone at the same minute. So N6GEO most likely worked these stations on phone with the logger still set to CW. The QSO happened, but N6GEO logged the wrong mode, and a wrong mode is treated like a wrong call or location: N6GEO loses the QSO, and the station that logged it correctly (WD6T/KH6) keeps it. The official run accepted N6GEO's side. N6GEO's 2339 QSO, logged as CW in the LHN phone run, is rejected by both runs.
+- **Status:** Settled
 
 ### D80. N6GEO with NH6Y, 15m CW 2026-08-22 2340
 
@@ -850,8 +850,8 @@ First reading: D78 is at 0400, after the contest ended at 0359. D79 and D80: log
 - **Other side:** `QSO: 21322 PH 2026-08-22 2340 NH6Y 599 MAU N6GEO 599 CA` [+0 min]
 - **Official:** accepted.
 - **3.0.13:** rejected. The mode does not match - CW --> PH
-- **Why:** 
-- **Status:** Open
+- **Why:** The same as D79: N6GEO logged a phone QSO on 21322, in NH6Y's phone run, as CW. NH6Y logged it as phone at the same minute and keeps it; N6GEO loses it for the wrong mode. The official run accepted N6GEO's side.
+- **Status:** Settled
 
 ## Score differences (noted only)
 
