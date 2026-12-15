@@ -1,0 +1,907 @@
+# HQP 2026: this app compared with the official run
+
+Started 2026-12-15. A working document: each QSO that one run accepted and
+the other rejected is listed once, and we go through them one at a time. For
+each, either the app is fixed, or, where the app is more accurate than the
+official run, the reason is written down under **Why** and the status set to
+**Settled**.
+
+## What is compared
+
+- **Official run:** the run sent by the contest manager, made 2026-09-10 with
+  the 2.x program: `Documents\Originals\HQP_2026\HQP_2026` (Report, Score and
+  Working folders). Its scores are the published 2026 results.
+- **This app:** 3.0.13, run 2026-12-14 at 16:28 on the same 218 logs:
+  `Documents\HQP_2026`.
+- **How:** every rejected QSO in each log's report (`Report\*.rpt`) in both
+  runs, compared line for line. A dupe counts as rejected only on its
+  "Duplicate match" line; the "First match" line is the QSO that counts. The
+  official report shows two QSO lines for a wrong location (the QSO and the
+  other station's); only the first is the reject.
+- **Check:** for every log, the change in rejected QSOs found this way equals
+  the change in valid QSOs in the two score files, so the list below is
+  complete: **80 QSOs**, 28 rejected by the official run and accepted by this
+  app, 52 accepted by the official run and rejected by this app. Entries
+  from D81 on are QSOs that a fix made during this review changed.
+- **Not differences:** the official run wrote both WD6T logs to `WD6T.rpt`,
+  so only the WD6T/KH6 (MAU) report survives there; this app writes
+  `WD6T-KH6.rpt` and `WD6T.rpt`. The WD6T/KH6 reports are compared with each
+  other. The WD6T (CA) log has the same score in both runs (264).
+- **Other side:** the nearest QSO with the two calls the other way round, on
+  the same band, in the other station's log, with the time difference; or a
+  note that it sent no log or has no such QSO within two hours. W1AW/KH6's
+  only log is AD6E's check log (MAU, digital and CW).
+
+## Note 1: the extra Hawai'i multiplier is no longer applied
+
+The official run gave each Hawai'i station one extra multiplier for Hawai'i
+itself. The manager dropped it for 2027 (2026-12-08), and this app no longer
+applies it, so these 11 Hawai'i logs have one multiplier fewer than the
+official results, whatever else differs: AH6HY, AH6K, KH6HAM, KH6KB, KH6ML,
+KH6TU, KN6BAZ, WH6EY, WH6FBP, WH6R, WH7T. For KH6KB, KN6BAZ, WH6R and WH7T
+it is the only difference.
+
+**Status:** Settled (rule change).
+
+## Note 2: scores
+
+Score differences follow from the notes and the QSOs below and aren't
+examined on their own. 48 of 218 scores differ (16 higher, 32 lower); the
+table is at the end.
+
+## How to read an entry
+
+- **QSO:** the line as the station logged it.
+- **Other side:** see "What is compared".
+- **Official / 3.0.13:** accepted, or rejected with the reason its report
+  gives.
+- **Why:** filled in as we go: which run is right and why, or what was
+  changed in the app.
+- **Status:** Open, Settled (the app is right, reason under Why), Fixed (the
+  app was changed; give the commit), or Manager (waiting for the contest
+  manager).
+
+## A. W1AW/KH6 phone QSOs the official run rejected as dupes (20)
+
+First reading: the official run treated a second QSO with W1AW/KH6 on the same band and mode as a dupe even when the district differs (the first QSO was with LHN, this one with MAU). Since 2026-12-11 the same call in a different Hawai'i district isn't a dupe (W1AW/KH6 was on the air from LHN and MAU at once), and since 3.0.13 the nearby vote accepts the MAU location.
+
+### D1. AA6MU with W1AW/KH6, 20m PH 2026-08-23 1358
+
+- **QSO:** `QSO: 14243 PH 2026-08-23 1358 AA6MU 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 14228 PH 2026-08-23 0538 AA6MU 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with AA6MU on 20m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The two
+  QSOs are eight hours apart, with different W1AW/KH6 operators: LHN on
+  14228 at 0538, MAU on 14243 at 1358. At 14243 that morning, every other
+  station that worked W1AW/KH6 logged MAU: NQ4K 1305, K8SLH 1309, K6GHA
+  1317, K9PW 1332, VE3CWU 1337, N9DEK 1402, W0PI 1406, and KN6VTC and N9PCS
+  at the band edge. AD6E's check log has nothing on 20m then, so this was a
+  MAU phone operator whose log wasn't sent. The same call in a different
+  Hawai'i district isn't a dupe (rule since 2026-12-11), and the nearby vote
+  accepts MAU.
+- **Status:** Settled
+
+### D2. AA7V with W1AW/KH6, 15m PH 2026-08-24 0129
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0129 AA7V 599 AZ W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2224 AA7V 599 AZ W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with AA7V on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO
+  the official run called it a dupe of was with LHN on 21307 at 2224 on
+  08-22, 27 hours earlier. This one is part of a MAU phone run on 21267 on
+  08-24, from 0111 to 0245: 33 stations worked W1AW/KH6 there or at the
+  band edge, and all logged MAU, except W6JPL and WA6OUD with HIL at 0140
+  (D32, D34). Around AA7V's QSO: VE3WG 0118, WB4TDH 0119, K6GHA 0121, AJ4LN
+  0125, N7EPD 0129, VE7CV 0131, W0PI 0131. AD6E's check log has nothing on
+  15m then, so this was the MAU phone operator whose log wasn't sent. The
+  same call in a different Hawai'i district isn't a dupe, and the nearby
+  vote accepts MAU.
+- **Status:** Settled
+
+### D3. AJ4LN with W1AW/KH6, 15m PH 2026-08-24 0125
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0125 AJ4LN 599 VA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-23 0050 AJ4LN 599 VA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with AJ4LN on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 0050 on 08-23. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: WB4TDH 0119, K6GHA 0121, VE9RLW 0121, N6TQ 0124, K6ICS 0125, N0JK 0126, AA7V 0129, N7EPD 0129, WB9HFK 0130, VE7CV 0131, W0PI 0131. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D4. K2AL with W1AW/KH6, 15m PH 2026-08-24 0148
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0148 K2AL 599 NJ W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2353 K2AL 599 NJ W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with K2AL on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2353 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: K2YG 0142, N6RO 0147, W6ECK 0147. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D5. K2YG with W1AW/KH6, 15m PH 2026-08-24 0142
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0142 K2YG 599 NJ W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2346 K2YG 599 NJ W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with K2YG on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2346 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: W6JPL 0140 (HIL), WA6OUD 0140 (HIL), N6RO 0147, W6ECK 0147, K2AL 0148. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D6. K6GHA with W1AW/KH6, 20m PH 2026-08-23 1317
+
+- **QSO:** `QSO: 14243 PH 2026-08-23 1317 K6GHA 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 14228 PH 2026-08-23 0520 K6GHA 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with K6GHA on 20m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 14228 at 0520 on 08-23. This one is in the MAU phone run on 14243 on the morning of 08-23 described in D1 (1305 to 1406, everyone logged MAU; AD6E's check log has nothing on 20m then). Nearest: NQ4K 1305, K8SLH 1309, KN6VTC 1309 (band edge), K9PW 1332, all MAU. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D7. K6GHA with W1AW/KH6, 15m PH 2026-08-24 0121
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0121 K6GHA 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2222 K6GHA 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with K6GHA on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2222 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: N6MU 0117, VE3WG 0118, WB4TDH 0119, VE9RLW 0121, N6TQ 0124, AJ4LN 0125, K6ICS 0125, N0JK 0126. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D8. K6ICS with W1AW/KH6, 15m PH 2026-08-24 0125
+
+- **QSO:** `QSO: 21000 PH 2026-08-24 0125 K6ICS 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21000 PH 2026-08-22 2327 K6ICS 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with K6ICS on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21000 at 2327 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: WB4TDH 0119, K6GHA 0121, VE9RLW 0121, N6TQ 0124, AJ4LN 0125, N0JK 0126, AA7V 0129, N7EPD 0129, WB9HFK 0130, VE7CV 0131, W0PI 0131. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D9. KJ6MBW with W1AW/KH6, 15m PH 2026-08-24 0223
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0223 KJ6MBW 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-23 0008 KJ6MBW 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with KJ6MBW on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 0008 on 08-23. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: K9PW 0217, KC7H 0224, W9QL 0225, KI0I 0226, NV4T 0226. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D10. KY7M with W1AW/KH6, 15m PH 2026-08-24 0214
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0214 KY7M 599 AZ W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2202 KY7M 599 AZ W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with KY7M on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2202 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: N1SOH 0210, VA6RCN 0213, WA9LEY 0215, WA4LDU 0216, K9PW 0217. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D11. N6MU with W1AW/KH6, 15m PH 2026-08-24 0117
+
+- **QSO:** `QSO: 21000 PH 2026-08-24 0117 N6MU 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21000 PH 2026-08-22 2209 N6MU 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with N6MU on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21000 at 2209 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: WA5LFD 0111, VE3WG 0118, WB4TDH 0119, K6GHA 0121, VE9RLW 0121. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D12. N6RO with W1AW/KH6, 15m PH 2026-08-24 0147
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0147 N6RO 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2334 N6RO 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with N6RO on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2334 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: K2YG 0142, W6ECK 0147, K2AL 0148. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D13. N6TQ with W1AW/KH6, 15m PH 2026-08-24 0124
+
+- **QSO:** `QSO: 21000 PH 2026-08-24 0124 N6TQ 599 CA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21000 PH 2026-08-22 2341 N6TQ 599 CA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with N6TQ on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21000 at 2341 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: VE3WG 0118, WB4TDH 0119, K6GHA 0121, VE9RLW 0121, AJ4LN 0125, K6ICS 0125, N0JK 0126, AA7V 0129, N7EPD 0129, WB9HFK 0130. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D14. N7EPD with W1AW/KH6, 15m PH 2026-08-24 0129
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0129 N7EPD 599 WA W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2233 N7EPD 599 WA W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with N7EPD on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2233 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: N6TQ 0124, AJ4LN 0125, K6ICS 0125, N0JK 0126, AA7V 0129, WB9HFK 0130, VE7CV 0131, W0PI 0131. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D15. NV4T with W1AW/KH6, 15m PH 2026-08-24 0226
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0226 NV4T 599 SC W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2218 NV4T 599 SC W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with NV4T on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2218 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: KJ6MBW 0223, KC7H 0224, W9QL 0225, KI0I 0226. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D16. W0PI with W1AW/KH6, 15m PH 2026-08-24 0131
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0131 W0PI 599 MN W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2349 W0PI 599 MN W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with W0PI on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 2349 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: AJ4LN 0125, K6ICS 0125, N0JK 0126, AA7V 0129, N7EPD 0129, WB9HFK 0130, VE7CV 0131. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D17. W9QL with W1AW/KH6, 15m PH 2026-08-24 0225
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0225 W9QL 599 IL W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-22 2317 W9QL 599 IL W1AW/KH6 599 HON`
+- **Other side:** (W1AW-KH6 log: no QSO with W9QL on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with HON on 21307 at 2317 on 08-22. That QSO was logged as HON, which both runs reject as a wrong district, so it doesn't count either way. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: KJ6MBW 0223, KC7H 0224, KI0I 0226, NV4T 0226. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D18. WA2JQK with W1AW/KH6, 15m PH 2026-08-23 0016
+
+- **QSO:** `QSO: 21000 PH 2026-08-23 0016 WA2JQK 599 NY W1AW/KH6 599 LHN`
+- **Official: a dupe of:** `QSO: 21000 PH 2026-08-22 1913 WA2JQK 599 NY W1AW/KH6 599 MAU`
+- **Other side:** (W1AW-KH6 log: no QSO with WA2JQK on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right to accept it. It's the reverse of the others: the official run counted WA2JQK's MAU QSO at 1913 on 08-22 and rejected this LHN QSO as its dupe; this app does the opposite. This QSO, logged at the 21000 band edge at 0016 on 08-23, falls in an LHN phone run on 21307 from 2351 to 0031 where everyone logged LHN: VE3RGO 2351, K2AL 2353, JH7UJU 2358, K5CM and N5KW 0002, KJ6MBW 0008, KE8FT 0018, WA4LDU 0021, JE1LFX 0025, AA1AO 0031. A different district isn't a dupe, so it counts on its own. Whether the 1913 MAU QSO counts is D33.
+- **Status:** Settled
+
+### D19. WA4LDU with W1AW/KH6, 15m PH 2026-08-24 0216
+
+- **QSO:** `QSO: 21267 PH 2026-08-24 0216 WA4LDU 599 SC W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21307 PH 2026-08-23 0021 WA4LDU 599 SC W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with WA4LDU on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21307 at 0021 on 08-23. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: N1SOH 0210, VA6RCN 0213, KY7M 0214, WA9LEY 0215, K9PW 0217. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+### D20. WA5LFD with W1AW/KH6, 15m PH 2026-08-24 0111
+
+- **QSO:** `QSO: 21000 PH 2026-08-24 0111 WA5LFD 599 TX W1AW/KH6 599 MAU`
+- **Official: a dupe of:** `QSO: 21000 PH 2026-08-22 2226 WA5LFD 599 TX W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with WA5LFD on 15m within 2 hours)
+- **Official:** rejected as a dupe.
+- **3.0.13:** accepted.
+- **Why:** This app is right: it's a different station, not a dupe. The QSO the official run called it a dupe of was with LHN on 21000 at 2226 on 08-22. This one is in the same MAU phone run on 21267 on 08-24 as D2 (0111 to 0245, all MAU but W6JPL and WA6OUD; AD6E's check log has nothing on 15m then). Within six minutes: N6MU 0117. The same call in a different Hawai'i district isn't a dupe, and the nearby vote accepts MAU.
+- **Status:** Settled
+
+## B. W1AW/KH6: which district was worked (15)
+
+First reading: W1AW/KH6 was on the air from LHN and MAU at once and only AD6E's MAU check log was sent. D21, D23, D24 and D26 to D30 are QSOs that are in AD6E's log with MAU: the official run rejected AD6E's side ("MAU --> LHN", by the whole-weekend vote); this app rejects the other station's side, which logged LHN. D22, D25 and D31 to D34 aren't in AD6E's log, so the nearby vote decides (see ContestNotes, "The entity vote looks at nearby QSOs first").
+
+### D21. JE1LFX with W1AW/KH6, 20m DG 2026-08-23 0409
+
+- **QSO:** `QSO: 14074 DG 2026-08-23 0409 JE1LFX 599 DX W1AW/KH6 599 LHN`
+- **Other side:** `QSO: 14074 DG 2026-08-23 0409 W1AW/KH6 599 MAU JE1LFX 599 DX` [+0 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - LHN --> MAU
+- **Why:** This app is right: JE1LFX worked the MAU station and logged the wrong district. AD6E's MAU check log has this QSO at the same minute on 14074 and shows it sent MAU. AD6E was running FT8 on 14080 and 14074 from 0346 to 0420 (about 50 QSOs), and every other station that logged W1AW/KH6 on 20m digital then logged MAU: KJ6MBW 0346, VE2GT 0356, WH6EY 0409, K6GHA 0409, N6RO 0410. JE1LFX had worked the LHN station four times before (CW and phone), which likely explains the LHN. Only 2 of the 18 digital QSOs with W1AW/KH6 in all logs say LHN. The other station's own log decides, so "LHN --> MAU" is right; the official run instead rejected AD6E's side (D27) by the whole-weekend vote.
+- **Status:** Settled
+
+### D22. JH7UJU with W1AW/KH6, 15m DG 2026-08-23 0714
+
+- **QSO:** `QSO: 21075 DG 2026-08-23 0714 JH7UJU 599 DX W1AW/KH6 599 MAU`
+- **Other side:** (W1AW-KH6 log: no QSO with JH7UJU on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
+- **Why:** The official run is right; the app was wrong and is fixed. AD6E's MAU check log doesn't have this QSO (AD6E ran digital only 0346-0420 and 1855-1959 on 08-23), and nobody else worked W1AW/KH6 on 15m between 0600 and 0830, so the nearby vote had nothing and the whole-weekend vote decided: all modes, LHN 232 to MAU 155. But all 18 digital QSOs with W1AW/KH6 in all logs were with MAU (16 logged MAU; the two logged LHN, D21 and D26, are in AD6E's log as MAU), and WH6EY worked a MAU digital operator at 0742 who isn't in AD6E's log either. The LHN operation didn't work digital. Fix: when the nearby vote doesn't decide, only QSOs in the same mode vote (every mode when there are no others in that mode); see ContestNotes, "The fallback entity vote counts the same mode". With it this QSO counts. The fix also rejects one QSO the official run accepted: D81.
+- **Status:** Fixed (after 3.0.13, not committed yet)
+
+### D23. K1GQ with W1AW/KH6, 15m CW 2026-08-22 2006
+
+- **QSO:** `QSO: 21048 CW 2026-08-22 2006 K1GQ 599 NH W1AW/KH6 599 LHN`
+- **Other side:** `QSO: 21048 CW 2026-08-22 2006 W1AW/KH6 599 MAU K1GQ 599 NH` [+0 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - LHN --> MAU
+- **Why:** 
+- **Status:** Open
+
+### D24. K6ICS with W1AW/KH6, 15m CW 2026-08-22 2047
+
+- **QSO:** `QSO: 21000 CW 2026-08-22 2047 K6ICS 599 CA W1AW/KH6 599 LHN`
+- **Other side:** `QSO: 21048 CW 2026-08-22 2048 W1AW/KH6 599 MAU K6ICS 599 CA` [+1 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - LHN --> MAU
+- **Why:** 
+- **Status:** Open
+
+### D25. K6ICS with W1AW/KH6, 10m CW 2026-08-22 2156
+
+- **QSO:** `QSO: 28000 CW 2026-08-22 2156 K6ICS 599 CA W1AW/KH6 599 MAU`
+- **Other side:** (W1AW-KH6 log: no QSO with K6ICS on 10m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
+- **Why:** 
+- **Status:** Open
+
+### D26. KE8FT with W1AW/KH6, 15m DG 2026-08-23 1904
+
+- **QSO:** `QSO: 21075 DG 2026-08-23 1904 KE8FT 599 CA W1AW/KH6 599 LHN`
+- **Other side:** `QSO: 21074 DG 2026-08-23 1903 W1AW/KH6 599 MAU KE8FT 599 CA` [-1 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - LHN --> MAU
+- **Why:** 
+- **Status:** Open
+
+### D27. W1AW/KH6 (AD6E's check log) with JE1LFX, 20m DG 2026-08-23 0409
+
+- **QSO:** `QSO: 14074 DG 2026-08-23 0409 W1AW/KH6 599 MAU JE1LFX 599 DX`
+- **Other side:** `QSO: 14074 DG 2026-08-23 0409 JE1LFX 599 DX W1AW/KH6 599 LHN` [+0 min]
+- **Official:** rejected. The entity is incorrect - MAU --> LHN
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D28. W1AW/KH6 (AD6E's check log) with K1GQ, 15m CW 2026-08-22 2006
+
+- **QSO:** `QSO: 21048 CW 2026-08-22 2006 W1AW/KH6 599 MAU K1GQ 599 NH`
+- **Other side:** `QSO: 21048 CW 2026-08-22 2006 K1GQ 599 NH W1AW/KH6 599 LHN` [+0 min]
+- **Official:** rejected. The entity is incorrect - MAU --> LHN
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D29. W1AW/KH6 (AD6E's check log) with K6ICS, 15m CW 2026-08-22 2048
+
+- **QSO:** `QSO: 21048 CW 2026-08-22 2048 W1AW/KH6 599 MAU K6ICS 599 CA`
+- **Other side:** `QSO: 21000 CW 2026-08-22 2047 K6ICS 599 CA W1AW/KH6 599 LHN` [-1 min]
+- **Official:** rejected. The entity is incorrect - MAU --> LHN
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D30. W1AW/KH6 (AD6E's check log) with KE8FT, 15m DG 2026-08-23 1903
+
+- **QSO:** `QSO: 21074 DG 2026-08-23 1903 W1AW/KH6 599 MAU KE8FT 599 CA`
+- **Other side:** `QSO: 21075 DG 2026-08-23 1904 KE8FT 599 CA W1AW/KH6 599 LHN` [+1 min]
+- **Official:** rejected. The entity is incorrect - MAU --> LHN
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D31. W3KZX with W1AW/KH6, 15m PH 2026-08-22 2342
+
+- **QSO:** `QSO: 21307 PH 2026-08-22 2342 W3KZX 599 MD W1AW/KH6 599 MAU`
+- **Other side:** (W1AW-KH6 log: no QSO with W3KZX on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
+- **Why:** 
+- **Status:** Open
+
+### D32. W6JPL with W1AW/KH6, 15m PH 2026-08-24 0140
+
+- **QSO:** `QSO: 21000 PH 2026-08-24 0140 W6JPL 599 CA W1AW/KH6 599 HIL`
+- **Other side:** (W1AW-KH6 log: no QSO with W6JPL on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - HIL --> MAU
+- **Why:** 
+- **Status:** Open
+
+### D33. WA2JQK with W1AW/KH6, 15m PH 2026-08-22 1913
+
+- **QSO:** `QSO: 21000 PH 2026-08-22 1913 WA2JQK 599 NY W1AW/KH6 599 MAU`
+- **Other side:** `QSO: 21048 CW 2026-08-22 2030 W1AW/KH6 599 MAU WA2JQK 599 NY` [+77 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - MAU --> LHN
+- **Why:** 
+- **Status:** Open
+
+### D34. WA6OUD with W1AW/KH6, 15m PH 2026-08-24 0140
+
+- **QSO:** `QSO: 21000 PH 2026-08-24 0140 WA6OUD 599 CA W1AW/KH6 599 HIL`
+- **Other side:** (W1AW-KH6 log: no QSO with WA6OUD on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - HIL --> MAU
+- **Why:** 
+- **Status:** Open
+
+### D81. IX1CKN with W1AW/KH6, 20m RY 2026-08-23 0743
+
+Added 2026-12-15 by the D22 fix; not in the 3.0.13 run.
+
+- **QSO:** `QSO: 14000 RY 2026-08-23 0743 IX1CKN 599 DX W1AW/KH6 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with IX1CKN on 20m within 2 hours)
+- **Official:** accepted.
+- **This app (after the D22 fix):** rejected. The entity is incorrect - LHN --> MAU
+- **Why:** This app is right, as far as the logs show. RTTY counts as digital. Every digital QSO with W1AW/KH6 was with the MAU station (see D22), and WH6EY, a Hawai'i station, worked W1AW/KH6 in MAU on 14080 FT8 at 0742, one minute earlier. IX1CKN had worked the LHN station on 20m phone at 0602, which likely explains the LHN. Its QSO is logged at the 14000 band edge, so the frequency doesn't help.
+- **Status:** Settled
+
+## C. Busted portable calls (W1AW/KH6 written another way) (8)
+
+First reading: the part after the / must be what the station sent or signed (W1AW/KH6); W1AW alone, W1AW/7, W1AW/KH, W1AW/KH7 and the misspelled W1QW/KH6 and W6AW/KH6 are busted. The official run accepted them. KH7 is a question for the manager (ContestNotes, "Question for the HQP manager: KH7").
+
+### D35. AA1AO with W1AW/KH, 15m DG 2026-08-23 1924
+
+- **QSO:** `QSO: 21075 DG 2026-08-23 1924 AA1AO 599 OR W1AW/KH 599 MAU`
+- **Other side:** `QSO: 21074 DG 2026-08-23 1925 W1AW/KH6 599 MAU AA1AO 599 OR` [+1 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/KH --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+### D36. AC7RX with W1QW/KH6, 15m CW 2026-08-22 2021
+
+- **QSO:** `QSO: 21048 CW 2026-08-22 2021 AC7RX 599 WA W1QW/KH6 599 MAU`
+- **Other side:** (no log from W1QW/KH6)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1QW/KH6 --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+### D37. AH6K with W1AW/7, 15m PH 2026-08-22 2344
+
+- **QSO:** `QSO: 21297 PH 2026-08-22 2344 AH6K 599 KAU W1AW/7 599 MAU`
+- **Other side:** (W1AW-KH6 log: no QSO with AH6K on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+### D38. K6FA with W1AW/KH7, 40m CW 2026-08-23 0556
+
+- **QSO:** `QSO: 7031 CW 2026-08-23 0556 K6FA 599 CA W1AW/KH7 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with K6FA on 40m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/KH7 --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+### D39. NO5Z with W6AW/KH6, 15m CW 2026-08-22 2059
+
+- **QSO:** `QSO: 21048 CW 2026-08-22 2059 NO5Z 599 NM W6AW/KH6 599 MAU`
+- **Other side:** (no log from W6AW/KH6)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W6AW/KH6 --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+### D40. W5RAW with W1AW, 15m PH 2026-08-22 2225
+
+- **QSO:** `QSO: 21307 PH 2026-08-22 2225 W5RAW 599 TX W1AW 599 LHN`
+- **Other side:** (W1AW-KH6 log: no QSO with W5RAW on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+### D41. WH6EY with W1AW/7, 10m DG 2026-08-23 2317
+
+- **QSO:** `QSO: 28074 DG 2026-08-23 2317 WH6EY 599 KAU W1AW/7 599 MAU`
+- **Other side:** (W1AW-KH6 log: no QSO with WH6EY on 10m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+### D42. WH6FBP with W1AW/7, 15m PH 2026-08-22 2105
+
+- **QSO:** `QSO: 21297 PH 2026-08-22 2105 WH6FBP 599 KAU W1AW/7 599 MAU`
+- **Other side:** (W1AW-KH6 log: no QSO with WH6FBP on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: W1AW/7 --> W1AW/KH6
+- **Why:** 
+- **Status:** Open
+
+## D. Locations checked against the other station's log or the call's other QSOs (12)
+
+First reading: a location is checked against what the other station sent in its own log when the QSO is in it (D43, D44, D46, D49, D52), otherwise against the call's other QSOs or the call list (AH6WP is KON).
+
+### D43. AA7V with AH6HY, 20m DG 2026-08-24 0125
+
+- **QSO:** `QSO: 14074 DG 2026-08-24 0125 AA7V 599 AZ AH6HY 599 HON`
+- **Other side:** `QSO: 14000 DG 2026-08-24 0124 AH6HY 599 PRL AA7V 599 AZ` [-1 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - HON --> PRL
+- **Why:** 
+- **Status:** Open
+
+### D44. AH6HY with AA7V, 20m DG 2026-08-24 0124
+
+- **QSO:** `QSO: 14000 DG 2026-08-24 0124 AH6HY 599 PRL AA7V 599 AZ`
+- **Other side:** `QSO: 14074 DG 2026-08-24 0125 AA7V 599 AZ AH6HY 599 HON` [+1 min]
+- **Official:** rejected. The entity is incorrect - PRL --> HON
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D45. AH7RF with AJ2Y, 20m CW 2026-08-24 0248
+
+- **QSO:** `QSO: 14025 CW 2026-08-24 0248 AH7RF 599 KOH AJ2Y 599 OH`
+- **Other side:** (no log from AJ2Y)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - OH --> GA
+- **Why:** 
+- **Status:** Open
+
+### D46. AH7RF with KN6BAZ/KH6, 20m CW 2026-08-22 2212
+
+- **QSO:** `QSO: 14046 CW 2026-08-22 2212 AH7RF 599 KOH KN6BAZ/KH6 599 KOH`
+- **Other side:** `QSO: 14046 CW 2026-08-22 2213 KN6BAZ/KH6 599 KOH AH7RF 599 KOH` [+1 min]
+- **Official:** rejected. The entity is incorrect - KOH --> CA
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D47. AH7RF with AJ2Y, 15m CW 2026-08-24 0229
+
+- **QSO:** `QSO: 21041 CW 2026-08-24 0229 AH7RF 599 KOH AJ2Y 599 OH`
+- **Other side:** (no log from AJ2Y)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - OH --> GA
+- **Why:** 
+- **Status:** Open
+
+### D48. K6GHA with AH6WP, 20m CW 2026-08-23 2356
+
+- **QSO:** `QSO: 14047 CW 2026-08-23 2356 K6GHA 599 CA AH6WP 599 HIL`
+- **Other side:** (no log from AH6WP)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - HIL --> KON
+- **Why:** 
+- **Status:** Open
+
+### D49. KH6HAM with KN6VTC, 15m DG 2026-08-22 2341
+
+- **QSO:** `QSO: 21075 DG 2026-08-22 2341 KH6HAM 599 MAU KN6VTC 599 CA`
+- **Other side:** `QSO: 21000 DG 2026-08-22 2341 KN6VTC 599 WA KH6HAM 599 MAU` [+0 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - CA --> WA
+- **Why:** 
+- **Status:** Open
+
+### D50. KH6TU with KL2A, 20m CW 2026-08-23 0257
+
+- **QSO:** `QSO: 14045 CW 2026-08-23 0257 KH6TU 599 MAU KL2A 599 AK`
+- **Other side:** (no log from KL2A)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - AK --> WA
+- **Why:** 
+- **Status:** Open
+
+### D51. KH6TU with K9DX, 15m CW 2026-08-23 1948
+
+- **QSO:** `QSO: 21033 CW 2026-08-23 1948 KH6TU 599 MAU K9DX 599 IL`
+- **Other side:** (no log from K9DX)
+- **Official:** rejected. The entity is incorrect - IL --> DE
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D52. KN6VTC with KH6HAM, 15m DG 2026-08-22 2341
+
+- **QSO:** `QSO: 21000 DG 2026-08-22 2341 KN6VTC 599 WA KH6HAM 599 MAU`
+- **Other side:** `QSO: 21075 DG 2026-08-22 2341 KH6HAM 599 MAU KN6VTC 599 CA` [+0 min]
+- **Official:** rejected. The entity is incorrect - WA --> CA
+- **3.0.13:** accepted.
+- **Why:** 
+- **Status:** Open
+
+### D53. KY7M with AH6WP, 20m CW 2026-08-23 2339
+
+- **QSO:** `QSO: 14054 CW 2026-08-23 2339 KY7M 599 AZ AH6WP 599 HIL`
+- **Other side:** (no log from AH6WP)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - HIL --> KON
+- **Why:** 
+- **Status:** Open
+
+### D54. KY7M with AH6WP, 20m PH 2026-08-23 0243
+
+- **QSO:** `QSO: 14265 PH 2026-08-23 0243 KY7M 599 AZ AH6WP 599 HIL`
+- **Other side:** (no log from AH6WP)
+- **Official:** accepted.
+- **3.0.13:** rejected. The entity is incorrect - HIL --> KON
+- **Why:** 
+- **Status:** Open
+
+## E. Not in the other station's log (23)
+
+First reading: a station that sent a log is never taken as a unique call (2026-12-14); its log is searched, and a QSO not in it is rejected. The two QSOs must be within 10 minutes (D64 is 15 minutes apart with a wrong district, D65/D66 61 minutes apart: a manager question, D67/D68 11 and 15 minutes).
+
+### D55. AA6MU with KH6TU, 15m CW 2026-08-22 2322
+
+- **QSO:** `QSO: 21040 CW 2026-08-22 2322 AA6MU 599 CA KH6TU 599 MAU`
+- **Other side:** `QSO: 21321 PH 2026-08-22 2252 KH6TU 599 MAU AA6MU 599 CA` [-30 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D56. AH7RF with WA6OUD, 20m CW 2026-08-23 0024
+
+- **QSO:** `QSO: 14044 CW 2026-08-23 0024 AH7RF 599 KOH WA6OUD 599 CA`
+- **Other side:** (WA6OUD log: no QSO with AH7RF on 20m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D57. AH7RF with VE3CWU, 15m CW 2026-08-24 0147
+
+- **QSO:** `QSO: 21041 CW 2026-08-24 0147 AH7RF 599 KOH VE3CWU 599 ON`
+- **Other side:** (VE3CWU log: no QSO with AH7RF on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D58. K5QQ with WH6EY, 15m DG 2026-08-22 1917
+
+- **QSO:** `QSO: 21074 DG 2026-08-22 1917 K5QQ 599 MO WH6EY 599 KAU`
+- **Other side:** (WH6EY log: no QSO with K5QQ on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. This QSO is not in the other operators log or the call may be busted: 
+- **Why:** 
+- **Status:** Open
+
+### D59. KH6HAM with K5CM, 15m DG 2026-08-22 1732
+
+- **QSO:** `QSO: 21075 DG 2026-08-22 1732 KH6HAM 599 MAU K5CM 599 OK`
+- **Other side:** (K5CM log: no QSO with KH6HAM on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D60. KH6HAM with WD0BRP, 15m DG 2026-08-22 1734
+
+- **QSO:** `QSO: 21075 DG 2026-08-22 1734 KH6HAM 599 MAU WD0BRP 599 KS`
+- **Other side:** (WD0BRP log: no QSO with KH6HAM on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D61. KH6HAM with N5KW, 15m DG 2026-08-22 1738
+
+- **QSO:** `QSO: 21075 DG 2026-08-22 1738 KH6HAM 599 MAU N5KW 599 OK`
+- **Other side:** (N5KW log: no QSO with KH6HAM on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D62. KH6HAM with VE3RQ, 15m DG 2026-08-22 1752
+
+- **QSO:** `QSO: 21075 DG 2026-08-22 1752 KH6HAM 599 MAU VE3RQ 599 ON`
+- **Other side:** (VE3RQ log: no QSO with KH6HAM on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D63. KH6HAM with JA6GCE, 15m DG 2026-08-23 0256
+
+- **QSO:** `QSO: 21075 DG 2026-08-23 0256 KH6HAM 599 MAU JA6GCE 599 DX`
+- **Other side:** (JA6GCE log: no QSO with KH6HAM on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D64. KH6ML with JF1TEU, 20m PH 2026-08-23 0618
+
+- **QSO:** `QSO: 14270 PH 2026-08-23 0618 KH6ML 599 WHN JF1TEU 599 DX`
+- **Other side:** `QSO: 14000 PH 2026-08-23 0633 JF1TEU 599 DX KH6ML 599 WHM` [+15 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D65. KH6TU with VE7CV, 15m CW 2026-08-23 1958
+
+- **QSO:** `QSO: 21033 CW 2026-08-23 1958 KH6TU 599 MAU VE7CV 599 BC`
+- **Other side:** `QSO: 21033 CW 2026-08-23 1857 VE7CV 599 BC KH6TU 599 MAU` [-61 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D66. VE7CV with KH6TU, 15m CW 2026-08-23 1857
+
+- **QSO:** `QSO: 21033 CW 2026-08-23 1857 VE7CV 599 BC KH6TU 599 MAU`
+- **Other side:** `QSO: 21033 CW 2026-08-23 1958 KH6TU 599 MAU VE7CV 599 BC` [+61 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D67. WD6T/KH6 with W6JPL, 20m PH 2026-08-24 0354
+
+- **QSO:** `QSO: 14200 PH 2026-08-24 0354 WD6T/KH6 599 MAU W6JPL 599 CA`
+- **Other side:** `QSO: 14000 PH 2026-08-24 0343 W6JPL 599 CA WD6T/KH6 599 MAU` [-11 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D68. WD6T/KH6 with WA6OUD, 15m PH 2026-08-23 2103
+
+- **QSO:** `QSO: 21200 PH 2026-08-23 2103 WD6T/KH6 599 MAU WA6OUD 599 CA`
+- **Other side:** `QSO: 21000 PH 2026-08-23 2118 WA6OUD 599 CA WD6T/KH6 599 MAU` [+15 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D69. WD6T/KH6 with KA6BIM, 15m PH 2026-08-23 0016
+
+- **QSO:** `QSO: 21300 PH 2026-08-23 0016 WD6T/KH6 599 MAU KA6BIM 599 OR`
+- **Other side:** (KA6BIM log: no QSO with WD6T/KH6 on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D70. WH6EY with F4BHK, 20m DG 2026-08-23 0515
+
+- **QSO:** `QSO: 14074 DG 2026-08-23 0515 WH6EY 599 KAU F4BHK 599 DX`
+- **Other side:** (F4BHK log: no QSO with WH6EY on 20m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D71. WH6EY with WD0BRP, 15m DG 2026-08-22 1737
+
+- **QSO:** `QSO: 21074 DG 2026-08-22 1737 WH6EY 599 KAU WD0BRP 599 KS`
+- **Other side:** (WD0BRP log: no QSO with WH6EY on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D72. WH6EY with K5CM, 15m DG 2026-08-22 1743
+
+- **QSO:** `QSO: 21074 DG 2026-08-22 1743 WH6EY 599 KAU K5CM 599 OK`
+- **Other side:** (K5CM log: no QSO with WH6EY on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D73. WH6EY with N5KW, 15m DG 2026-08-22 1745
+
+- **QSO:** `QSO: 21074 DG 2026-08-22 1745 WH6EY 599 KAU N5KW 599 OK`
+- **Other side:** (N5KW log: no QSO with WH6EY on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D74. WH6EY with VE3RQ, 15m DG 2026-08-22 1754
+
+- **QSO:** `QSO: 21074 DG 2026-08-22 1754 WH6EY 599 KAU VE3RQ 599 ON`
+- **Other side:** (VE3RQ log: no QSO with WH6EY on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D75. WH6EY with KE8FT, 15m DG 2026-08-22 2120
+
+- **QSO:** `QSO: 21074 DG 2026-08-22 2120 WH6EY 599 KAU KE8FT 599 CA`
+- **Other side:** (KE8FT log: no QSO with WH6EY on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D76. WH6EY with JA6GCE, 15m DG 2026-08-22 2124
+
+- **QSO:** `QSO: 21074 DG 2026-08-22 2124 WH6EY 599 KAU JA6GCE 599 DX`
+- **Other side:** (JA6GCE log: no QSO with WH6EY on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+### D77. WH6EY with K0TC, 15m DG 2026-08-23 1956
+
+- **QSO:** `QSO: 21074 DG 2026-08-23 1956 WH6EY 599 KAU K0TC 599 MN`
+- **Other side:** (K0TC log: no QSO with WH6EY on 15m within 2 hours)
+- **Official:** accepted.
+- **3.0.13:** rejected. Not in log: the other station sent a log and this QSO is not in it
+- **Why:** 
+- **Status:** Open
+
+## F. Mode and contest period (3)
+
+First reading: D78 is at 0400, after the contest ended at 0359. D79 and D80: logged as CW on a phone frequency, while the other station logged phone at the same minute; the band plan decides the mode.
+
+### D78. AH7RF with KZ2V, 40m CW 2026-08-24 0400
+
+- **QSO:** `QSO: 7042 CW 2026-08-24 0400 AH7RF 599 KOH KZ2V 599 CA`
+- **Other side:** (no log from KZ2V)
+- **Official:** accepted.
+- **3.0.13:** rejected. The QSO is outside the contest period
+- **Why:** 
+- **Status:** Open
+
+### D79. N6GEO with WD6T/KH6, 15m CW 2026-08-22 2358
+
+- **QSO:** `QSO: 21270 CW 2026-08-22 2358 N6GEO 599 CA WD6T/KH6 599 MAU`
+- **Other side:** `QSO: 21300 PH 2026-08-22 2358 WD6T/KH6 599 MAU N6GEO 599 CA` [+0 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The mode does not match - CW --> PH
+- **Why:** 
+- **Status:** Open
+
+### D80. N6GEO with NH6Y, 15m CW 2026-08-22 2340
+
+- **QSO:** `QSO: 21322 CW 2026-08-22 2340 N6GEO 599 CA NH6Y 599 MAU`
+- **Other side:** `QSO: 21322 PH 2026-08-22 2340 NH6Y 599 MAU N6GEO 599 CA` [+0 min]
+- **Official:** accepted.
+- **3.0.13:** rejected. The mode does not match - CW --> PH
+- **Why:** 
+- **Status:** Open
+
+## Score differences (noted only)
+
+| Log | Location | Official | 3.0.13 | Change |
+|---|---|---:|---:|---:|
+| AA1AO | OR | 156 | 138 | -18 |
+| AA6MU | CA | 2163 | 2142 | -21 |
+| AA7V | AZ | 1428 | 1411 | -17 |
+| AC7RX | WA | 240 | 216 | -24 |
+| AH6HY | PRL | 7905 | 7740 | -165 |
+| AH6K | KAU | 2600 | 2304 | -296 |
+| AH7RF | KOH | 72924 | 72216 | -708 |
+| AJ4LN | VA | 161 | 175 | +14 |
+| JE1LFX | DX | 1536 | 1488 | -48 |
+| JH7UJU | DX | 418 | 350 | -68 |
+| K1GQ | NH | 935 | 884 | -51 |
+| K2AL | NJ | 350 | 370 | +20 |
+| K2YG | NJ | 144 | 156 | +12 |
+| K5QQ | MO | 84 | 72 | -12 |
+| K6FA | CA | 572 | 539 | -33 |
+| K6GHA | CA | 5292 | 5320 | +28 |
+| K6ICS | CA | 945 | 885 | -60 |
+| KE8FT | CA | 500 | 470 | -30 |
+| KH6HAM | MAU | 35438 | 33801 | -1637 |
+| KH6KB | HIL | 23598 | 23085 | -513 |
+| KH6ML | WHN | 17499 | 17080 | -419 |
+| KH6TU | MAU | 122754 | 121014 | -1740 |
+| KJ6MBW | CA | 1173 | 1207 | +34 |
+| KN6BAZ | KOH | 18 | 12 | -6 |
+| KN6VTC | WA | 182 | 203 | +21 |
+| KY7M | AZ | 992 | 944 | -48 |
+| N6GEO | CA | 360 | 300 | -60 |
+| N6MU | CA | 870 | 900 | +30 |
+| N6RO | CA | 2640 | 2688 | +48 |
+| N6TQ | CA | 2047 | 2093 | +46 |
+| N7EPD | WA | 1900 | 1940 | +40 |
+| NO5Z | NM | 161 | 120 | -41 |
+| NV4T | SC | 64 | 72 | +8 |
+| VE7CV | BC | 196 | 175 | -21 |
+| W0PI | MN | 102 | 114 | +12 |
+| W3KZX | MD | 6 | 4 | -2 |
+| W5RAW | TX | 8 | 2 | -6 |
+| W6JPL | CA | 52 | 33 | -19 |
+| W9QL | IL | 22 | 26 | +4 |
+| WA2JQK | NY | 45 | 60 | +15 |
+| WA4LDU | SC | 60 | 68 | +8 |
+| WA5LFD | TX | 650 | 676 | +26 |
+| WA6OUD | CA | 24 | 12 | -12 |
+| WD6T | MAU | 45756 | 45384 | -372 |
+| WH6EY | KAU | 154812 | 150624 | -4188 |
+| WH6FBP | KAU | 576 | 460 | -116 |
+| WH6R | HON | 11865 | 11526 | -339 |
+| WH7T | HIL | 28272 | 27776 | -496 |

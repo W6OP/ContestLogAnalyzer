@@ -871,6 +871,35 @@ the same frequency when both are real frequencies would be a refinement,
 not needed for 2026. A question for the manager is under "Question for the
 HQP manager: W1AW/KH6 logs and the nearby vote".
 
+## The fallback entity vote counts the same mode (2026-12-15, after 3.0.13)
+
+Found going through the comparison with the official run (D22 in
+`Docs\HQP 2026 compared with the official run.md`). JH7UJU logged
+`QSO: 21075 DG 2026-08-23 0714 JH7UJU 599 DX W1AW/KH6 599 MAU`. It isn't in
+AD6E's MAU check log (AD6E ran digital 0346-0420 and 1855-1959 that day) and
+nobody else worked W1AW/KH6 on 15m near then, so the nearby vote had nothing
+and the whole-weekend vote decided: every mode, LHN 232 to MAU 155, so
+"MAU --> LHN". But all 18 digital QSOs with W1AW/KH6 in all logs were with
+MAU: 16 logged MAU, and the two logged LHN (JE1LFX, KE8FT) are in AD6E's log
+as MAU. The LHN operation didn't work digital.
+
+**Changed:** in `MarkIncorrectContactEntities`, when the nearby vote doesn't
+decide, only the QSOs with that call in the same mode vote; if no other QSO
+with that call is in this mode, every mode votes, as before. The prefix
+lookup still follows when no entity was logged more than once.
+
+2026 HQP against 3.0.13 (CW Open unchanged):
+
+- JH7UJU's QSO counts (350 to 418).
+- IX1CKN's `QSO: 14000 RY 2026-08-23 0743 IX1CKN 599 DX W1AW/KH6 599 LHN` is
+  now rejected, LHN --> MAU (5 to 2). WH6EY worked W1AW/KH6 in MAU on 14080
+  FT8 a minute earlier; IX1CKN had worked the LHN station on phone at 0602.
+  The official run accepted it.
+- N6GEO's CW QSO with WD6T/KH6 at 2358, already rejected for its mode, now
+  also carries "MAU --> CA": the vote pools every QSO with the base call
+  WD6T, and the CW ones are with the California log. It isn't shown in
+  the report, which gives the mode reason; no score change.
+
 ## A call's country: CallParser, then QRZ.com (2026-12-14, after 3.0.11)
 
 The contest manager's rule for a call's DXCC entity: look in the CallParser
@@ -1747,6 +1776,22 @@ such a log is split by hand.
    station's own log and no vote is needed. (b) If not, is the nearby vote
    acceptable, or should a QSO with a multi-location station that sent no
    matching log get the benefit of the doubt for any Hawai'i district?
+
+### Question for the HQP manager: a clock an hour off (2026-12-15, not sent yet)
+
+3. **Should a QSO logged exactly an hour apart by both stations count?**
+   KH6TU logged
+   `QSO: 21033 CW 2026-08-23 1958 KH6TU 599 MAU VE7CV 599 BC` and VE7CV logged
+   `QSO: 21033 CW 2026-08-23 1857 VE7CV 599 BC KH6TU 599 MAU`: same band,
+   mode, frequency, calls and exchanges, 61 minutes apart, and neither log has
+   another QSO with the other. It looks like one clock set an hour off. The
+   official 2026 run accepted both sides; the app now rejects both as not in
+   log, because the two QSOs must be within 10 minutes (kept on 2026-12-09,
+   see "HQP not-in-log QSOs"). It costs KH6TU and VE7CV one QSO each (VE7CV
+   196 to 175 against the official result). Should a whole-hour offset
+   (60 minutes give or take the usual 10) be forgiven when everything else
+   matches and neither log has a closer QSO with the other station, or does
+   the 10-minute rule stand?
 
 ### Grids to states through QRZ.com (2026-12-09)
 

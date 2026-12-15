@@ -170,12 +170,21 @@ namespace W6OP.ContestLogAnalyzer
                 if (same > 1) return;
             }
 
-            // ======== 2b) NEARBY NOT CLEAR: THE WHOLE CONTEST VOTES ========
+            // ======== 2b) NEARBY NOT CLEAR: THE WHOLE CONTEST VOTES, SAME MODE FIRST ========
 
-            // Group all QSOs for the call (ignoring any marked invalid) by ContactEntity,
+            // Only the QSOs in the same mode vote, when there are others in that mode
+            // (2026-12-15): a call on the air from two places may use different modes
+            // in each (W1AW/KH6 in 2026: all digital QSOs were with MAU, while phone
+            // and CW, mostly LHN, outvoted it over the weekend). With no other QSO in
+            // this mode, every mode votes, as before.
+            List<QSO> voters = matchingQSOsGeneral.Where(q => q != qso && q.Mode == qso.Mode).Any()
+                ? matchingQSOsGeneral.Where(q => q.Mode == qso.Mode).ToList()
+                : matchingQSOsGeneral;
+
+            // Group the voting QSOs (ignoring any marked invalid) by ContactEntity,
             // then order the groups by descending count so that the most common entity
             // appears first.  If there's a tie, sort alphabetically to keep the ordering stable.
-            var winnerGroup = matchingQSOsGeneral
+            var winnerGroup = voters
                 .Where(q => !q.IsInvalidEntity)
                 .GroupBy(q => q.ContactEntity)
                 .OrderByDescending(g => g.Count())
