@@ -820,6 +820,57 @@ two edits), the rule goes the other way: VA7TTO's own QSO is rejected as the
 busted one, because the other station was working someone else then.
 Program flow 8.4 has the same example.
 
+## The entity vote looks at nearby QSOs first (2026-12-14, after 3.0.12)
+
+Question from the Mac developer: W3KZX logged W1AW/KH6 as MAU at 2342 on 15m
+phone and Windows rejected it as "MAU --> LHN", although the QSO isn't in
+W1AW/KH6's log (AD6E's MAU check log has no phone). Was that a vote, and is
+the vote meant to apply when two operations share a call?
+
+It was the vote, but a contest-wide one: when the contacted station's log
+doesn't hold the QSO, `MarkIncorrectContactEntities` counted every QSO with
+that call in every log over the whole weekend. W1AW/KH6 was logged LHN 232
+times and MAU 155 times, so every MAU QSO not in AD6E's log was rejected:
+53 QSOs. For 47 of them other stations logged MAU on the same band and mode
+within 10 minutes and nobody logged LHN, so they were almost certainly with
+a MAU operator whose log wasn't sent.
+
+**Changed (manager's choice, "nearby vote"):** before the contest-wide vote,
+the QSOs with that call on the same band and mode within 10 minutes (other
+logs, leaving out QSOs already rejected for their entity) decide when they
+are clear:
+
+- rejected if at least two of them logged one other entity and they
+  outnumber those that logged this one (this QSO counts for itself);
+- accepted if any of them logged the same entity;
+- otherwise (nothing nearby, or a single QSO disagreeing) the contest-wide
+  vote and the prefix lookup decide, as before. A single disagreeing QSO
+  isn't enough: AH6WP (no log, KON) logged HIL by K6GHA with one KON nearby
+  stays rejected by the contest-wide vote.
+
+Results on the 2026 copies against 3.0.12: 46 W1AW/KH6 MAU QSOs count again
+and 42 scores go up (for example K6GHA 5208 to 5320, W0ZB 855 to 944, K9PW
+90 to 132, N0JK 3 to 21). Two more MAU QSOs (NV4T 2018 and WA2JQK 2330, 15m
+CW) are now rejected by the check log rule instead: AD6E's log was on 15m CW
+then and doesn't have them. Still rejected as MAU --> LHN: W3KZX (10 LHN
+nearby) and K6ICS (15 LHN nearby), and three with nothing nearby (WA2JQK
+1913 and 2030, JH7UJU). W6JPL and WA6OUD's HIL at 0140 is still rejected,
+now as HIL --> MAU from the stations nearby. CW Open is unchanged.
+
+**Answer for the Mac developer.** In 3.0.12 W3KZX's QSO was rejected by the
+whole-weekend vote (LHN 232, MAU 155), not by the nearby contacts, and that
+vote didn't allow for two operations sharing a call. Under the nearby vote
+it stays rejected, on stronger evidence: every W1AW/KH6 15m phone QSO on
+21307 from 2334 to 2353 was logged LHN (N5GG, N6RO, K9JK and NO2C before
+W3KZX; K2YG, W0PI, VE3RGO and K2AL after), and W3KZX logged MAU on 21307 at
+2342. N1LQ, N6TQ and KN6OKY, which the Mac developer listed, logged 21000,
+probably the band edge rather than a frequency. Crediting every such QSO,
+as the Mac does, would pass W3KZX too. The vote uses the band, not the
+frequency, because many logs give only the band edge; preferring QSOs on
+the same frequency when both are real frequencies would be a refinement,
+not needed for 2026. A question for the manager is under "Question for the
+HQP manager: W1AW/KH6 logs and the nearby vote".
+
 ## A call's country: CallParser, then QRZ.com (2026-12-14, after 3.0.11)
 
 The contest manager's rule for a call's DXCC entity: look in the CallParser
@@ -1672,6 +1723,24 @@ such a log is split by hand.
    call count, and with which district? And should a station signing from
    Kure Atoll count at all? Calls whose own prefix is KH7 or WH7 (WH7T,
    AH7RF) are Hawai'i calls and aren't the question.
+
+### Question for the HQP manager: W1AW/KH6 logs and the nearby vote (2026-12-14, not sent yet)
+
+2. **Can the missing W1AW/KH6 logs be had, and is the nearby vote the right
+   rule until then?** W1AW/KH6 was on the air from LHN and MAU at the same
+   time. The only log received is AD6E's MAU check log (digital and CW, no
+   phone), so QSOs with the LHN operation, and with MAU on phone, can't be
+   checked against a log. The app now judges their district by the other
+   stations that worked W1AW/KH6 on the same band and mode within 10 minutes
+   (see "The entity vote looks at nearby QSOs first"): 46 MAU QSOs that the
+   whole-weekend vote rejected count again, and W3KZX (MAU on 21307 at 2342,
+   in the middle of a run of LHN QSOs on 21307) stays rejected. The Mac
+   analyzer instead accepts any Hawai'i district for such QSOs, which would
+   also credit W3KZX. (a) Could the LHN operator's log and the MAU phone
+   log be obtained? With them, every one of these QSOs is decided by the
+   station's own log and no vote is needed. (b) If not, is the nearby vote
+   acceptable, or should a QSO with a multi-location station that sent no
+   matching log get the benefit of the doubt for any Hawai'i district?
 
 ### Grids to states through QRZ.com (2026-12-09)
 

@@ -133,7 +133,44 @@ namespace W6OP.ContestLogAnalyzer
             // under inspection, they all agree. No further checks are needed.
             if (matchingQSOsGeneral.All(q => q.ContactEntity == qso.ContactEntity)) return;
 
-            // ======== DETERMINE THE "MAJORITY" ENTITY ========
+            // ======== 2a) NEARBY VOTE ========
+
+            // A call can be on the air from more than one place at once (W1AW/KH6 in
+            // 2026 from LHN and MAU), so the QSOs that say most about this one are
+            // those on the same band and mode within TimeInterval minutes: the other
+            // stations working the same station at the same time. They decide when
+            // they are clear: the QSO is wrong if at least two of them logged one
+            // other entity and they outnumber those that logged this one (counting
+            // this QSO), and right if any of them logged the same entity. Otherwise
+            // (nothing nearby, or a single other QSO disagreeing) the whole contest
+            // votes, as before.
+            List<QSO> nearby = matchingQSOsGeneral
+                .Where(q => q != qso && !q.IsInvalidEntity && q.Band == qso.Band && q.Mode == qso.Mode &&
+                            Math.Abs(q.QSODateTime.Subtract(qso.QSODateTime).TotalMinutes) <= TimeInterval)
+                .ToList();
+
+            if (nearby.Count > 0)
+            {
+                int same = 1 + nearby.Count(q => string.Equals(q.ContactEntity, qso.ContactEntity, StringComparison.OrdinalIgnoreCase));
+
+                var nearbyWinner = nearby
+                    .Where(q => !string.Equals(q.ContactEntity, qso.ContactEntity, StringComparison.OrdinalIgnoreCase))
+                    .GroupBy(q => q.ContactEntity, StringComparer.OrdinalIgnoreCase)
+                    .OrderByDescending(g => g.Count())
+                    .ThenBy(g => g.Key)
+                    .FirstOrDefault();
+
+                if (nearbyWinner != null && nearbyWinner.Count() >= 2 && nearbyWinner.Count() > same)
+                {
+                    qso.IncorrectDXEntityMessage = $"{qso.ContactEntity} --> {nearbyWinner.Key}";
+                    qso.IsInvalidEntity = true;
+                    return;
+                }
+
+                if (same > 1) return;
+            }
+
+            // ======== 2b) NEARBY NOT CLEAR: THE WHOLE CONTEST VOTES ========
 
             // Group all QSOs for the call (ignoring any marked invalid) by ContactEntity,
             // then order the groups by descending count so that the most common entity
