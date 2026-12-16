@@ -1,10 +1,15 @@
 # Calls as logged: a specification for the Mac version
 
-This describes what the Windows Contest Log Analyzer does when the **Calls as
-logged** button is clicked, closely enough to reproduce it. Until 3.0.14 it
-was called the **Pre-analysis report**; the name was misleading, because it
-can be made before or after analysis and it reports what was logged, not what
-the analysis found. Use the new names below.
+This describes what the Windows Contest Log Analyzer (3.0.16 and later) does
+when the **Calls as logged** button is clicked, closely enough to reproduce
+it or to check the Mac version against it. Until 3.0.14 it was called the
+**Pre-analysis report**; the name was misleading, because it can be made
+before or after analysis and it reports what was logged, not what the
+analysis found. Use the new names below.
+
+The Mac already has a Calls as logged view, and Windows 3.0.16 copied its
+layout. Its 2026 HQP list matches Windows: 1,861 calls. "Checks for the Mac"
+at the end lists what to compare.
 
 Code on Windows: `PrintManager.CollectCallsAsLogged()` and
 `WriteCallsAsLogged()` in PrintEngine, and the Calls as logged region of
@@ -63,7 +68,7 @@ dupe and X-QSO lines are all counted. For each QSO it takes two values:
 
 ## The tab
 
-Windows (since 2026-12-16, after 3.0.15) shows the list in a tab before
+Windows (since 3.0.16) shows the list in a tab before
 anything is written, as the Mac already does:
 
 - A heading, **Calls as logged**, and a line under it: "The locations (CW
@@ -87,8 +92,8 @@ anything is written, as the Mac already does:
 ## What Export spreadsheet writes
 
 One Excel workbook (.xlsx), usually in the **Report** folder of the contest's
-output folder, with the name below. Any existing
-file with the same name is replaced.
+output folder, with the name below. Any existing file with the same name is
+replaced.
 
 - HQP: `Calls as logged.xlsx`
 - CW Open: `Calls as logged <session>.xlsx`, for example
@@ -126,7 +131,7 @@ The rows are in the same order as sheet 1, one per pair. For each call, the
 Counts add up to the Total. The cells in A and B are left empty on the second
 and later rows of a call, so each call reads as a block.
 
-Example from the 2026 HQP logs (Windows 3.0.14, 1,896 pairs):
+Example from the 2026 HQP logs (Windows 3.0.16: 1,861 calls, 1,896 pairs):
 
 | Call Sign | Total | Location | Count |
 |---|---:|---|---:|
@@ -151,3 +156,28 @@ give 984 pairs (for example 7L2VPL: Total 6, HIDE 5, JIDE 1).
   the column was empty.
 - Count every QSO in one pass, with a dictionary keyed by call and by (call,
   value); don't search all QSOs again for each pair.
+
+## Checks for the Mac
+
+Compare the Mac's view and export with Windows 3.0.16 on the same logs:
+
+1. **Which logs count.** The Mac's subtitle says "including duplicate and
+   excluded contacts". On Windows, dupe and rejected QSOs are counted, but
+   before analysis only the **included** logs are read (a log unticked on
+   Log status is left out). If "excluded" on the Mac means QSOs from
+   unticked logs, change the Mac to leave those logs out; if it means
+   rejected QSOs, the wording should say "rejected".
+2. **The call.** Drop the part before or after a "/": W1AW/KH6, KH6/W1AW,
+   W1AW/7 and W1AW all count as W1AW (2026 HQP: 1,861 calls).
+3. **The HQP value.** County codes become OH or KS, and grids become a
+   district, state or province, before counting.
+4. **Order.** Calls sorted by call; values in first-met order (logs in load
+   order, QSOs in file order), not sorted by count.
+5. **Totals.** For each call, the counts add up to the Total. Spot checks
+   from 2026 HQP: AH6WP 25 (KON 14, HI 5, VOL 1, HIL 3, KOH 1, WHN 1); AH7RF
+   219 (KOH 219).
+6. **Search.** Matches the call or any value, ignoring case, and filters the
+   list only; the count line shows "<shown> of <all> calls".
+7. **Export.** Writes every call whatever the search, with the file name,
+   the two sheet names (Every call and location / name, Counts) and the
+   column headings above, starting in the Report folder.
