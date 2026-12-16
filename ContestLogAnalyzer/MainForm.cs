@@ -171,7 +171,7 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            foreach (ListView listView in new ListView[] { ListViewLoad, ListViewAnalysis, ListViewScore, ListViewCompare, ListViewLogSearch })
+            foreach (ListView listView in new ListView[] { ListViewLoad, ListViewAnalysis, ListViewScore, ListViewCompare, ListViewLogSearch, ListViewCallsAsLogged }.Where(l => l != null))
             {
                 foreach (ColumnHeader column in listView.Columns)
                 {
@@ -2448,6 +2448,7 @@ namespace W6OP.ContestLogAnalyzer
             LabelEmpty.Visible = true;
 
             EnableControl(ButtonCallsAsLogged, false);
+            CloseCallsAsLogged();
             EnableControl(buttonLogSearch, false);
 
             TabControlMain.SelectTab(TabPageLogStatus);
@@ -3083,14 +3084,28 @@ namespace W6OP.ContestLogAnalyzer
 
         #region Calls as logged
 
+        private ViewPage TabPageCallsAsLogged;
+        private ListView ListViewCallsAsLogged;
+        private TextBox TextBoxCallsAsLoggedSearch;
+        private Label LabelCallsAsLoggedSubtitle;
+        private Label LabelCallsAsLoggedCount;
+        private Button ButtonCallsAsLoggedExport;
+        private List<CallAsLogged> CallsAsLogged;
+        private string CallsAsLoggedSession;
+
+        private const int EM_SETCUEBANNER = 0x1501;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+
         /// <summary>
-        /// Handle button click.
+        /// Handle button click: list the calls as logged in their own tab.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ButtonCallsAsLogged_Click(object sender, EventArgs e)
         {
-            if (Busy || PrintManager == null)
+            if (Busy || PrintManager == null || BackgroundWorkerCallsAsLogged.IsBusy)
             {
                 return;
             }
@@ -3099,35 +3114,31 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Start the background worker that writes the Calls as logged workbook.
+        /// Start the background worker that collects the calls as logged.
         /// </summary>
         private void CreateCallsAsLogged()
         {
-            // before analysis the report covers the logs that are included
+            // before analysis it covers the logs that are included
             if (!AnalysisStarted)
             {
                 ContestLogs = IncludedLogs();
             }
 
-            UpdateListViewAnalysis("", "", "", true);
-
-            ResetProgressBar(true);
+            CallsAsLoggedSession = Session.ToString();
 
             BackgroundWorkerCallsAsLogged.RunWorkerAsync();
         }
 
         /// <summary>
-        /// Write the Calls as logged workbook: every call in the logs, what the other
-        /// stations logged for it and how many times (PrintManager.PrintCallsAsLogged).
+        /// Collect every call in the logs, what the other stations logged for it and
+        /// how many times (PrintManager.CollectCallsAsLogged).
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void BackgroundWorkerCallsAsLogged_DoWork(object sender, DoWorkEventArgs e)
         {
-            string session = Session.ToString();
-
             UpdateLabel("Listing the calls as logged");
-            PrintManager.PrintCallsAsLogged(ReportFolder, session, ContestLogs);
+            e.Result = PrintManager.CollectCallsAsLogged(ContestLogs);
         }
 
         private void BackgroundWorkerCallsAsLogged_ProgressChanged(object sender, ProgressChangedEventArgs e)
@@ -3135,15 +3146,234 @@ namespace W6OP.ContestLogAnalyzer
 
         }
 
+        /// <summary>
+        /// Show the list in the Calls as logged tab, adding the tab the first time.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void BackgroundWorkerCallsAsLogged_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
             if (e.Error != null)
             {
                 UpdateLabel("Calls as logged failed. " + e.Error.Message);
+                return;
             }
-            else
+
+            CallsAsLogged = (List<CallAsLogged>)e.Result;
+
+            if (TabPageCallsAsLogged == null)
             {
-                UpdateLabel("Calls as logged is in " + ReportFolder);
+                CreateCallsAsLoggedPage();
+            }
+
+            bool hqp = ActiveContest != ContestName.CW_OPEN;
+            LabelCallsAsLoggedSubtitle.Text = (hqp ? "The locations" : "The names") + " other stations logged for each call, and how many times. "
+                + "Every QSO counts, dupes and rejected QSOs included.";
+            ListViewCallsAsLogged.Columns[2].Text = hqp ? "Locations" : "Names";
+
+            if (!TabControlMain.Controls.Contains(TabPageCallsAsLogged))
+            {
+                TabControlMain.Controls.Add(TabPageCallsAsLogged);
+            }
+
+            FillCallsAsLogged();
+            TabControlMain.SelectTab(TabPageCallsAsLogged);
+            UpdateLabel("Calls as logged lists " + CallsAsLogged.Count.ToString("N0") + " calls");
+        }
+
+        /// <summary>
+        /// Build the Calls as logged tab: a heading, a search box, the Export
+        /// spreadsheet button and the list. It is made in code, the first time it is
+        /// needed, so it is sized for the current display.
+        /// </summary>
+        private void CreateCallsAsLoggedPage()
+        {
+            TabPageCallsAsLogged = new ViewPage { Text = "Calls as logged" };
+
+            ListViewCallsAsLogged = new ListView
+            {
+                BorderStyle = BorderStyle.None,
+                Dock = DockStyle.Fill,
+                FullRowSelect = true,
+                HideSelection = false,
+                View = View.Details,
+                UseCompatibleStateImageBehavior = false
+            };
+            ListViewCallsAsLogged.Columns.Add("Call", LogicalToDeviceUnits(160));
+            ListViewCallsAsLogged.Columns.Add("Total", LogicalToDeviceUnits(90), HorizontalAlignment.Right);
+            ListViewCallsAsLogged.Columns.Add("Locations", LogicalToDeviceUnits(400));
+            Theme.UseExplorerStyle(ListViewCallsAsLogged);
+            ListViewColumnSorter.Attach(ListViewCallsAsLogged);
+            ListViewCallsAsLogged.Resize += (s, args) => FillLastColumn(ListViewCallsAsLogged);
+
+            TableLayoutPanel header = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                RowCount = 4,
+                Padding = ScaledPadding(12, 12, 12, 8),
+                BackColor = Color.White
+            };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+            Label title = new Label
+            {
+                AutoSize = true,
+                Text = "Calls as logged",
+                Font = Theme.ControlFont(Font, "Segoe UI Semibold", 16f),
+                ForeColor = Theme.Text,
+                Margin = new Padding(0)
+            };
+            LabelCallsAsLoggedSubtitle = new Label
+            {
+                AutoSize = true,
+                ForeColor = Theme.TextSecondary,
+                Margin = ScaledPadding(1, 2, 0, 10)
+            };
+            TextBoxCallsAsLoggedSearch = new TextBox
+            {
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                Margin = ScaledPadding(0, 0, 12, 0)
+            };
+            TextBoxCallsAsLoggedSearch.TextChanged += (s, args) => FillCallsAsLogged();
+            TextBoxCallsAsLoggedSearch.HandleCreated += (s, args) =>
+                SendMessage(TextBoxCallsAsLoggedSearch.Handle, EM_SETCUEBANNER, (IntPtr)1, "Search calls or values");
+            ButtonCallsAsLoggedExport = new Button
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                MinimumSize = new Size(0, LogicalToDeviceUnits(30)),
+                Padding = ScaledPadding(8, 0, 8, 0),
+                Margin = new Padding(0),
+                Text = "Export spreadsheet",
+                UseVisualStyleBackColor = false
+            };
+            ButtonCallsAsLoggedExport.FlatAppearance.BorderColor = Theme.ControlBorder;
+            ButtonCallsAsLoggedExport.Click += ButtonCallsAsLoggedExport_Click;
+            LabelCallsAsLoggedCount = new Label
+            {
+                AutoSize = true,
+                ForeColor = Theme.TextMuted,
+                Margin = ScaledPadding(1, 6, 0, 0)
+            };
+
+            header.Controls.Add(title, 0, 0);
+            header.SetColumnSpan(title, 2);
+            header.Controls.Add(LabelCallsAsLoggedSubtitle, 0, 1);
+            header.SetColumnSpan(LabelCallsAsLoggedSubtitle, 2);
+            header.Controls.Add(TextBoxCallsAsLoggedSearch, 0, 2);
+            header.Controls.Add(ButtonCallsAsLoggedExport, 1, 2);
+            header.Controls.Add(LabelCallsAsLoggedCount, 0, 3);
+            header.SetColumnSpan(LabelCallsAsLoggedCount, 2);
+
+            // the list fills what the header leaves
+            TabPageCallsAsLogged.Controls.Add(ListViewCallsAsLogged);
+            TabPageCallsAsLogged.Controls.Add(header);
+        }
+
+        /// <summary>
+        /// Fill the list with the calls whose call or any value contains the search
+        /// text, ignoring case.
+        /// </summary>
+        private void FillCallsAsLogged()
+        {
+            if (CallsAsLogged == null || ListViewCallsAsLogged == null)
+            {
+                return;
+            }
+
+            string find = TextBoxCallsAsLoggedSearch.Text.Trim();
+            List<ListViewItem> items = new List<ListViewItem>();
+
+            foreach (CallAsLogged callAsLogged in CallsAsLogged)
+            {
+                if (find.Length > 0
+                    && callAsLogged.Call.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0
+                    && !callAsLogged.Values.Any(v => (v.Value ?? "").IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0))
+                {
+                    continue;
+                }
+
+                string values = string.Join(", ", callAsLogged.Values.Select(v =>
+                    (string.IsNullOrEmpty(v.Value) ? "(blank)" : v.Value) + " (" + v.Count.ToString("N0") + ")"));
+
+                items.Add(new ListViewItem(new[] { callAsLogged.Call, callAsLogged.Total.ToString("N0"), values }) { Tag = callAsLogged });
+            }
+
+            ListViewCallsAsLogged.BeginUpdate();
+            ListViewCallsAsLogged.Items.Clear();
+            ListViewCallsAsLogged.Items.AddRange(items.ToArray());
+            ListViewCallsAsLogged.EndUpdate();
+            FillLastColumn(ListViewCallsAsLogged);
+
+            LabelCallsAsLoggedCount.Text = items.Count.ToString("N0") + " of " + CallsAsLogged.Count.ToString("N0") + " calls";
+        }
+
+        /// <summary>
+        /// Save the list as a workbook, Calls as logged.xlsx in the Report folder unless
+        /// another name or folder is chosen. The search doesn't filter it: every call
+        /// is written.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void ButtonCallsAsLoggedExport_Click(object sender, EventArgs e)
+        {
+            if (CallsAsLogged == null)
+            {
+                return;
+            }
+
+            using (SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = "Export Calls as logged",
+                Filter = "Excel workbook (*.xlsx)|*.xlsx",
+                DefaultExt = "xlsx",
+                AddExtension = true,
+                OverwritePrompt = true,
+                InitialDirectory = Directory.Exists(ReportFolder) ? ReportFolder : null,
+                FileName = PrintManager.CallsAsLoggedFileName(CallsAsLoggedSession)
+            })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                try
+                {
+                    PrintManager.WriteCallsAsLogged(dialog.FileName, CallsAsLogged);
+                    UpdateLabel("Calls as logged is in " + dialog.FileName);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, ex.Message, "Unable to export Calls as logged", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// A padding given in 96 DPI pixels, for this window's display.
+        /// </summary>
+        private Padding ScaledPadding(int left, int top, int right, int bottom)
+        {
+            return new Padding(LogicalToDeviceUnits(left), LogicalToDeviceUnits(top), LogicalToDeviceUnits(right), LogicalToDeviceUnits(bottom));
+        }
+
+        /// <summary>
+        /// Close the tab when the logs are cleared or reloaded: its list would be out of date.
+        /// </summary>
+        private void CloseCallsAsLogged()
+        {
+            CallsAsLogged = null;
+
+            if (TabPageCallsAsLogged != null && TabControlMain.Controls.Contains(TabPageCallsAsLogged))
+            {
+                TabControlMain.Controls.Remove(TabPageCallsAsLogged);
             }
         }
 

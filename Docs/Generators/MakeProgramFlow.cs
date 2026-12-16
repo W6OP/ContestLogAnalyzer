@@ -407,7 +407,7 @@ static class MakeProgramFlow
             new[] { "Review\\Review.rpt", "`PrintManager.PrintReviewReport`", "At scoring: review QSOs (unique calls that logged a grid and aren't on QRZ.com)." },
             new[] { "Score\\ CSV and PDF score sheets", "`PrintManager`, `PDFGenerator`", "At scoring. The PDFs (PDFsharp-MigraDoc 6.2.4) carry the version and time on each page." },
             new[] { "Run info.txt (base folder)", "`MainForm.WriteRunInfo`", "At scoring: version, time, logs used, left out and corrected, call lists, failed QRZ.com lookups." },
-            new[] { "Report\\Calls as logged.xlsx (CW Open: Calls as logged <session>.xlsx)", "`PrintManager.PrintCallsAsLogged`", "On request, before or after analysis: every call and the name or location copied for it, with counts. Called the Pre-analysis report until 3.0.14." });
+            new[] { "Report\\Calls as logged.xlsx (CW Open: Calls as logged <session>.xlsx)", "`PrintManager.CollectCallsAsLogged`, `WriteCallsAsLogged`", "On request, before or after analysis: the Calls as logged tab lists every call and the name or location copied for it, with counts; Export spreadsheet writes the workbook (the Report folder unless another is chosen). Called the Pre-analysis report until 3.0.14." });
 
         // 12 --------------------------------------------------------------
         H1("12. The other tools");

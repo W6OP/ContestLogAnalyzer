@@ -157,7 +157,7 @@ static class MakeHQPLogChecking
         Bullet("**Review report (Review.rpt):** QSOs that count but are worth a look. At present: unique calls that sent a grid and that QRZ.com has no record of.");
         Bullet("**Score sheet:** a CSV file and a PDF with each log's call, location, phone, CW and digital QSOs, total QSOs, multipliers, score and category. Every page of the PDF gives, at the foot, the analyzer version, when the logs were scored and the page number.");
         Bullet("**Run info.txt,** in the contest's output folder (for example HQP_2026), written each time the logs are scored: the analyzer version, when the logs were scored, the log folder, how many logs were analyzed and which were corrected, left out or couldn't be used, the Hawaii call list and bad call list used, and whether any QRZ.com lookup failed. It shows which version and which inputs produced a set of results.");
-        Bullet("**Calls as logged** (called the Pre-analysis report until 3.0.14): a workbook of every call, the locations other stations logged for it and how often, for spotting busted calls, copying errors and stations that moved. It can be made before or after analysis.");
+        Bullet("**Calls as logged** (called the Pre-analysis report until 3.0.14): a tab listing every call, the locations other stations logged for it and how often, for spotting busted calls, copying errors and stations that moved. It has a search box, and Export spreadsheet saves it as a workbook. It can be made before or after analysis.");
 
         H1("9. Questions for you");
         Number("**QRZ.com state or the station's own log.** When a station that sent a grid also sent a log, the state it sent in its own log is used rather than its QRZ.com address. Do you agree?");

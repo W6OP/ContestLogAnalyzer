@@ -6,8 +6,9 @@ was called the **Pre-analysis report**; the name was misleading, because it
 can be made before or after analysis and it reports what was logged, not what
 the analysis found. Use the new names below.
 
-Code on Windows: `PrintManager.PrintCallsAsLogged()` in PrintEngine, started
-from `ButtonCallsAsLogged_Click` in `MainForm.cs`.
+Code on Windows: `PrintManager.CollectCallsAsLogged()` and
+`WriteCallsAsLogged()` in PrintEngine, and the Calls as logged region of
+`MainForm.cs` (started from `ButtonCallsAsLogged_Click`).
 
 ## What it is for
 
@@ -36,8 +37,11 @@ It doesn't change any QSO, score or report. It only reads the logs.
   analyzed.
 - Check logs are included: they are loaded logs like any other.
 - It runs in the background. The status line says "Listing the calls as
-  logged" while it runs, then "Calls as logged is in <Report folder>", or
+  logged" while it runs, then "Calls as logged lists <N> calls", or
   "Calls as logged failed. <message>".
+- When it finishes it opens the **Calls as logged** tab (see "The tab"
+  below). Clicking the button again refreshes the list; clearing or
+  reloading the logs closes the tab.
 
 ## What it reads
 
@@ -57,10 +61,34 @@ dupe and X-QSO lines are all counted. For each QSO it takes two values:
   - CW Open: the name logged for the other station, as logged.
   - A missing value is listed as an empty cell.
 
-## What it writes
+## The tab
 
-One Excel workbook (.xlsx) in the **Report** folder of the contest's output
-folder. Any existing file with the same name is replaced.
+Windows (since 2026-12-16, after 3.0.15) shows the list in a tab before
+anything is written, as the Mac already does:
+
+- A heading, **Calls as logged**, and a line under it: "The locations (CW
+  Open: names) other stations logged for each call, and how many times.
+  Every QSO counts, dupes and rejected QSOs included."
+- A search box ("Search calls or values") and an **Export spreadsheet**
+  button beside it.
+- A line "<shown> of <all> calls", e.g. "1,861 of 1,861 calls".
+- The list, one row per call, sorted by call, with three columns:
+  - **Call**;
+  - **Total**: how many QSOs have the call;
+  - **Locations** (CW Open: **Names**): each value with its count, in
+    first-met order, separated by commas, e.g. `KON (14), HI (5), VOL (1),
+    HIL (3), KOH (1), WHN (1)`. An empty value shows as `(blank)`.
+- The search keeps the calls whose call or any value contains the text,
+  ignoring case, as you type. It filters the list only.
+- **Export spreadsheet** asks where to save, starting in the Report folder
+  with the name below, and writes **every** call, whatever the search. The
+  status line then says "Calls as logged is in <file>".
+
+## What Export spreadsheet writes
+
+One Excel workbook (.xlsx), usually in the **Report** folder of the contest's
+output folder, with the name below. Any existing
+file with the same name is replaced.
 
 - HQP: `Calls as logged.xlsx`
 - CW Open: `Calls as logged <session>.xlsx`, for example

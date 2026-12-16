@@ -26,7 +26,6 @@ namespace W6OP.PrintEngine
         private ContestName ActiveContest { get; set; }
         private int ContestYear { get; set; }
 
-        private List<Tuple<string, int, string, int>> CallNameCountList;
 
         /// <summary>
         /// Constructor
@@ -955,47 +954,71 @@ namespace W6OP.PrintEngine
 
         /// <summary>
         /// Write the Calls as logged workbook (called the Pre-analysis report until
-        /// 3.0.15): for every call in the logs, what the other stations logged for
-        /// it (the location in the HQP, the name in the CW Open) and how many times.
-        /// It can be written before or after analysis and changes nothing.
+        /// 3.0.15) to the Report folder: for every call in the logs, what the other
+        /// stations logged for it (the location in the HQP, the name in the CW Open)
+        /// and how many times. It can be written before or after analysis and
+        /// changes nothing.
         /// </summary>
         /// <param name="reportPath"></param>
         /// <param name="session"></param>
         /// <param name="contestLogs"></param>
         public void PrintCallsAsLogged(string reportPath, string session, List<ContestLog> contestLogs)
         {
-            ListUniqueCallNamePairs(reportPath, session, contestLogs);
+            WriteCallsAsLogged(Path.Combine(reportPath, CallsAsLoggedFileName(session)), CollectCallsAsLogged(contestLogs));
         }
 
         /// <summary>
-        /// Create the workbook and its first sheet, one row for each distinct pair of
-        /// call and value (location or name).
+        /// The workbook's usual name: Calls as logged.xlsx, or Calls as logged
+        /// &lt;session&gt;.xlsx for the CW Open.
         /// </summary>
-        /// <param name="reportPath"></param>
         /// <param name="session"></param>
-        /// <param name="contestLogs"></param>
-        private void ListUniqueCallNamePairs(string reportPath, string session, List<ContestLog> contestLogs)
+        /// <returns></returns>
+        public string CallsAsLoggedFileName(string session)
         {
-            string header1 = "Call Sign";
-            string header2 = null;
-            string workbookName = null;
-            string fileName = null;
+            return ActiveContest == ContestName.CW_OPEN ? "Calls as logged " + session + ".xlsx" : "Calls as logged.xlsx";
+        }
 
-            List<Tuple<string, string>> distinctCallNamePairs;
+        /// <summary>
+        /// Every call in the logs, sorted by call, with what the other stations
+        /// logged for it in first-met order and how many times. Every QSO line
+        /// counts, whatever its status.
+        /// </summary>
+        /// <param name="contestLogs"></param>
+        /// <returns></returns>
+        public List<CallAsLogged> CollectCallsAsLogged(List<ContestLog> contestLogs)
+        {
+            Dictionary<string, CallAsLogged> calls = new Dictionary<string, CallAsLogged>();
+            List<CallAsLogged> firstMet = new List<CallAsLogged>();
 
-            switch (ActiveContest)
+            foreach (QSO qso in contestLogs.SelectMany(z => z.QSOCollection))
             {
-                case ContestName.HQP:
-                    header2 = "Location";
-                    workbookName = "Every call and location";
-                    fileName = Path.Combine(reportPath, "Calls as logged.xlsx");
-                    break;
-                case ContestName.CW_OPEN:
-                    header2 = "Operator Name";
-                    workbookName = "Every call and name";
-                    fileName = Path.Combine(reportPath, "Calls as logged " + session + ".xlsx");
-                    break;
+                string call = qso.ContactCall ?? "";
+
+                if (!calls.TryGetValue(call, out CallAsLogged callAsLogged))
+                {
+                    callAsLogged = new CallAsLogged(call);
+                    calls.Add(call, callAsLogged);
+                    firstMet.Add(callAsLogged);
+                }
+
+                callAsLogged.Add(ReceivedNameOrEntity(qso));
             }
+
+            // OrderBy is stable, so the values keep their first-met order
+            return firstMet.OrderBy(c => c.Call).ToList();
+        }
+
+        /// <summary>
+        /// Write the workbook: sheet 1 has one row for each call and value, sheet 2
+        /// (Counts) adds the call's total and each value's count. Any file with the
+        /// same name is replaced.
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <param name="callsAsLogged"></param>
+        public void WriteCallsAsLogged(string fileName, List<CallAsLogged> callsAsLogged)
+        {
+            bool hqp = ActiveContest != ContestName.CW_OPEN;
+            string valueHeader = hqp ? "Location" : "Operator Name";
 
             FileInfo newFile = new FileInfo(fileName);
 
@@ -1004,89 +1027,48 @@ namespace W6OP.PrintEngine
                 newFile.Delete();  // ensures we create a new workbook
             }
 
-            distinctCallNamePairs = CollectAllCallNamePairs(contestLogs);
-
             using (SpreadsheetDocument document = SpreadsheetDocument.Create(fileName, SpreadsheetDocumentType.Workbook))
             {
-                // add workbookpart
                 WorkbookPart workbookPart = CreateWorkBookPart(document);
 
+                // sheet 1: every distinct call and value
                 WorksheetPart worksheetPart = AddWorkSheetPart(workbookPart);
-
-                AddWorkSheet(workbookPart, worksheetPart, workbookName);
-
-                // Get the sheetData cell table.
+                AddWorkSheet(workbookPart, worksheetPart, hqp ? "Every call and location" : "Every call and name");
                 SheetData sheetData = worksheetPart.Worksheet.GetFirstChild<SheetData>();
 
-                // row 1 is the headings, the pairs start on row 2
-                AppendRow(sheetData, 1, (header1, false), (header2, false));
+                // row 1 is the headings, the data starts on row 2
+                uint rowIndex = 1;
+                AppendRow(sheetData, rowIndex++, ("Call Sign", false), (valueHeader, false));
 
-                for (int i = 0; i < distinctCallNamePairs.Count; i++)
+                foreach (CallAsLogged callAsLogged in callsAsLogged)
                 {
-                    AppendRow(sheetData, (uint)i + 2, (distinctCallNamePairs[i].Item1, false), (distinctCallNamePairs[i].Item2, false));
+                    foreach (CallAsLogged.ValueCount value in callAsLogged.Values)
+                    {
+                        AppendRow(sheetData, rowIndex++, (callAsLogged.Call, false), (value.Value, false));
+                    }
                 }
 
-                ListCallNameOccurences(contestLogs, document, distinctCallNamePairs);
-            }
-        }
+                // sheet 2: the counts, with the call and total on each call's first row only
+                worksheetPart = AddWorkSheetPart(workbookPart);
+                AddWorkSheet(workbookPart, worksheetPart, "Counts");
+                sheetData = worksheetPart.Worksheet.GetFirstChild<SheetData>();
 
-        /// <summary>
-        /// Add to the workbook and worksheet.
-        /// This lists every call sign, the total number of times that cal was referenced
-        /// and a count of each different entity that call sign has listed.
-        /// </summary>
-        /// <param name="callNameCountList"></param>
-        /// <param name="_BaseReportFolder"></param>
-        /// <param name="v"></param>
-        private void ListCallNameOccurences(List<ContestLog> contestLogs, SpreadsheetDocument document, List<Tuple<string, string>> distinctCallNamePairs)
-        {
-            string worksheetName = null;
-            string header1 = "Call Sign";
-            string header2 = null;
-            string header3 = null;
-            string header4 = null;
+                rowIndex = 1;
+                AppendRow(sheetData, rowIndex++, ("Call Sign", false), ("Total", false), (valueHeader, false), ("Count", false));
 
-            switch (ActiveContest)
-            {
-                case ContestName.HQP:
-                    worksheetName = @"Counts";
-                    header2 = "Total";
-                    header3 = "Location";
-                    header4 = "Count";
-                    break;
-                case ContestName.CW_OPEN:
-                    worksheetName = @"Counts";
-                    header2 = "Total";
-                    header3 = "Operator Name";
-                    header4 = "Count";
-                    break;
-            }
-
-            CallNameCountList = CollectCallNameHitData(distinctCallNamePairs, contestLogs);
-
-            using (document)
-            {
-                WorkbookPart workbookPart = document.WorkbookPart;
-
-                // Add another worksheet with data
-                WorksheetPart worksheetPart = AddWorkSheetPart(workbookPart);
-                AddWorkSheet(workbookPart, worksheetPart, worksheetName);
-
-                SheetData sheetData = worksheetPart.Worksheet.GetFirstChild<SheetData>();
-
-                // row 1 is the headings, the counts start on row 2
-                AppendRow(sheetData, 1, (header1, false), (header2, false), (header3, false), (header4, false));
-
-                for (int i = 0; i < CallNameCountList.Count; i++)
+                foreach (CallAsLogged callAsLogged in callsAsLogged)
                 {
-                    Tuple<string, int, string, int> callNameCount = CallNameCountList[i];
+                    bool first = true;
 
-                    // the total is only shown on the first row of each call
-                    AppendRow(sheetData, (uint)i + 2,
-                        (callNameCount.Item1, false),
-                        (callNameCount.Item2 != 0 ? callNameCount.Item2.ToString() : null, true),
-                        (callNameCount.Item3, false),
-                        (callNameCount.Item4.ToString(), true));
+                    foreach (CallAsLogged.ValueCount value in callAsLogged.Values)
+                    {
+                        AppendRow(sheetData, rowIndex++,
+                            (first ? callAsLogged.Call : "", false),
+                            (first ? callAsLogged.Total.ToString() : null, true),
+                            (value.Value, false),
+                            (value.Count.ToString(), true));
+                        first = false;
+                    }
                 }
             }
         }
@@ -1189,80 +1171,45 @@ namespace W6OP.PrintEngine
             return ActiveContest == ContestName.HQP ? qso.ContactEntity : qso.ContactName;
         }
 
-        /// <summary>
-        /// Get a list of all distinct call/name (or call/entity) pairs grouped by call sign.
-        /// This is used for the bad call list.
-        /// </summary>
-        /// <param name="contestLogList"></param>
-        private List<Tuple<string, string>> CollectAllCallNamePairs(List<ContestLog> contestLogList)
-        {
-            // list of all distinct call/name pairs
-            List<Tuple<string, string>> distinctCallNamePairs = contestLogList.SelectMany(z => z.QSOCollection)
-              .Select(r => new Tuple<string, string>(r.ContactCall, ReceivedNameOrEntity(r)))
-              .GroupBy(p => new Tuple<string, string>(p.Item1, p.Item2))
-              .Select(g => g.First())
-              .OrderBy(q => q.Item1)
-              .ToList();
-
-            return distinctCallNamePairs;
-        }
-
-        /// <summary>
-        /// Take the list of distinct call signs and a list of all call/name pairs. For every
-        /// call sign see how many times it was used. Also, get the call and name combination
-        /// and see how many times each name was used.
-        /// </summary>
-        /// <param name="distinctCallNamePairs"></param>
-        /// <param name="contestLogList"></param>
-        /// <returns></returns>
-        private List<Tuple<string, int, string, int>> CollectCallNameHitData(List<Tuple<string, string>> distinctCallNamePairs, List<ContestLog> contestLogList)
-        {
-            string currentCall = "";
-            string previousCall = "";
-            int count = 0;
-
-            CallNameCountList = new List<Tuple<string, int, string, int>>();
-
-            // count every call and every call/name pair in one pass over the QSOs
-            // (this used to search all the QSOs twice for every pair)
-            Dictionary<string, int> callCounts = new Dictionary<string, int>();
-            Dictionary<(string Call, string Name), int> callNameCounts = new Dictionary<(string Call, string Name), int>();
-
-            foreach (QSO qso in contestLogList.SelectMany(z => z.QSOCollection))
-            {
-                callCounts.TryGetValue(qso.ContactCall, out int calls);
-                callCounts[qso.ContactCall] = calls + 1;
-
-                string received = ReceivedNameOrEntity(qso);
-
-                callNameCounts.TryGetValue((qso.ContactCall, received), out int names);
-                callNameCounts[(qso.ContactCall, received)] = names + 1;
-            }
-
-            for (int i = 0; i < distinctCallNamePairs.Count; i++)
-            {
-                string call = distinctCallNamePairs[i].Item1;
-                string name = distinctCallNamePairs[i].Item2;
-
-                if (previousCall != call)
-                {
-                    previousCall = call;
-                    currentCall = call;
-                    count = callCounts[call];
-                }
-                else
-                {
-                    currentCall = "";
-                    count = 0;
-                }
-
-                Tuple<string, int, string, int> tuple = new Tuple<string, int, string, int>(currentCall, count, name, callNameCounts[(call, name)]);
-
-                CallNameCountList.Add(tuple);
-            }
-
-            return CallNameCountList;
-        }
 
     } // end class
+
+    /// <summary>
+    /// One call in Calls as logged: how many QSOs have it, and each value (location
+    /// or name) the other stations logged for it, in first-met order, with its count.
+    /// </summary>
+    public class CallAsLogged
+    {
+        public class ValueCount
+        {
+            public string Value { get; internal set; }
+            public int Count { get; internal set; }
+        }
+
+        public CallAsLogged(string call)
+        {
+            Call = call;
+        }
+
+        public string Call { get; }
+
+        public int Total { get; private set; }
+
+        public List<ValueCount> Values { get; } = new List<ValueCount>();
+
+        internal void Add(string value)
+        {
+            Total++;
+
+            ValueCount valueCount = Values.Find(v => v.Value == value);
+
+            if (valueCount == null)
+            {
+                valueCount = new ValueCount { Value = value };
+                Values.Add(valueCount);
+            }
+
+            valueCount.Count++;
+        }
+    }
 }

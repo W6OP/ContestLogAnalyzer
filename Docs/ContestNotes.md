@@ -280,20 +280,34 @@ same for both contests. The PDFs were compared by size only.
 
 ## Calls as logged (the Pre-analysis report until 3.0.14)
 
-The **Calls as logged** button in Tools writes `Calls as logged.xlsx` (HQP)
-or `Calls as logged <session>.xlsx` (CW Open) to the Report folder. Before
-analysis it covers the included logs; after analysis, the logs analyzed. It
-uses what each station copied for the other station (contact call, and the
-name in the CW Open or the district, state, province or DX in the HQP),
-X-QSOs included:
+The **Calls as logged** button in Tools opens the **Calls as logged** tab
+(since 2026-12-16, after 3.0.15; before that it wrote the workbook straight
+away). Before analysis it covers the included logs; after analysis, the logs
+analyzed. It uses what each station copied for the other station (contact
+call, and the name in the CW Open or the district, state, province or DX in
+the HQP), X-QSOs, dupes and rejected QSOs included. Clicking it again
+refreshes the list; clearing or reloading the logs closes the tab.
 
-- **Every call and location** (HQP) or **Every call and name** (CW Open):
-  every distinct call and copied value, sorted by call.
-- **Counts:** for each call, how many times it was worked, then each value
-  copied for it and how many times. A call worked once or twice may be
-  busted; a value copied once when everyone else copied another may be wrong.
+- **The tab:** one row per call, sorted by call: Call, Total (QSOs with that
+  call) and Locations (CW Open: Names), each value with its count in
+  first-met order, e.g. `KON (14), HI (5), VOL (1)`. An empty value shows as
+  `(blank)`. The search box keeps the calls whose call or any value contains
+  the text (case ignored); the line under it says "N of M calls". Columns
+  sort by click.
+- **Export spreadsheet** saves every call (the search doesn't filter it) to
+  `Calls as logged.xlsx` (HQP) or `Calls as logged <session>.xlsx` (CW Open),
+  in the Report folder unless another name or folder is chosen. It has two
+  sheets:
+  - **Every call and location** (HQP) or **Every call and name** (CW Open):
+    every distinct call and copied value, sorted by call.
+  - **Counts:** for each call, how many times it was worked, then each value
+    copied for it and how many times. A call worked once or twice may be
+    busted; a value copied once when everyone else copied another may be wrong.
 
-Code: `PrintManager.PrintCallsAsLogged()` (PrintEngine).
+Code: `MainForm` region Calls as logged (the tab, made in code the first time
+it is needed); `PrintManager.CollectCallsAsLogged()` and
+`WriteCallsAsLogged()` (PrintEngine). `PrintCallsAsLogged()` writes the
+workbook to the Report folder in one step; ScoreBench uses it.
 
 **Renamed (2026-12-15, 3.0.15).** It was the Pre-analysis report, with
 `Unique_Calls_Entities_.xlsx` / `Unique_Call_Names_<session>.xlsx` and sheets
