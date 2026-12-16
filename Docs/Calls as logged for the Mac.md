@@ -1,6 +1,6 @@
 # Calls as logged: a specification for the Mac version
 
-This describes what the Windows Contest Log Analyzer (3.0.16 and later) does
+This describes what the Windows Contest Log Analyzer (3.0.17 and later) does
 when the **Calls as logged** button is clicked, closely enough to reproduce
 it or to check the Mac version against it. Until 3.0.14 it was called the
 **Pre-analysis report**; the name was misleading, because it can be made
@@ -8,7 +8,7 @@ before or after analysis and it reports what was logged, not what the
 analysis found. Use the new names below.
 
 The Mac already has a Calls as logged view, and Windows 3.0.16 copied its
-layout. Its 2026 HQP list matches Windows: 1,861 calls. After 3.0.16 Windows
+layout. Its 2026 HQP list matches Windows: 1,861 calls. Windows 3.0.17
 added two things the Mac needs: a **Logs** column (and a Logs column E in the
 Counts sheet), and the **Only calls with more than one location** check box,
 which is the location variation report. Export now writes the calls listed.
@@ -95,8 +95,8 @@ anything is written, as the Mac already does:
     logged the call with two values is under both (K6GHA: HI and HIL).
 - The search keeps the calls whose call or any value contains the text,
   ignoring case, as you type.
-- **The check box is the location variation report** (Windows, after
-  3.0.16): ticked, it keeps only the calls with more than one value, so the
+- **The check box is the location variation report** (Windows
+  3.0.17): ticked, it keeps only the calls with more than one value, so the
   stations that moved, were miscopied or share a call. 2026 HQP: 22 of 1,861
   calls (AH6WP is one); CW Open Session 3: 128 of 785. It works with the
   search: both filters apply.
@@ -179,7 +179,7 @@ give 984 pairs (for example 7L2VPL: Total 6, HIDE 5, JIDE 1).
 
 ## Checks for the Mac
 
-Compare the Mac's view and export with Windows 3.0.16 on the same logs:
+Compare the Mac's view and export with Windows 3.0.17 on the same logs:
 
 1. **Which logs count.** The Mac's subtitle says "including duplicate and
    excluded contacts". On Windows, dupe and rejected QSOs are counted, but

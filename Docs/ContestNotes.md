@@ -296,8 +296,8 @@ refreshes the list; clearing or reloading the logs closes the tab.
   value contains the text (case ignored); the line under it says "N of M
   calls". Columns sort by click; a cut-off cell shows in full on hover.
 - **Only calls with more than one location** (CW Open: name), a check box
-  under Export spreadsheet, is the **location variation report** (added
-  2026-12-16, after 3.0.16): only the calls the other logs recorded with more
+  under Export spreadsheet, is the **location variation report** (added in
+  3.0.17, 2026-12-16): only the calls the other logs recorded with more
   than one value, for spotting stations that moved, were miscopied or share a
   call. 2026 HQP: 22 of 1,861 calls, e.g. AH6WP (KON 14, HI 5, HIL 3, VOL,
   KOH and WHN once each); CW Open Session 3: 128 of 785. It covers stations
@@ -312,7 +312,7 @@ refreshes the list; clearing or reloading the logs closes the tab.
     every distinct call and copied value, sorted by call.
   - **Counts:** for each call, how many times it was worked, then each value
     copied for it, how many times and the logs that copied it (column E,
-    Logs, added after 3.0.16). A call worked once or twice may be busted; a
+    Logs, added in 3.0.17). A call worked once or twice may be busted; a
     value copied once when everyone else copied another may be wrong.
 
 Code: `MainForm` region Calls as logged (the tab, made in code the first time
@@ -1165,9 +1165,14 @@ the screen the main window is on, side by side; one is centered on it.
   Mac version: each call, its total and every location (or name) logged for
   it with its count, a search box and **Export spreadsheet**, which saves
   the same workbook as before. Every score and report is the same as 3.0.15.
+- **3.0.17** (2026-12-16) adds the **location variation report** to the
+  Calls as logged tab: a check box, Only calls with more than one location
+  (CW Open: name), and a Logs column naming the logs behind each value (also
+  column E of the Counts sheet). Export spreadsheet now writes the calls
+  listed. Every score and report is the same as 3.0.16.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.16 is the Latest release.** Whether a superseded release is deleted on
+**3.0.17 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -1182,7 +1187,7 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.17 -m "Contest Log Analyzer 3.0.17"`,
+2. Commit, push and tag it (`git tag -a v3.0.18 -m "Contest Log Analyzer 3.0.18"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
@@ -1197,7 +1202,7 @@ To make a release:
    installer still has them, unused. PDFsharp needs only the two
    `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.17 --verify-tag --latest --title "Contest Log Analyzer 3.0.17" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.18 --verify-tag --latest --title "Contest Log Analyzer 3.0.18" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
