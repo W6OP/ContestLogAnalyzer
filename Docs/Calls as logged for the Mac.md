@@ -8,11 +8,22 @@ before or after analysis and it reports what was logged, not what the
 analysis found. Use the new names below.
 
 The Mac already has a Calls as logged view, and Windows 3.0.16 copied its
-layout. Its 2026 HQP list matches Windows: 1,861 calls. Windows 3.0.17
-added two things the Mac needs: a **Logs** column (and a Logs column E in the
-Counts sheet), and the **Only calls with more than one location** check box,
-which is the location variation report. Export now writes the calls listed.
-"Checks for the Mac" at the end lists what to compare.
+layout; both count 1,861 calls in the 2026 HQP logs.
+
+**What to change on the Mac to match Windows 3.0.17:**
+
+1. Add a **Logs** column to the list: for each value, the calls of the logs
+   that logged it (see "The tab").
+2. Add the check box **Only calls with more than one location** (CW Open:
+   **name**), the location variation report: ticked, it lists only the calls
+   with more than one value (2026 HQP: 22 calls).
+3. Make **Export spreadsheet** write the calls listed, after the search and
+   the check box, instead of every call. With the box ticked, suggest a name
+   ending in " - more than one location" (CW Open: " - more than one name").
+4. Add column E, **Logs**, to the Counts sheet (see "Sheet 2").
+5. Settle the "excluded contacts" wording (check 1 at the end).
+
+"Checks for the Mac" at the end lists what to compare once it's done.
 
 Code on Windows: `PrintManager.CollectCallsAsLogged()` and
 `WriteCallsAsLogged()` in PrintEngine, and the Calls as logged region of
@@ -196,8 +207,8 @@ Compare the Mac's view and export with Windows 3.0.17 on the same logs:
 5. **Totals.** For each call, the counts add up to the Total. Spot checks
    from 2026 HQP: AH6WP 25 (KON 14, HI 5, VOL 1, HIL 3, KOH 1, WHN 1); AH7RF
    219 (KOH 219).
-6. **Search.** Matches the call or any value, ignoring case, and filters the
-   list only; the count line shows "<shown> of <all> calls".
+6. **Search.** Matches the call or any value, ignoring case, as you type;
+   the count line shows "<shown> of <all> calls".
 7. **Export.** Writes the calls listed (search and check box), with the
    file name, the two sheet names (Every call and location / name, Counts)
    and the column headings above, Logs included, starting in the Report
