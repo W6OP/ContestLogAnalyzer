@@ -990,7 +990,8 @@ namespace W6OP.PrintEngine
             Dictionary<string, CallAsLogged> calls = new Dictionary<string, CallAsLogged>();
             List<CallAsLogged> firstMet = new List<CallAsLogged>();
 
-            foreach (QSO qso in contestLogs.SelectMany(z => z.QSOCollection))
+            foreach (ContestLog contestLog in contestLogs)
+            foreach (QSO qso in contestLog.QSOCollection)
             {
                 string call = qso.ContactCall ?? "";
 
@@ -1001,7 +1002,7 @@ namespace W6OP.PrintEngine
                     firstMet.Add(callAsLogged);
                 }
 
-                callAsLogged.Add(ReceivedNameOrEntity(qso));
+                callAsLogged.Add(ReceivedNameOrEntity(qso), contestLog.LogOwner);
             }
 
             // OrderBy is stable, so the values keep their first-met order
@@ -1010,7 +1011,8 @@ namespace W6OP.PrintEngine
 
         /// <summary>
         /// Write the workbook: sheet 1 has one row for each call and value, sheet 2
-        /// (Counts) adds the call's total and each value's count. Any file with the
+        /// (Counts) adds the call's total, each value's count and the logs that logged
+        /// it. Any file with the
         /// same name is replaced.
         /// </summary>
         /// <param name="fileName"></param>
@@ -1054,7 +1056,7 @@ namespace W6OP.PrintEngine
                 sheetData = worksheetPart.Worksheet.GetFirstChild<SheetData>();
 
                 rowIndex = 1;
-                AppendRow(sheetData, rowIndex++, ("Call Sign", false), ("Total", false), (valueHeader, false), ("Count", false));
+                AppendRow(sheetData, rowIndex++, ("Call Sign", false), ("Total", false), (valueHeader, false), ("Count", false), ("Logs", false));
 
                 foreach (CallAsLogged callAsLogged in callsAsLogged)
                 {
@@ -1066,7 +1068,8 @@ namespace W6OP.PrintEngine
                             (first ? callAsLogged.Call : "", false),
                             (first ? callAsLogged.Total.ToString() : null, true),
                             (value.Value, false),
-                            (value.Count.ToString(), true));
+                            (value.Count.ToString(), true),
+                            (string.Join(", ", value.Logs), false));
                         first = false;
                     }
                 }
@@ -1184,6 +1187,11 @@ namespace W6OP.PrintEngine
         {
             public string Value { get; internal set; }
             public int Count { get; internal set; }
+
+            /// <summary>
+            /// The logs (their owners' calls) that logged this value, sorted.
+            /// </summary>
+            public SortedSet<string> Logs { get; } = new SortedSet<string>(StringComparer.Ordinal);
         }
 
         public CallAsLogged(string call)
@@ -1197,7 +1205,7 @@ namespace W6OP.PrintEngine
 
         public List<ValueCount> Values { get; } = new List<ValueCount>();
 
-        internal void Add(string value)
+        internal void Add(string value, string logOwner)
         {
             Total++;
 
@@ -1210,6 +1218,7 @@ namespace W6OP.PrintEngine
             }
 
             valueCount.Count++;
+            valueCount.Logs.Add(logOwner ?? "");
         }
     }
 }

@@ -289,20 +289,31 @@ the HQP), X-QSOs, dupes and rejected QSOs included. Clicking it again
 refreshes the list; clearing or reloading the logs closes the tab.
 
 - **The tab:** one row per call, sorted by call: Call, Total (QSOs with that
-  call) and Locations (CW Open: Names), each value with its count in
-  first-met order, e.g. `KON (14), HI (5), VOL (1)`. An empty value shows as
-  `(blank)`. The search box keeps the calls whose call or any value contains
-  the text (case ignored); the line under it says "N of M calls". Columns
-  sort by click.
-- **Export spreadsheet** saves every call (the search doesn't filter it) to
-  `Calls as logged.xlsx` (HQP) or `Calls as logged <session>.xlsx` (CW Open),
-  in the Report folder unless another name or folder is chosen. It has two
-  sheets:
+  call), Locations (CW Open: Names), each value with its count in first-met
+  order, e.g. `KON (14), HI (5), VOL (1)`, and Logs, the logs behind each
+  value, e.g. `KON: AA0FO, AA6MU, ...; HI: JE1LFX, K6GHA, ...`. An empty
+  value shows as `(blank)`. The search box keeps the calls whose call or any
+  value contains the text (case ignored); the line under it says "N of M
+  calls". Columns sort by click; a cut-off cell shows in full on hover.
+- **Only calls with more than one location** (CW Open: name), a check box
+  under Export spreadsheet, is the **location variation report** (added
+  2026-12-16, after 3.0.16): only the calls the other logs recorded with more
+  than one value, for spotting stations that moved, were miscopied or share a
+  call. 2026 HQP: 22 of 1,861 calls, e.g. AH6WP (KON 14, HI 5, HIL 3, VOL,
+  KOH and WHN once each); CW Open Session 3: 128 of 785. It covers stations
+  that sent no log; a station's own log that sends more than one location is
+  flagged on Log status instead.
+- **Export spreadsheet** saves the calls listed (after the search and the
+  check box) to `Calls as logged.xlsx` (HQP) or `Calls as logged
+  <session>.xlsx` (CW Open), with " - more than one location" (or name)
+  added when the check box is ticked, in the Report folder unless another
+  name or folder is chosen. It has two sheets:
   - **Every call and location** (HQP) or **Every call and name** (CW Open):
     every distinct call and copied value, sorted by call.
   - **Counts:** for each call, how many times it was worked, then each value
-    copied for it and how many times. A call worked once or twice may be
-    busted; a value copied once when everyone else copied another may be wrong.
+    copied for it, how many times and the logs that copied it (column E,
+    Logs, added after 3.0.16). A call worked once or twice may be busted; a
+    value copied once when everyone else copied another may be wrong.
 
 Code: `MainForm` region Calls as logged (the tab, made in code the first time
 it is needed); `PrintManager.CollectCallsAsLogged()` and

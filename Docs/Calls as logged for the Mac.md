@@ -8,8 +8,11 @@ before or after analysis and it reports what was logged, not what the
 analysis found. Use the new names below.
 
 The Mac already has a Calls as logged view, and Windows 3.0.16 copied its
-layout. Its 2026 HQP list matches Windows: 1,861 calls. "Checks for the Mac"
-at the end lists what to compare.
+layout. Its 2026 HQP list matches Windows: 1,861 calls. After 3.0.16 Windows
+added two things the Mac needs: a **Logs** column (and a Logs column E in the
+Counts sheet), and the **Only calls with more than one location** check box,
+which is the location variation report. Export now writes the calls listed.
+"Checks for the Mac" at the end lists what to compare.
 
 Code on Windows: `PrintManager.CollectCallsAsLogged()` and
 `WriteCallsAsLogged()` in PrintEngine, and the Calls as logged region of
@@ -76,18 +79,34 @@ anything is written, as the Mac already does:
   Every QSO counts, dupes and rejected QSOs included."
 - A search box ("Search calls or values") and an **Export spreadsheet**
   button beside it.
-- A line "<shown> of <all> calls", e.g. "1,861 of 1,861 calls".
-- The list, one row per call, sorted by call, with three columns:
+- A line "<shown> of <all> calls", e.g. "1,861 of 1,861 calls", and on the
+  same line, at the right, a check box **Only calls with more than one
+  location** (CW Open: **name**), unticked when the tab opens.
+- The list, one row per call, sorted by call, with four columns:
   - **Call**;
   - **Total**: how many QSOs have the call;
   - **Locations** (CW Open: **Names**): each value with its count, in
     first-met order, separated by commas, e.g. `KON (14), HI (5), VOL (1),
-    HIL (3), KOH (1), WHN (1)`. An empty value shows as `(blank)`.
+    HIL (3), KOH (1), WHN (1)`. An empty value shows as `(blank)`;
+  - **Logs**: for each value, in the same order, the value, a colon and the
+    calls of the logs that logged it, sorted and separated by commas; the
+    values are separated by semicolons, e.g. `KON: AA0FO, AA6MU, AA7V, ...;
+    HI: JE1LFX, K6GHA, VE3CWU, W0PI, W6IA; VOL: K4GM; ...`. A log that
+    logged the call with two values is under both (K6GHA: HI and HIL).
 - The search keeps the calls whose call or any value contains the text,
-  ignoring case, as you type. It filters the list only.
+  ignoring case, as you type.
+- **The check box is the location variation report** (Windows, after
+  3.0.16): ticked, it keeps only the calls with more than one value, so the
+  stations that moved, were miscopied or share a call. 2026 HQP: 22 of 1,861
+  calls (AH6WP is one); CW Open Session 3: 128 of 785. It works with the
+  search: both filters apply.
 - **Export spreadsheet** asks where to save, starting in the Report folder
-  with the name below, and writes **every** call, whatever the search. The
-  status line then says "Calls as logged is in <file>".
+  with the name below, and writes **the calls listed**, after the search and
+  the check box. With the check box ticked the suggested name ends in
+  " - more than one location" (CW Open: " - more than one name"), e.g.
+  `Calls as logged - more than one location.xlsx`. The button is disabled
+  when the list is empty. The status line then says "Calls as logged is in
+  <file>".
 
 ## What Export spreadsheet writes
 
@@ -126,6 +145,7 @@ Sheet name: **Counts**.
 | B | Total | how many QSOs, in all covered logs, have this call; first row of each call only |
 | C | Location (HQP) or Operator Name (CW Open) | one value copied for it |
 | D | Count | how many of those QSOs have this value |
+| E | Logs | the calls of the logs that logged this value, sorted, separated by ", " |
 
 The rows are in the same order as sheet 1, one per pair. For each call, the
 Counts add up to the Total. The cells in A and B are left empty on the second
@@ -133,15 +153,15 @@ and later rows of a call, so each call reads as a block.
 
 Example from the 2026 HQP logs (Windows 3.0.16: 1,861 calls, 1,896 pairs):
 
-| Call Sign | Total | Location | Count |
-|---|---:|---|---:|
-| AH6WP | 25 | KON | 14 |
-| | | HI | 5 |
-| | | VOL | 1 |
-| | | HIL | 3 |
-| | | KOH | 1 |
-| | | WHN | 1 |
-| AH7RF | 219 | KOH | 219 |
+| Call Sign | Total | Location | Count | Logs |
+|---|---:|---|---:|---|
+| AH6WP | 25 | KON | 14 | AA0FO, AA6MU, AA7V, K2DFC, K6ICS, KE0TT, N6MU, N6TQ, N7EPD, N7IR, NN3E, VE3WG, WA9LEY, ZL3P |
+| | | HI | 5 | JE1LFX, K6GHA, VE3CWU, W0PI, W6IA |
+| | | VOL | 1 | K4GM |
+| | | HIL | 3 | K6GHA, KY7M |
+| | | KOH | 1 | N8II |
+| | | WHN | 1 | W0ZB |
+| AH7RF | 219 | KOH | 219 | (every log that worked AH7RF) |
 
 The values within a call are in first-met order, not sorted, so their order
 depends on the order the logs were loaded. The 2026 CW Open Session 3 logs
@@ -178,6 +198,9 @@ Compare the Mac's view and export with Windows 3.0.16 on the same logs:
    219 (KOH 219).
 6. **Search.** Matches the call or any value, ignoring case, and filters the
    list only; the count line shows "<shown> of <all> calls".
-7. **Export.** Writes every call whatever the search, with the file name,
-   the two sheet names (Every call and location / name, Counts) and the
-   column headings above, starting in the Report folder.
+7. **Export.** Writes the calls listed (search and check box), with the
+   file name, the two sheet names (Every call and location / name, Counts)
+   and the column headings above, Logs included, starting in the Report
+   folder.
+8. **Location variation.** With the check box ticked the 2026 HQP list has
+   22 calls; AH6WP's Logs cell is the one in the example above.

@@ -3091,6 +3091,8 @@ namespace W6OP.ContestLogAnalyzer
         private Label LabelCallsAsLoggedCount;
         private Button ButtonCallsAsLoggedExport;
         private List<CallAsLogged> CallsAsLogged;
+        private List<CallAsLogged> CallsAsLoggedShown;
+        private CheckBox CheckBoxCallsAsLoggedVaried;
         private string CallsAsLoggedSession;
 
         private const int EM_SETCUEBANNER = 0x1501;
@@ -3170,6 +3172,7 @@ namespace W6OP.ContestLogAnalyzer
             LabelCallsAsLoggedSubtitle.Text = (hqp ? "The locations" : "The names") + " other stations logged for each call, and how many times. "
                 + "Every QSO counts, dupes and rejected QSOs included.";
             ListViewCallsAsLogged.Columns[2].Text = hqp ? "Locations" : "Names";
+            CheckBoxCallsAsLoggedVaried.Text = hqp ? "Only calls with more than one location" : "Only calls with more than one name";
 
             if (!TabControlMain.Controls.Contains(TabPageCallsAsLogged))
             {
@@ -3196,12 +3199,14 @@ namespace W6OP.ContestLogAnalyzer
                 Dock = DockStyle.Fill,
                 FullRowSelect = true,
                 HideSelection = false,
+                ShowItemToolTips = true,
                 View = View.Details,
                 UseCompatibleStateImageBehavior = false
             };
             ListViewCallsAsLogged.Columns.Add("Call", LogicalToDeviceUnits(160));
             ListViewCallsAsLogged.Columns.Add("Total", LogicalToDeviceUnits(90), HorizontalAlignment.Right);
-            ListViewCallsAsLogged.Columns.Add("Locations", LogicalToDeviceUnits(400));
+            ListViewCallsAsLogged.Columns.Add("Locations", LogicalToDeviceUnits(360));
+            ListViewCallsAsLogged.Columns.Add("Logs", LogicalToDeviceUnits(400));
             Theme.UseExplorerStyle(ListViewCallsAsLogged);
             ListViewColumnSorter.Attach(ListViewCallsAsLogged);
             ListViewCallsAsLogged.Resize += (s, args) => FillLastColumn(ListViewCallsAsLogged);
@@ -3262,6 +3267,15 @@ namespace W6OP.ContestLogAnalyzer
                 Margin = ScaledPadding(1, 6, 0, 0)
             };
 
+            CheckBoxCallsAsLoggedVaried = new CheckBox
+            {
+                AutoSize = true,
+                Anchor = AnchorStyles.Right,
+                ForeColor = Theme.Text,
+                Margin = ScaledPadding(0, 6, 0, 0)
+            };
+            CheckBoxCallsAsLoggedVaried.CheckedChanged += (s, args) => FillCallsAsLogged();
+
             header.Controls.Add(title, 0, 0);
             header.SetColumnSpan(title, 2);
             header.Controls.Add(LabelCallsAsLoggedSubtitle, 0, 1);
@@ -3269,7 +3283,7 @@ namespace W6OP.ContestLogAnalyzer
             header.Controls.Add(TextBoxCallsAsLoggedSearch, 0, 2);
             header.Controls.Add(ButtonCallsAsLoggedExport, 1, 2);
             header.Controls.Add(LabelCallsAsLoggedCount, 0, 3);
-            header.SetColumnSpan(LabelCallsAsLoggedCount, 2);
+            header.Controls.Add(CheckBoxCallsAsLoggedVaried, 1, 3);
 
             // the list fills what the header leaves
             TabPageCallsAsLogged.Controls.Add(ListViewCallsAsLogged);
@@ -3288,10 +3302,18 @@ namespace W6OP.ContestLogAnalyzer
             }
 
             string find = TextBoxCallsAsLoggedSearch.Text.Trim();
+            bool varied = CheckBoxCallsAsLoggedVaried.Checked;
             List<ListViewItem> items = new List<ListViewItem>();
+            CallsAsLoggedShown = new List<CallAsLogged>();
 
             foreach (CallAsLogged callAsLogged in CallsAsLogged)
             {
+                // the location variation list: only calls logged with more than one value
+                if (varied && callAsLogged.Values.Count < 2)
+                {
+                    continue;
+                }
+
                 if (find.Length > 0
                     && callAsLogged.Call.IndexOf(find, StringComparison.OrdinalIgnoreCase) < 0
                     && !callAsLogged.Values.Any(v => (v.Value ?? "").IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0))
@@ -3300,9 +3322,12 @@ namespace W6OP.ContestLogAnalyzer
                 }
 
                 string values = string.Join(", ", callAsLogged.Values.Select(v =>
-                    (string.IsNullOrEmpty(v.Value) ? "(blank)" : v.Value) + " (" + v.Count.ToString("N0") + ")"));
+                    ValueText(v.Value) + " (" + v.Count.ToString("N0") + ")"));
+                string logs = string.Join("; ", callAsLogged.Values.Select(v =>
+                    ValueText(v.Value) + ": " + string.Join(", ", v.Logs)));
 
-                items.Add(new ListViewItem(new[] { callAsLogged.Call, callAsLogged.Total.ToString("N0"), values }) { Tag = callAsLogged });
+                items.Add(new ListViewItem(new[] { callAsLogged.Call, callAsLogged.Total.ToString("N0"), values, logs }) { Tag = callAsLogged });
+                CallsAsLoggedShown.Add(callAsLogged);
             }
 
             ListViewCallsAsLogged.BeginUpdate();
@@ -3312,20 +3337,34 @@ namespace W6OP.ContestLogAnalyzer
             FillLastColumn(ListViewCallsAsLogged);
 
             LabelCallsAsLoggedCount.Text = items.Count.ToString("N0") + " of " + CallsAsLogged.Count.ToString("N0") + " calls";
+            ButtonCallsAsLoggedExport.Enabled = items.Count > 0;
+        }
+
+        private static string ValueText(string value)
+        {
+            return string.IsNullOrEmpty(value) ? "(blank)" : value;
         }
 
         /// <summary>
-        /// Save the list as a workbook, Calls as logged.xlsx in the Report folder unless
-        /// another name or folder is chosen. The search doesn't filter it: every call
-        /// is written.
+        /// Save the calls listed (after the search and the check box) as a workbook, in
+        /// the Report folder unless another name or folder is chosen. With the check
+        /// box ticked the suggested name ends in "- more than one location" (or name).
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ButtonCallsAsLoggedExport_Click(object sender, EventArgs e)
         {
-            if (CallsAsLogged == null)
+            if (CallsAsLoggedShown == null || CallsAsLoggedShown.Count == 0)
             {
                 return;
+            }
+
+            string fileName = PrintManager.CallsAsLoggedFileName(CallsAsLoggedSession);
+
+            if (CheckBoxCallsAsLoggedVaried.Checked)
+            {
+                fileName = Path.GetFileNameWithoutExtension(fileName)
+                    + (ActiveContest == ContestName.CW_OPEN ? " - more than one name" : " - more than one location") + ".xlsx";
             }
 
             using (SaveFileDialog dialog = new SaveFileDialog
@@ -3336,7 +3375,7 @@ namespace W6OP.ContestLogAnalyzer
                 AddExtension = true,
                 OverwritePrompt = true,
                 InitialDirectory = Directory.Exists(ReportFolder) ? ReportFolder : null,
-                FileName = PrintManager.CallsAsLoggedFileName(CallsAsLoggedSession)
+                FileName = fileName
             })
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
@@ -3346,7 +3385,7 @@ namespace W6OP.ContestLogAnalyzer
 
                 try
                 {
-                    PrintManager.WriteCallsAsLogged(dialog.FileName, CallsAsLogged);
+                    PrintManager.WriteCallsAsLogged(dialog.FileName, CallsAsLoggedShown);
                     UpdateLabel("Calls as logged is in " + dialog.FileName);
                 }
                 catch (Exception ex)
@@ -3370,6 +3409,7 @@ namespace W6OP.ContestLogAnalyzer
         private void CloseCallsAsLogged()
         {
             CallsAsLogged = null;
+            CallsAsLoggedShown = null;
 
             if (TabPageCallsAsLogged != null && TabControlMain.Controls.Contains(TabPageCallsAsLogged))
             {
