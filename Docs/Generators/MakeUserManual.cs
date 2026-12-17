@@ -13,7 +13,7 @@ using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 // Writes "User manual.docx". Usage: MakeUserManual <out.docx> <images folder>. The screenshots are in Docs\Images. Build and run with MakeDocs.ps1.
 static class MakeUserManual
 {
-    const string Version = "3.0.17";
+    const string Version = "3.0.18";
 
     static Body body;
     static Numbering numbering;

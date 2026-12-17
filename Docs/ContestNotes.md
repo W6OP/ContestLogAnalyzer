@@ -606,7 +606,7 @@ QSOs, the exact and fuzzy comparisons, scoring and the output files. Its
 last section lists oddities in the 3.0.9 code found while writing it, and
 what was done about each (see "Oddities from Program flow fixed").
 
-`User manual.docx` (added 2026-12-17, after 3.0.17) is for the contest
+`User manual.docx` (added in 3.0.18, 2026-12-17) is for the contest
 manager: installing, what's needed (logs, the Hawaii and bad call lists,
 the QRZ.com logon), a quick start, the window, loading and correcting logs,
 a summary of the checks and the scoring, the output folders, Compare logs,
@@ -1084,7 +1084,7 @@ the screen the main window is on, side by side; one is centered on it.
   call with no loaded log gets a message; the other still opens.
 - **Which file:** `LogFileToShow` shows what was loaded: the corrected copy
   when there is one, otherwise the original. (Until the Working folder was
-  removed after 3.0.17 it showed the copy in Working.)
+  removed in 3.0.18 it showed the copy in Working.)
 - **The window** is `LogEditorForm.ReadOnlyView`: the log editor with the
   text read only (kept white), no Save and check, Close instead of Cancel,
   Esc closes, and Ctrl+S does nothing. Find works as in the editor, and it
@@ -1186,14 +1186,16 @@ the screen the main window is on, side by side; one is centered on it.
   (CW Open: name), and a Logs column naming the logs behind each value (also
   column E of the Counts sheet). Export spreadsheet now writes the calls
   listed. Every score and report is the same as 3.0.16.
-- **Not released yet:** the Working folder is gone. Loading reads each log's
-  corrected copy, otherwise the original, and only reads it; a log that
+- **3.0.18** (2026-12-17) removes the **Working folder**. Loading reads each
+  log's corrected copy, otherwise the original, and only reads it; a log that
   can't be read is copied (not moved) to Inspect. Open logs shows the same
   file. Output folders from earlier runs keep their old Working folder; the
-  analyzer leaves it alone.
+  analyzer leaves it alone. User manual.docx, with screenshots of the main
+  window, is attached to the release. Every score and report is the same as
+  3.0.17.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.17 is the Latest release.** Whether a superseded release is deleted on
+**3.0.18 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -1208,7 +1210,7 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.18 -m "Contest Log Analyzer 3.0.18"`,
+2. Commit, push and tag it (`git tag -a v3.0.19 -m "Contest Log Analyzer 3.0.19"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
@@ -1223,7 +1225,7 @@ To make a release:
    installer still has them, unused. PDFsharp needs only the two
    `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.18 --verify-tag --latest --title "Contest Log Analyzer 3.0.18" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.19 --verify-tag --latest --title "Contest Log Analyzer 3.0.19" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).

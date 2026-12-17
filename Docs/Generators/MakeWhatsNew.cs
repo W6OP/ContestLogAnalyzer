@@ -133,12 +133,13 @@ static class MakeWhatsNew
         Bullet("**Which version made the results.** Each time the logs are scored, a Run info.txt file in the output folder records the analyzer version, when the logs were scored and which logs and call lists were used. The PDF score sheet gives the version and time at the foot of every page, and a Debug build says so in the window title. Added in 3.0.8.");
         Bullet("**One copy at a time.** Starting the analyzer while it is already running brings the open window to the front instead of opening a second copy, which could overwrite the first one's reports and settings. Added in 3.0.9.");
         Bullet("**Settings kept on update.** The output folders and other settings carry over when a new version is installed.");
+        Bullet("**No Working folder.** Logs are no longer copied into a Working folder when they are loaded: each log is read from its corrected copy, or from the original, and is never changed. A log that can't be read is copied to the Inspect folder with the reason. Working folders left by earlier versions can be deleted. Changed in 3.0.18.");
         Bullet("**Download from GitHub.** The latest release is on the Releases page at github.com/W6OP/ContestLogAnalyzer/releases. Its installer replaces version 2.x or an earlier 3.0.");
 
         H1("Documentation");
         Bullet("**HQP log checking.docx** explains every step the analyzer takes to check and score Hawaii QSO Party logs, for review by the HQP manager.");
         Bullet("**CW Open log checking.docx** does the same for CW Open logs, for review by the CW Open organizer, with the questions that still need the organizer's decision.");
-        Bullet("**User manual.docx** explains how to use the analyzer, from installing it to reading the results, with a quick start and answers to common problems. Added after 3.0.17.");
+        Bullet("**User manual.docx** explains how to use the analyzer, from installing it to reading the results, with a quick start and answers to common problems. Added in 3.0.18.");
     }
 
     // ---------------------------------------------------------------- writing

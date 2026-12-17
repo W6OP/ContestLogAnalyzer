@@ -125,7 +125,7 @@ static class MakeProgramFlow
 
         // 5 ---------------------------------------------------------------
         H1("5. Loading one log");
-        Para("`BackgroundWorkerLoadLogs_DoWork` empties `LogProcessor.CallDictionary` and `NameDictionary`, waits for the HQP prefix list, then calls `LoadEntry` for each pending entry in file name order. `LoadEntry` calls `LogProcessor.BuildContestLog(file, contestLogs, session)`, which reads the log's corrected copy when there is one, otherwise the original; it only reads it. From 3.0.10 to 3.0.17 it read a copy in a Working folder, which was then removed. The steps below happen in that order. Any exception ends the log: see 5.12.");
+        Para("`BackgroundWorkerLoadLogs_DoWork` empties `LogProcessor.CallDictionary` and `NameDictionary`, waits for the HQP prefix list, then calls `LoadEntry` for each pending entry in file name order. `LoadEntry` calls `LogProcessor.BuildContestLog(file, contestLogs, session)`, which reads the log's corrected copy when there is one, otherwise the original; it only reads it. From 3.0.10 to 3.0.17 it read a copy in a Working folder, removed in 3.0.18. The steps below happen in that order. Any exception ends the log: see 5.12.");
 
         H2("5.1 Sorting the lines: CabrilloFile");
         Para("`CabrilloFile.Read(File.ReadAllLines(...))` makes one pass:");
