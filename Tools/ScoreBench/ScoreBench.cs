@@ -25,8 +25,8 @@ static class ScoreBench
         ContestName contest = (ContestName)Enum.Parse(typeof(ContestName), args[0]);
         string logFolder = args[1], work = args[2], dump = args[3];
         Assembly app = Assembly.LoadFrom(args[4]);
-        string inspect = Path.Combine(work, "Inspect"), working = Path.Combine(work, "Working"), report = Path.Combine(work, "Report"), review = Path.Combine(work, "Review"), score = Path.Combine(work, "Score");
-        foreach (string d in new[] { inspect, working, report, review, score }) { if (Directory.Exists(d)) Directory.Delete(d, true); Directory.CreateDirectory(d); }
+        string inspect = Path.Combine(work, "Inspect"), report = Path.Combine(work, "Report"), review = Path.Combine(work, "Review"), score = Path.Combine(work, "Score");
+        foreach (string d in new[] { inspect, report, review, score }) { if (Directory.Exists(d)) Directory.Delete(d, true); Directory.CreateDirectory(d); }
 
         PrefixFileParser parser = new PrefixFileParser();
         parser.ParsePrefixFile("");
@@ -45,8 +45,8 @@ static class ScoreBench
         CallLookUp callLookUp = new CallLookUp(parser, qrz);
         if (args.Length > 8) foreach (string c in args[8].Split(',')) { QrzRecord r = callLookUp.LookUpQrz(c); Console.WriteLine("  " + c + ": " + (r == null ? "no QRZ.com record" : "DXCC " + r.Dxcc + ", state " + r.State + ", country " + r.Country + ", grid " + r.Grid + (r.IsSubscriptionLimited ? " (limited)" : ""))); }
 
-        PrintManager pm = new PrintManager(contest, 2026) { InspectionFolder = inspect, WorkingFolder = working, ReportFolder = report, ReviewFolder = review, ScoreFolder = score };
-        LogProcessor lp = new LogProcessor { ActiveContest = contest, LogSourceFolder = logFolder, InspectionFolder = inspect, WorkingFolder = working, _PrintManager = pm, CallLookUp = callLookUp };
+        PrintManager pm = new PrintManager(contest, 2026) { InspectionFolder = inspect, ReportFolder = report, ReviewFolder = review, ScoreFolder = score };
+        LogProcessor lp = new LogProcessor { ActiveContest = contest, LogSourceFolder = logFolder, InspectionFolder = inspect, _PrintManager = pm, CallLookUp = callLookUp };
         lp.Ohio = (Lookup<string, string>)Resource(app, "EmbedCounties_Ohio.txt").Replace("\r\n", "|").Split('|').Select(x => x.Split(',')).ToLookup(x => x[0], x => x[1]);
         lp.Kansas = (Lookup<string, string>)Resource(app, "EmbedCounties_Kansas.txt").Replace("\r\n", "|").Split('|').Select(x => x.Split(',')).ToLookup(x => x[0], x => x[1]);
         if (args.Length > 6) lp.HawaiiCallList = Pairs(args[6]);

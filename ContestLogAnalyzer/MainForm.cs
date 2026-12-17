@@ -24,7 +24,6 @@ namespace W6OP.ContestLogAnalyzer
     public partial class MainForm : Form
     {
         // Constants to define the folders required by the application
-        private const string LOG_ANALYSER_WORKING_FOLDER_PATH = @"Working";
         private const string LOG_ANALYSER_INSPECT_FOLDER_PATH = @"Inspect";
         private const string LOG_ANALYSER_REPORT_FOLDER_PATH = @"Report";
         private const string LOG_ANALYSER_REVIEW_FOLDER_PATH = @"Review";
@@ -33,13 +32,11 @@ namespace W6OP.ContestLogAnalyzer
         private const string LOG_ANALYSER_CORRECTED_FOLDER_PATH = @"Corrected";
 
         // set the actual folders to use
-        private readonly string BaseWorkingFolder = LOG_ANALYSER_WORKING_FOLDER_PATH;
         private readonly string BaseInspectFolder = LOG_ANALYSER_INSPECT_FOLDER_PATH;
         private readonly string BaseReportFolder = LOG_ANALYSER_REPORT_FOLDER_PATH;
         private readonly string BaseReviewFolder = LOG_ANALYSER_REVIEW_FOLDER_PATH;
         private readonly string BaseScoreFolder = LOG_ANALYSER_SCORE_FOLDER_PATH;
 
-        private string WorkingFolder = null;
         private string InspectFolder = null;
         private string ReportFolder = null;
         private string ReviewFolder = null;
@@ -954,7 +951,6 @@ namespace W6OP.ContestLogAnalyzer
                     break;
             }
 
-            WorkingFolder = Path.Combine(BaseFolder, BaseWorkingFolder);
             InspectFolder = Path.Combine(BaseFolder, BaseInspectFolder);
             ReportFolder = Path.Combine(BaseFolder, BaseReportFolder);
             ReviewFolder = Path.Combine(BaseFolder, BaseReviewFolder);
@@ -1024,8 +1020,8 @@ namespace W6OP.ContestLogAnalyzer
         #region Load Log Files
 
         /// <summary>
-        /// Sort the logs into ones to load and ones with header problems, copy the
-        /// ones to load to the working folder and load them on another thread.
+        /// Sort the logs into ones to load and ones with header problems, and load them
+        /// on another thread.
         /// </summary>
         private void LoadLogFiles()
         {
@@ -1063,21 +1059,18 @@ namespace W6OP.ContestLogAnalyzer
             try
             {
                 CreateFolders();
-                CopyLogFilesToWorkingFolder(toLoad);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Unable to prepare the working folders", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "Unable to prepare the output folders", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             PrintManager.InspectionFolder = InspectFolder;
-            PrintManager.WorkingFolder = WorkingFolder;
             PrintManager.ReportFolder = ReportFolder;
             PrintManager.ReviewFolder = ReviewFolder;
             PrintManager.ScoreFolder = ScoreFolder;
 
-            LogProcessor.WorkingFolder = WorkingFolder;
             LogProcessor.InspectionFolder = InspectFolder;
 
             UpdateListViewAnalysis("", "", "", true);
@@ -1102,7 +1095,7 @@ namespace W6OP.ContestLogAnalyzer
         /// </summary>
         private void CreateFolders()
         {
-            foreach (string folder in new[] { WorkingFolder, InspectFolder, ReportFolder, ReviewFolder, ScoreFolder })
+            foreach (string folder in new[] { InspectFolder, ReportFolder, ReviewFolder, ScoreFolder })
             {
                 if (Directory.Exists(folder))
                 {
@@ -1110,17 +1103,6 @@ namespace W6OP.ContestLogAnalyzer
                 }
 
                 Directory.CreateDirectory(folder);
-            }
-        }
-
-        /// <summary>
-        /// Copy the log files being loaded to the working folder so the originals are never changed.
-        /// </summary>
-        private void CopyLogFilesToWorkingFolder(List<LogEntry> entries)
-        {
-            foreach (LogEntry entry in entries)
-            {
-                File.Copy(entry.File.FullName, Path.Combine(WorkingFolder, entry.FileName), true);
             }
         }
 
@@ -1159,11 +1141,9 @@ namespace W6OP.ContestLogAnalyzer
         {
             int countBefore = contestLogs.Count;
 
-            // read the copy in Working (made from the original or the corrected copy just
-            // before), so the file checked is the one moved to Inspect if it fails; until
-            // 3.0.10 the original was read
-            FileInfo working = new FileInfo(Path.Combine(WorkingFolder, entry.FileName));
-            string failedFile = LogProcessor.BuildContestLog(working.Exists ? working : entry.File, contestLogs, Session);
+            // read the corrected copy if there is one, else the original; it is only read,
+            // and a log that fails is copied to Inspect
+            string failedFile = LogProcessor.BuildContestLog(entry.File, contestLogs, Session);
 
             if (failedFile != null || contestLogs.Count == countBefore)
             {
@@ -1450,7 +1430,7 @@ namespace W6OP.ContestLogAnalyzer
                 return;
             }
 
-            if (entry.Kind == LogEntryKind.NotLoaded || CorrectedFolder == null || WorkingFolder == null)
+            if (entry.Kind == LogEntryKind.NotLoaded || CorrectedFolder == null || InspectFolder == null)
             {
                 UpdateLabel(entry.FileName + " was not loaded, so it can't be corrected here.");
                 return;
@@ -1605,10 +1585,7 @@ namespace W6OP.ContestLogAnalyzer
         {
             FileInfo corrected = new FileInfo(Path.Combine(CorrectedFolder, entry.FileName));
 
-            // the working folder follows the copy that is loaded, and old Review and
-            // Inspect copies of the log are replaced by what this check finds
-            File.Copy(corrected.FullName, Path.Combine(WorkingFolder, entry.FileName), true);
-
+            // old Review and Inspect copies of the log are replaced by what this check finds
             foreach (string stale in new[]
             {
                 Path.Combine(ReviewFolder, entry.FileName),
@@ -3559,17 +3536,10 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// The file a log was loaded from: its copy in Working, else the corrected
-        /// copy or the original.
+        /// The file a log was loaded from: the corrected copy or the original.
         /// </summary>
         private string LogFileToShow(LogEntry entry)
         {
-            string working = WorkingFolder == null ? null : Path.Combine(WorkingFolder, entry.FileName);
-            if (working != null && File.Exists(working))
-            {
-                return working;
-            }
-
             string corrected = CorrectedFolder == null ? null : Path.Combine(CorrectedFolder, entry.FileName);
             return entry.FromCorrected && corrected != null && File.Exists(corrected) ? corrected : entry.File.FullName;
         }

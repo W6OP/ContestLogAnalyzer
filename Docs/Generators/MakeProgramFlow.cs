@@ -102,7 +102,7 @@ static class MakeProgramFlow
 
         H2("4.3 The output folder");
         Bullet("Each contest has its own saved output folder (`Settings.OutputFolderHQP`, `OutputFolderCWOpen`), asked for the first time (`EnsureOutputFolder`).");
-        Bullet("`SetupContestProperties` sets the base folder: `<output>\\HQP_2026`, or `<output>\\CW_OPEN_2026\\<session description>` for the CW Open. Inside it: Working, Inspect, Report, Review, Score and Corrected.");
+        Bullet("`SetupContestProperties` sets the base folder: `<output>\\HQP_2026`, or `<output>\\CW_OPEN_2026\\<session description>` for the CW Open. Inside it: Inspect, Report, Review, Score and Corrected.");
         Bullet("It also creates the scorer for the contest and a `PrintManager`, and tells `LogProcessor` and `LogAnalyzer` which contest is active.");
 
         H2("4.4 Corrected copies");
@@ -121,11 +121,11 @@ static class MakeProgramFlow
         Bullet("no CONTEST: line → an import problem (red), not loaded;");
         Bullet("a CONTEST: value for another contest → an import problem (\"Contest mismatch\"), not loaded;");
         Bullet("otherwise pending, to be loaded.");
-        Para("`CreateFolders` deletes and recreates Working, Inspect, Report, Review and Score (not Corrected). The pending files are copied into Working, and the load worker starts with the pending entries.");
+        Para("`CreateFolders` deletes and recreates Inspect, Report, Review and Score (not Corrected). The load worker starts with the pending entries.");
 
         // 5 ---------------------------------------------------------------
         H1("5. Loading one log");
-        Para("`BackgroundWorkerLoadLogs_DoWork` empties `LogProcessor.CallDictionary` and `NameDictionary`, waits for the HQP prefix list, then calls `LoadEntry` for each pending entry in file name order. `LoadEntry` calls `LogProcessor.BuildContestLog(file, contestLogs, session)`, which reads the log's copy in Working (made from the original, or from its corrected copy). Until 3.0.10 it read the original or corrected file itself. The steps below happen in that order. Any exception ends the log: see 5.12.");
+        Para("`BackgroundWorkerLoadLogs_DoWork` empties `LogProcessor.CallDictionary` and `NameDictionary`, waits for the HQP prefix list, then calls `LoadEntry` for each pending entry in file name order. `LoadEntry` calls `LogProcessor.BuildContestLog(file, contestLogs, session)`, which reads the log's corrected copy when there is one, otherwise the original; it only reads it. From 3.0.10 to 3.0.17 it read a copy in a Working folder, which was then removed. The steps below happen in that order. Any exception ends the log: see 5.12.");
 
         H2("5.1 Sorting the lines: CabrilloFile");
         Para("`CabrilloFile.Read(File.ReadAllLines(...))` makes one pass:");
@@ -239,7 +239,7 @@ static class MakeProgramFlow
         Para("Two HQP dictionaries, `SubmittedLogDictionary` and `QSOContactDictionary`, were built but never read, and were removed in 3.0.10. `LogAnalyzer` builds one more at the start of the analysis: `logsByOwner`, log owner → that owner's logs (usually one; WD6T and WD6T/KH6 are two), used through `LogsOwnedBy(call)`.");
 
         H2("5.12 A log that fails, and what Log status shows");
-        Bullet("Any exception while building a log goes to `HandleExceptions`. The working copy is moved to Inspect, and `PrintManager.PrintInspectionReport` writes `Inspect\\<file>.txt` with `FailReason` (the reason and the failing lines). The log is not added to the list.");
+        Bullet("Any exception while building a log goes to `HandleExceptions`. The file read (the original or the corrected copy) is copied to Inspect, and `PrintManager.PrintInspectionReport` writes `Inspect\\<file>.txt` with `FailReason` (the reason and the failing lines). The log is not added to the list.");
         Bullet("`LoadEntry` then marks the entry excluded automatically, with the first line of the reason.");
         Bullet("A loaded log's Log status line lists, in order: QSOs outside the CW Open session, header problems, the sent-name note, the sent-location note and header notes. A log that needs review (`ContestLog.NeedsReview`: a header problem, a sent-name mismatch or a sent-location mismatch) is copied to Review with `<file>.txt` listing the QSOs to look at.");
         Bullet("**Correcting a log** (`LogEditorForm`, then `ApplyCorrection`) saves `Corrected\\<file>`, removes the log's old Review and Inspect copies, loads the corrected copy alone through `LoadEntry`, and rebuilds the dictionaries from every loaded log. If the analysis has already started, the whole folder is reloaded instead.");
@@ -399,8 +399,7 @@ static class MakeProgramFlow
         H1("11. Reports and files");
         Table(new[] { 2800, 2300, 4260 },
             new[] { "File", "Written by", "When and what" },
-            new[] { "Working\\<log>", "`MainForm.CopyLogFilesToWorkingFolder`", "At load: a copy of each log loaded. Moved to Inspect if it fails." },
-            new[] { "Inspect\\<log>, <log>.txt", "`LogProcessor.MoveFileToInpectFolder`", "At load: logs that couldn't be read, and why." },
+            new[] { "Inspect\\<log>, <log>.txt", "`LogProcessor.CopyFileToInspectFolder`", "At load: a copy of each log that couldn't be read, and why." },
             new[] { "Review\\<log>, <log>.txt", "`MainForm.CopyLogToReviewFolder`", "At load: logs that need review, and the lines to look at." },
             new[] { "Corrected\\<log>", "The log editor", "Corrected copies, used in place of the originals." },
             new[] { "Report\\<call>.rpt", "`PrintManager.PrintLogSummaryReports`", "At scoring: one per log, every rejected QSO with its reason and the other side, and the multipliers. Two logs with one owner are named from their CALLSIGN: lines (WD6T.rpt, WD6T-KH6.rpt)." },

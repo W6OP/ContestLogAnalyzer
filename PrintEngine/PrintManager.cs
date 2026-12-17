@@ -16,7 +16,6 @@ namespace W6OP.PrintEngine
 {
     public class PrintManager
     {
-        public string WorkingFolder { get; set; }
         public string InspectionFolder { get; set; }
         public string ReportFolder { get; set; }
         public string LogFolder { get; set; }

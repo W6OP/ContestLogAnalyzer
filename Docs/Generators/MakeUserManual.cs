@@ -190,7 +190,6 @@ static class MakeUserManual
             new[] { "Review", "Logs that need review and the lines to look at, and Review.rpt: QSOs that count but are worth a look." },
             new[] { "Inspect", "Logs that couldn't be read, each with a .txt file saying why." },
             new[] { "Corrected", "Logs you corrected in the editor. These are used instead of the originals." },
-            new[] { "Working", "A copy of every log loaded." },
             new[] { "Run info.txt", "Which version scored the logs and when, which logs were used, left out or corrected, and which call lists. The PDF score sheet also shows the version and time at the foot of each page." });
         H2("Reading a report");
         Para("Each rejected QSO is listed under its reason, for example:");

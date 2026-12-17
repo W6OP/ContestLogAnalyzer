@@ -69,7 +69,6 @@ namespace W6OP.ContestLogAnalyzer
         public string FailingLine { get; set; }
         public string LogSourceFolder { get; set; }
         public string InspectionFolder { get; set; }
-        public string WorkingFolder { get; set; }
         public ContestName ActiveContest { get; set; }
         private string WorkingLine = null;
         public CallLookUp CallLookUp;
@@ -398,7 +397,7 @@ namespace W6OP.ContestLogAnalyzer
             }
             catch (Exception ex)
             {
-                logFileName = HandleExceptions(contestLog, fileName, ex);
+                logFileName = HandleExceptions(contestLog, fileInfo, ex);
             }
 
             return logFileName;
@@ -559,15 +558,15 @@ namespace W6OP.ContestLogAnalyzer
         /// Format exceptions.
         /// </summary>
         /// <param name="contestLog"></param>
-        /// <param name="fileName"></param>
+        /// <param name="fileInfo">the file read: the original or the corrected copy</param>
         /// <param name="ex"></param>
         /// <returns></returns>
-        private string HandleExceptions(ContestLog contestLog, string fileName, Exception ex)
+        private string HandleExceptions(ContestLog contestLog, FileInfo fileInfo, Exception ex)
         {
             string logFileName;
             string message = ex.Message;
 
-            logFileName = fileName;
+            logFileName = fileInfo.Name;
 
             if (ex.Message.IndexOf("Input string was not in a correct format.") != -1)
             {
@@ -595,7 +594,7 @@ namespace W6OP.ContestLogAnalyzer
             {
                 message = "Unable to process log.";
             }
-            MoveFileToInpectFolder(fileName, message);
+            CopyFileToInspectFolder(fileInfo, message);
             return logFileName;
         }
 
@@ -1559,15 +1558,16 @@ namespace W6OP.ContestLogAnalyzer
         }
 
         /// <summary>
-        /// Move a file to the inspection folder.
+        /// Copy a log that failed to the inspection folder, with a report of why. The
+        /// file read is the original or the corrected copy: it is copied, never moved,
+        /// so the original stays in the log folder.
         /// </summary>
-        /// <param name="fileInfo"></param>
-        private void MoveFileToInpectFolder(string fileName, string exception)
+        private void CopyFileToInspectFolder(FileInfo fileInfo, string exception)
         {
+            string fileName = fileInfo.Name;
             string logFileName;
             string inspectFileName;
 
-            // move the file to inspection folder
             inspectFileName = Path.Combine(InspectionFolder, fileName + ".txt");
             logFileName = Path.Combine(InspectionFolder, fileName);
 
@@ -1581,9 +1581,9 @@ namespace W6OP.ContestLogAnalyzer
                 File.Delete(inspectFileName);
             }
 
-            if (File.Exists(Path.Combine(WorkingFolder, fileName)))
+            if (fileInfo.Exists)
             {
-                File.Move(Path.Combine(WorkingFolder, fileName), logFileName);
+                File.Copy(fileInfo.FullName, logFileName, true);
             }
 
             _PrintManager.PrintInspectionReport(fileName + ".txt", FailReason + Environment.NewLine + " - " + exception);

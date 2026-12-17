@@ -33,7 +33,7 @@ right-clicking it and choosing **Edit**, opens it in the app's log editor.
 The editor shows what is wrong with the log above the text and selects the
 first line to fix (the bad header line, or the first QSO that needs review).
 **Save and check** saves a corrected copy in a **Corrected**
-folder next to Working, in the contest's output folder
+folder in the contest's output folder
 (`<output folder>\<CONTEST>_<Year>\Corrected`, in the session folder for the
 CW Open), and checks the log again. **Cancel** saves nothing; closing
 the window with changes asks whether to save them.
@@ -54,7 +54,7 @@ in the app so a correction is either saved and checked, or not made.
 - **Save and check checks that one log again.** Its Log status line updates
   without loading the other logs again or changing which logs are included.
   Old Review and Inspect copies of the log are replaced by what the new check
-  finds, and the copy in Working is updated.
+  finds.
 - **Corrected copies are used from then on.** Every later load uses a log's
   corrected copy in place of the original, and its status starts "Loaded from
   Corrected". Unlike the other folders, Corrected is never deleted. To go back
@@ -95,7 +95,7 @@ below that for CW Open, for example `D:\Contests\CW_OPEN_2026\Session 3`.
 Before 3.0 they went to `Documents\W6OP\LogAnalyser\<CONTEST>_<Year>`; results
 already there are not moved.
 
-The Working, Inspect, Report, Review and Score folders in that folder are
+The Inspect, Report, Review and Score folders in that folder are
 deleted and recreated every time logs are loaded, so corrected logs belong in
 the Corrected folder (correct the log from Log status) or the input folder,
 not in those folders. The Corrected folder is kept.
@@ -1082,9 +1082,9 @@ the screen the main window is on, side by side; one is centered on it.
   is the call as typed (`LogHeader.CallSignAsSent`, so WD6T/KH6), otherwise
   every log the call owns (`LogOwner`: WD6T opens both of WD6T's logs). A
   call with no loaded log gets a message; the other still opens.
-- **Which file:** `LogFileToShow` shows the copy in Working, which is what
-  was loaded (the corrected copy when there is one), falling back to the
-  corrected copy or the original.
+- **Which file:** `LogFileToShow` shows what was loaded: the corrected copy
+  when there is one, otherwise the original. (Until the Working folder was
+  removed after 3.0.17 it showed the copy in Working.)
 - **The window** is `LogEditorForm.ReadOnlyView`: the log editor with the
   text read only (kept white), no Save and check, Close instead of Cancel,
   Esc closes, and Ctrl+S does nothing. Find works as in the editor, and it
@@ -1186,6 +1186,11 @@ the screen the main window is on, side by side; one is centered on it.
   (CW Open: name), and a Logs column naming the logs behind each value (also
   column E of the Counts sheet). Export spreadsheet now writes the calls
   listed. Every score and report is the same as 3.0.16.
+- **Not released yet:** the Working folder is gone. Loading reads each log's
+  corrected copy, otherwise the original, and only reads it; a log that
+  can't be read is copied (not moved) to Inspect. Open logs shows the same
+  file. Output folders from earlier runs keep their old Working folder; the
+  analyzer leaves it alone.
 
 Each was published on GitHub with the installer and What's new attached.
 **3.0.17 is the Latest release.** Whether a superseded release is deleted on
