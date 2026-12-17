@@ -138,6 +138,7 @@ static class MakeWhatsNew
         H1("Documentation");
         Bullet("**HQP log checking.docx** explains every step the analyzer takes to check and score Hawaii QSO Party logs, for review by the HQP manager.");
         Bullet("**CW Open log checking.docx** does the same for CW Open logs, for review by the CW Open organizer, with the questions that still need the organizer's decision.");
+        Bullet("**User manual.docx** explains how to use the analyzer, from installing it to reading the results, with a quick start and answers to common problems. Added after 3.0.17.");
     }
 
     // ---------------------------------------------------------------- writing

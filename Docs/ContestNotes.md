@@ -606,11 +606,27 @@ QSOs, the exact and fuzzy comparisons, scoring and the output files. Its
 last section lists oddities in the 3.0.9 code found while writing it, and
 what was done about each (see "Oddities from Program flow fixed").
 
+`User manual.docx` (added 2026-12-17, after 3.0.17) is for the contest
+manager: installing, what's needed (logs, the Hawaii and bad call lists,
+the QRZ.com logon), a quick start, the window, loading and correcting logs,
+a summary of the checks and the scoring, the output folders, Compare logs,
+Log search and Calls as logged (with the location variation check box),
+problems and answers, and a glossary, with seven screenshots of the main
+window (2026 HQP logs) from `Docs\Images`, which MakeDocs.ps1 passes to the
+generator. They were taken with a test build writing to the scratchpad, the
+logs and output mapped to a temporary drive L: so the folders read
+L:\HQP 2026 logs and L:\Contest results; retake them when the window
+changes. Its generator is `MakeUserManual.cs`;
+the version it names is the `Version` constant at the top, to update with
+each release that changes what it describes. `HQP 2026 compared with the
+official run.docx` comes from `MakeComparison.cs` and its markdown file.
+MakeDocs.ps1 writes all six documents.
+
 To change a document, edit the `Content()` method of its generator, build the
 solution in Visual Studio, then run `Docs\Generators\MakeDocs.ps1` (see "The app
 icon" for how to run a script here). It builds
 the generators against the Open XML libraries in `ContestLogAnalyzer\bin\Debug`,
-writes all four documents into Docs and checks each with the Open XML
+writes all the documents into Docs and checks each with the Open XML
 validator ("valid" means Word will open it). `-OutFolder` writes them somewhere
 else to compare first.
 
