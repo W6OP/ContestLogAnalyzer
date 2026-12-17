@@ -1,11 +1,11 @@
 # Calls as logged: a specification for the Mac version
 
-This describes what the Windows Contest Log Analyzer (3.0.17 and later) does
-when the **Calls as logged** button is clicked, closely enough to reproduce
-it or to check the Mac version against it. Until 3.0.14 it was called the
-**Pre-analysis report**; the name was misleading, because it can be made
-before or after analysis and it reports what was logged, not what the
-analysis found. Use the new names below.
+This describes what the Windows Contest Log Analyzer (3.0.17 and later;
+3.0.18 changed nothing in it) does when the **Calls as logged** button is
+clicked, closely enough to reproduce it or to check the Mac version against
+it. Until 3.0.14 it was called the **Pre-analysis report**; the name was
+misleading, because it can be made before or after analysis and it reports
+what was logged, not what the analysis found. Use the new names below.
 
 The Mac already has a Calls as logged view, and Windows 3.0.16 copied its
 layout; both count 1,861 calls in the 2026 HQP logs.
@@ -24,6 +24,8 @@ layout; both count 1,861 calls in the 2026 HQP logs.
 5. Settle the "excluded contacts" wording (check 1 at the end).
 
 "Checks for the Mac" at the end lists what to compare once it's done.
+"How Windows reads the log files" at the very end describes a 3.0.18 change
+that isn't part of Calls as logged.
 
 Code on Windows: `PrintManager.CollectCallsAsLogged()` and
 `WriteCallsAsLogged()` in PrintEngine, and the Calls as logged region of
@@ -215,3 +217,26 @@ Compare the Mac's view and export with Windows 3.0.17 on the same logs:
    folder.
 8. **Location variation.** With the check box ticked the 2026 HQP list has
    22 calls; AH6WP's Logs cell is the one in the example above.
+
+## How Windows reads the log files (3.0.18)
+
+Not part of Calls as logged, but worth matching on the Mac. Until 3.0.17,
+Windows copied every log into a **Working** folder when the logs were
+loaded and read the copy. 3.0.18 removed the Working folder:
+
+- **Read, never write.** Each log is read from its corrected copy when there
+  is one (the Corrected folder in the contest's output folder, written by
+  the log editor), otherwise from the original in the log folder. Nothing
+  is ever written to the log folder.
+- **A log that can't be read** is **copied** (never moved) to the Inspect
+  folder, with `<log>.txt` giving the reason. The original stays where it
+  is.
+- **Open logs** shows the same file that was loaded.
+- **The output folders** Inspect, Report, Review and Score are emptied
+  each time logs are loaded; Corrected is kept. A Working folder left by an
+  earlier version is no longer used.
+- **Scores.** Every score and report is the same as with the Working folder.
+
+If the Mac copies logs to a working folder, it can stop doing so in the same
+way. If it ever moves or edits a file in the log folder, it should change to
+copying, so the original logs are never changed.
