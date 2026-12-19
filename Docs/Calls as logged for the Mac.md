@@ -24,8 +24,9 @@ layout; both count 1,861 calls in the 2026 HQP logs.
 5. Settle the "excluded contacts" wording (check 1 at the end).
 
 "Checks for the Mac" at the end lists what to compare once it's done.
-"How Windows reads the log files" at the very end describes a 3.0.18 change
-that isn't part of Calls as logged.
+"How Windows reads the log files" (3.0.18) and "QRZ.com logon and Call
+lookup" (3.0.19) at the end describe later Windows changes that aren't part
+of Calls as logged.
 
 Code on Windows: `PrintManager.CollectCallsAsLogged()` and
 `WriteCallsAsLogged()` in PrintEngine, and the Calls as logged region of
@@ -240,3 +241,57 @@ loaded and read the copy. 3.0.18 removed the Working folder:
 If the Mac copies logs to a working folder, it can stop doing so in the same
 way. If it ever moves or edits a file in the log folder, it should change to
 copying, so the original logs are never changed.
+
+## QRZ.com logon and Call lookup (3.0.19)
+
+Not part of Calls as logged either. Windows 3.0.19 added two things the Mac
+partly has already.
+
+**What to change on the Mac to match Windows 3.0.19:**
+
+1. **Country in Callsign Lookup.** Show the country QRZ.com gives, not the
+   DXCC entity name. KH6TU on the Mac reads "DXCC: 110 · Hawaii" and
+   "Location: Wailuku, HI, Hawaii"; it should read "DXCC: 110 · United
+   States" and "Location: Wailuku, HI, United States". The user decided
+   this: Hawaii is the United States. The DXCC number stays 110.
+2. **Show the QRZ.com logon.** If the Mac doesn't already, show whether it is
+   logged on to QRZ.com where the logon is changed. On Windows the QRZ.com
+   button turns light green with a green border and text, a check mark and
+   the call (`✓ QRZ.com: W6OP`) once QRZ.com accepts the logon; before that
+   it reads `QRZ.com logon…`. It stays green for the run, because the
+   session logs on again by itself when its key expires.
+
+**Call lookup on Windows** (a Call lookup… button in Tools, next to the
+QRZ.com button) copies the Mac's Callsign Lookup:
+
+- Type a call (upper case as typed) and press Enter or click Look up.
+- The result, one line each, leaving out what QRZ.com leaves empty:
+
+      KH6TU
+      Grid: BL10rv
+      DXCC: 110 · United States
+      Location: Wailuku, HI, United States
+      QRZ county: Maui
+      Hawaii calls file: MAU
+
+  Location is city, state and country, joined with ", ".
+- **Hawaii calls file** (grey) appears only when HQP logs are open, so the
+  Hawaii call list is loaded, and it lists the call. AA0FO has no such line.
+- **Not logged on:** it logs on with the saved logon, or asks for one.
+- **While logs load or are checked** it asks to wait, as the analysis uses
+  the same QRZ.com session.
+- **Unknown call:** "QRZ.com has no record for ZZ9ZZZ."
+- **Limited data:** without a QRZ.com XML Data subscription it adds a note
+  that the grid and county need one.
+
+Checks for the Mac (2026 HQP logs open, logged on):
+
+1. KH6TU: Grid BL10rv, DXCC 110 · United States, Wailuku, HI, United
+   States, QRZ county Maui, Hawaii calls file MAU.
+2. AA0FO: Grid EM29ne, DXCC 291 · United States, KANSAS CITY, KS, United
+   States, QRZ county Wyandotte, no Hawaii calls file line (this already
+   matches).
+3. ZZ9ZZZ: no record.
+
+Code on Windows: `CallLookupForm.cs`, and `ShowQrzState` and
+`ButtonCallLookup_Click` in `MainForm.cs`.
