@@ -110,7 +110,7 @@ static class MakeUserManual
 
         // 5 --------------------------------------------------------------
         H1("The main window");
-        Picture("Main window.png", "The main window when it opens: the drop area, Contest details, the three steps, Tools and the tabs.");
+        Picture("Main window.png", "The main window when it opens: the drop area, Contest details, the three steps, Tools (QRZ.com logon, Calls as logged and Call lookup) and the tabs.");
         H2("Contest details");
         Para("The panel at the top right shows what the analyzer found in the logs: the **Contest**, **Session** (CW Open), **Year**, **Log folder**, **Output folder**, the number of **Logs** and **QSOs**, and the **Status**. Click **Output folder** to choose another one.");
         H2("The three steps");
@@ -118,6 +118,7 @@ static class MakeUserManual
         H2("Tools");
         Bullet("**QRZ.com logon…** logs on to QRZ.com or changes the logon. Once QRZ.com accepts the logon the button turns green with a check mark and the call, for example ✓ QRZ.com: W6OP; hold the pointer over it to see which account.");
         Bullet("**Call lookup…** opens a small window for looking up one call on QRZ.com: type the call and press Enter. It shows the grid, the DXCC number and country, the location and the QRZ.com county, and for the HQP the district in the Hawaii call list once HQP logs are open. Press Esc to close it.");
+        Picture("Call lookup.png", "Call lookup for KH6TU with the 2026 HQP logs open: what QRZ.com has for it, and its district in the Hawaii call list.", 3.6);
         Bullet("**Calls as logged** lists every call in the logs and what the other stations logged for it (see Calls as logged below).");
         H2("The tabs");
         Table(new[] { 2200, 7160 },
@@ -348,7 +349,7 @@ static class MakeUserManual
     }
 
     // a screenshot from Docs\Images, the width of the text, with a caption under it
-    static void Picture(string file, string caption)
+    static void Picture(string file, string caption, double inches = 6.5)
     {
         if (mainPart == null)
         {
@@ -364,7 +365,7 @@ static class MakeUserManual
         using (var stream = new System.IO.MemoryStream(png)) imagePart.FeedData(stream);
         string relationshipId = mainPart.GetIdOfPart(imagePart);
 
-        const long width = 5943600L; // 6.5 inches
+        long width = (long)(inches * 914400); // EMUs: 914,400 an inch; the text is 6.5 inches wide
         long height = width * pixelHeight / pixelWidth;
         uint id = ++pictureId;
 

@@ -612,7 +612,8 @@ the QRZ.com logon), a quick start, the window, loading and correcting logs,
 a summary of the checks and the scoring, the output folders, Compare logs,
 Log search and Calls as logged (with the location variation check box),
 problems and answers, and a glossary, with seven screenshots of the main
-window (2026 HQP logs) from `Docs\Images`, which MakeDocs.ps1 passes to the
+window and one of the Call lookup window (2026 HQP logs, retaken with 3.0.19
+on 2026-12-19) from `Docs\Images`, which MakeDocs.ps1 passes to the
 generator. They were taken with a test build writing to the scratchpad, the
 logs and output mapped to a temporary drive L: so the folders read
 L:\HQP 2026 logs and L:\Contest results; retake them when the window
