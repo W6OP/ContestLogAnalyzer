@@ -70,6 +70,7 @@
             this.LabelTools = new System.Windows.Forms.Label();
             this.ButtonQrzLogon = new System.Windows.Forms.Button();
             this.ButtonCallsAsLogged = new System.Windows.Forms.Button();
+            this.ButtonCallLookup = new System.Windows.Forms.Button();
             this.TabControlMain = new W6OP.ContestLogAnalyzer.PageView();
             this.TabPageLogStatus = new W6OP.ContestLogAnalyzer.ViewPage();
             this.ListViewLoad = new W6OP.ContestLogAnalyzer.CheckListView();
@@ -556,9 +557,10 @@
             this.FlowTools.AutoSize = true;
             this.FlowTools.Controls.Add(this.LabelTools);
             this.FlowTools.Controls.Add(this.FlowToolButtons);
+            this.FlowTools.Controls.Add(this.ButtonCallLookup);
             this.FlowTools.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.FlowTools.Name = "FlowTools";
-            this.FlowTools.Size = new System.Drawing.Size(181, 48);
+            this.FlowTools.Size = new System.Drawing.Size(327, 48);
             this.FlowTools.TabIndex = 1;
             this.FlowTools.WrapContents = false;
             //
@@ -616,6 +618,21 @@
             this.ButtonCallsAsLogged.Text = "Calls as logged";
             this.ButtonCallsAsLogged.UseVisualStyleBackColor = false;
             this.ButtonCallsAsLogged.Click += new System.EventHandler(this.ButtonCallsAsLogged_Click);
+            //
+            // ButtonCallLookup
+            //
+            this.ButtonCallLookup.BackColor = System.Drawing.Color.White;
+            this.ButtonCallLookup.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(209)))), ((int)(((byte)(209)))));
+            this.ButtonCallLookup.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.ButtonCallLookup.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.ButtonCallLookup.Margin = new System.Windows.Forms.Padding(6, 0, 0, 0);
+            this.ButtonCallLookup.Name = "ButtonCallLookup";
+            this.ButtonCallLookup.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.ButtonCallLookup.Size = new System.Drawing.Size(140, 22);
+            this.ButtonCallLookup.TabIndex = 2;
+            this.ButtonCallLookup.Text = "Call lookup…";
+            this.ButtonCallLookup.UseVisualStyleBackColor = false;
+            this.ButtonCallLookup.Click += new System.EventHandler(this.ButtonCallLookup_Click);
             //
             // TabControlMain
             //
@@ -1143,6 +1160,7 @@
         private System.Windows.Forms.Label LabelTools;
         private System.Windows.Forms.Button ButtonQrzLogon;
         private System.Windows.Forms.Button ButtonCallsAsLogged;
+        private System.Windows.Forms.Button ButtonCallLookup;
         private PageView TabControlMain;
         private ViewPage TabPageLogStatus;
         private CheckListView ListViewLoad;

@@ -116,7 +116,8 @@ static class MakeUserManual
         H2("The three steps");
         Para("**1 Load logs**, **2 Start log analysis** and **3 Score contest logs** run in order. A step is enabled only when it can run, and the current step is highlighted. The circular arrow next to Load logs (**Reload logs**) loads the same folder again, for example after you add a log to it.");
         H2("Tools");
-        Bullet("**QRZ.com logon…** logs on to QRZ.com or changes the logon. Once logged on it shows the call, for example QRZ.com: W6OP.");
+        Bullet("**QRZ.com logon…** logs on to QRZ.com or changes the logon. Once QRZ.com accepts the logon the button turns green with a check mark and the call, for example ✓ QRZ.com: W6OP; hold the pointer over it to see which account.");
+        Bullet("**Call lookup…** opens a small window for looking up one call on QRZ.com: type the call and press Enter. It shows the grid, the DXCC number and country, the location and the QRZ.com county, and for the HQP the district in the Hawaii call list once HQP logs are open. Press Esc to close it.");
         Bullet("**Calls as logged** lists every call in the logs and what the other stations logged for it (see Calls as logged below).");
         H2("The tabs");
         Table(new[] { 2200, 7160 },
@@ -224,7 +225,8 @@ static class MakeUserManual
             new[] { "Start log analysis stays disabled", "Read the line at the bottom of the window. Correct the logs in red (double-click one) or clear their Include boxes." },
             new[] { "A log isn't listed, or says it couldn't be read", "Look in the Inspect folder: the .txt file next to the log says why. Correct the log, put it back in the log folder and click Reload logs." },
             new[] { "The HQP logs won't load", "Choose the Hawaii call list when asked (a file like 2026_HiCalls.csv), and log on to QRZ.com." },
-            new[] { "QRZ.com lookups failed", "Check the internet connection and the logon (QRZ.com logon… in Tools), then run the analysis again. Run info.txt lists the failed lookups." },
+            new[] { "QRZ.com lookups failed", "Check the internet connection and the logon: the QRZ.com button in Tools is green when logged on. Then run the analysis again. Run info.txt lists the failed lookups." },
+            new[] { "A station's grid, country or county is in doubt", "Click Call lookup… in Tools, type the call and press Enter to see what QRZ.com has for it." },
             new[] { "A corrected log arrives after scoring", "Copy it into the log folder (or correct the log in the editor), click Reload logs, then analyze and score again." },
             new[] { "A score looks wrong", "Open the log's report in the Report folder to see every rejected QSO and why. Use Compare logs or Open logs to look at both sides of a QSO." },
             new[] { "Nothing happens when the analyzer is started", "It is already running: look for its window. Only one copy runs at a time." });

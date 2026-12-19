@@ -1193,6 +1193,9 @@ the screen the main window is on, side by side; one is centered on it.
   analyzer leaves it alone. User manual.docx, with screenshots of the main
   window, is attached to the release. Every score and report is the same as
   3.0.17.
+- **Not released yet:** the QRZ.com button in Tools turns green with a check
+  mark once QRZ.com accepts the logon, and a **Call lookup…** button next
+  to it looks one call up on QRZ.com (see Call lookup under QRZ.com logon).
 
 Each was published on GitHub with the installer and What's new attached.
 **3.0.18 is the Latest release.** Whether a superseded release is deleted on
@@ -2094,7 +2097,48 @@ itself when the session key expires, and caches lookups for the run.
 - **Changing the account:** the **QRZ.com** button in Tools (it shows the
   logged-on call, for example `QRZ.com: W6OP`) opens the same dialog.
   Cancelling keeps the current logon.
+- **Logged on or not** (`MainForm.ShowQrzState`, 2026-12-19, after 3.0.18):
+  once QRZ.com accepts a logon the button turns light green (#DFF6DD) with a
+  green border and text and a check mark, `✓ QRZ.com: W6OP`, and its
+  tooltip names the account. Before that it is the plain white
+  `QRZ.com logon…` button, whose tooltip says the HQP needs a logon. It
+  stays green for the run, because the session logs on again by itself.
 - **Session key:** kept in memory only, never saved, as planned.
+
+### Call lookup (2026-12-19, after 3.0.18)
+
+**Call lookup…** in Tools, next to the QRZ.com button, opens the Call
+sign lookup window (`CallLookupForm`, built in code), asked for by the user
+after the Mac version's Callsign Lookup. Type a call (upper case as typed)
+and press Enter; it is looked up with `QrzSession.LookUp` and shown as:
+
+    KH6TU
+    Grid: BL10rv
+    DXCC: 110 · United States
+    Location: Wailuku, HI, United States
+    QRZ county: Maui
+    Hawaii calls file: MAU
+
+- **Country** is QRZ.com's, so KH6 and KL7 stations read United States
+  (the user's choice: Hawaii is the United States). Lines QRZ.com leaves
+  empty are left out.
+- **Hawaii calls file** (grey) appears only when HQP logs have been opened,
+  so the Hawaii call list is loaded, and it lists the call.
+- **Logon:** the window uses `EnsureQrzLogon`, so it logs on with the saved
+  logon or opens the logon dialog. While logs are loading or being checked
+  it asks to wait, as the analysis uses the same session.
+- **Errors:** "QRZ.com has no record for ZZ9ZZZ." for an unknown call,
+  otherwise `QrzLogonForm.DescribeError`. A note says when QRZ.com gave
+  limited information (no XML Data subscription).
+- **Look:** Windows (Fluent) sizes: a 32 pixel text field (borderless
+  TextBox in a white box whose bottom edge turns into a 2 pixel accent line
+  with focus) and a 32 pixel Look up button, 14 pixel (10.5 point) Segoe
+  UI text, 24 pixel padding. One window at a time; it stays open for more
+  lookups until closed (Esc).
+
+Tested 2026-12-19 in a test build: KH6TU (with HQP logs open, MAU from the
+Hawaii call list), AA0FO (Grid EM29ne, 291 United States, KANSAS CITY, KS,
+Wyandotte, as on the Mac) and ZZ9ZZZ (no record).
 
 The HQP grid lookups themselves aren't changed yet: `CallLookUp` now has the
 logged-on session (`new CallLookUp(PrefixFileParser, QrzSession)`), so

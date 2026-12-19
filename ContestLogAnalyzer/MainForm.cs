@@ -156,6 +156,7 @@ namespace W6OP.ContestLogAnalyzer
             UpgradeSettings();
             RestoreWindowBounds();
             FormClosing += MainForm_FormClosing;
+            ShowQrzState();
         }
 
         /// <summary>
@@ -414,8 +415,31 @@ namespace W6OP.ContestLogAnalyzer
         private void SetQrzUser(string userId)
         {
             QrzUserId = userId;
-            ButtonQrzLogon.Text = "QRZ.com: " + userId.ToUpperInvariant();
+            ShowQrzState();
         }
+
+        /// <summary>
+        /// Show on the QRZ.com button whether QRZ.com accepted a logon: green with a
+        /// check mark and the call when it did, the plain button when it hasn't yet.
+        /// The session logs on again by itself when its key expires, so a logon
+        /// stays good until the analyzer is closed.
+        /// </summary>
+        private void ShowQrzState()
+        {
+            bool loggedOn = QrzUserId != null;
+
+            ButtonQrzLogon.Text = loggedOn ? "✓ QRZ.com: " + QrzUserId.ToUpperInvariant() : "QRZ.com logon…";
+            ButtonQrzLogon.BackColor = loggedOn ? QrzLoggedOnBack : Theme.CardBack;
+            ButtonQrzLogon.ForeColor = loggedOn ? Theme.Success : Theme.Text;
+            ButtonQrzLogon.FlatAppearance.BorderColor = loggedOn ? Theme.Success : Theme.ControlBorder;
+            ButtonQrzLogon.FlatAppearance.MouseOverBackColor = loggedOn ? QrzLoggedOnHover : Theme.WindowBack;
+            ToolTipMain.SetToolTip(ButtonQrzLogon, loggedOn
+                ? "Logged on to QRZ.com as " + QrzUserId.ToUpperInvariant() + ". Click to log on with another account."
+                : "Not logged on to QRZ.com. The HQP needs a logon to look up grids; it is asked for when HQP logs are opened, or click to log on now.");
+        }
+
+        private static readonly Color QrzLoggedOnBack = ColorTranslator.FromHtml("#DFF6DD");
+        private static readonly Color QrzLoggedOnHover = ColorTranslator.FromHtml("#C8EBC4");
 
         /// <summary>
         /// Log on to QRZ.com with another account, or change what is remembered.
@@ -424,6 +448,28 @@ namespace W6OP.ContestLogAnalyzer
         private void ButtonQrzLogon_Click(object sender, EventArgs e)
         {
             ShowQrzLogon(QrzUserId, null);
+        }
+
+        // the Call lookup window; one at a time, kept until it is closed
+        private CallLookupForm CallLookupWindow;
+
+        /// <summary>
+        /// Open the Call lookup window: one call sign looked up on QRZ.com. It logs on
+        /// first if needed, and shows the Hawaii call list's district when HQP logs
+        /// have been opened.
+        /// </summary>
+        private void ButtonCallLookup_Click(object sender, EventArgs e)
+        {
+            if (CallLookupWindow == null || CallLookupWindow.IsDisposed)
+            {
+                CallLookupWindow = new CallLookupForm(
+                    QrzSession,
+                    EnsureQrzLogon,
+                    () => Busy,
+                    call => LogProcessor?.HawaiiCallList?[call].FirstOrDefault());
+            }
+
+            CallLookupWindow.ShowOver(this);
         }
 
         /// <summary>
