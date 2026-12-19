@@ -134,8 +134,8 @@ static class MakeWhatsNew
         Bullet("**One copy at a time.** Starting the analyzer while it is already running brings the open window to the front instead of opening a second copy, which could overwrite the first one's reports and settings. Added in 3.0.9.");
         Bullet("**Settings kept on update.** The output folders and other settings carry over when a new version is installed.");
         Bullet("**No Working folder.** Logs are no longer copied into a Working folder when they are loaded: each log is read from its corrected copy, or from the original, and is never changed. A log that can't be read is copied to the Inspect folder with the reason. Working folders left by earlier versions can be deleted. Changed in 3.0.18.");
-        Bullet("**You can see when you are logged on to QRZ.com.** The QRZ.com button in Tools turns green with a check mark and your call, for example ✓ QRZ.com: W6OP, once QRZ.com accepts the logon. Added after 3.0.18.");
-        Bullet("**Call lookup.** A Call lookup… button in Tools opens a small window: type a call sign and press Enter to see what QRZ.com has for it (grid, DXCC number and country, location and county), and for the HQP the district in the Hawaii call list once HQP logs are open. Added after 3.0.18.");
+        Bullet("**You can see when you are logged on to QRZ.com.** The QRZ.com button in Tools turns green with a check mark and your call, for example ✓ QRZ.com: W6OP, once QRZ.com accepts the logon. Added in 3.0.19.");
+        Bullet("**Call lookup.** A Call lookup… button in Tools opens a small window: type a call sign and press Enter to see what QRZ.com has for it (grid, DXCC number and country, location and county), and for the HQP the district in the Hawaii call list once HQP logs are open. Added in 3.0.19.");
         Bullet("**Download from GitHub.** The latest release is on the Releases page at github.com/W6OP/ContestLogAnalyzer/releases. Its installer replaces version 2.x or an earlier 3.0.");
 
         H1("Documentation");

@@ -1193,12 +1193,13 @@ the screen the main window is on, side by side; one is centered on it.
   analyzer leaves it alone. User manual.docx, with screenshots of the main
   window, is attached to the release. Every score and report is the same as
   3.0.17.
-- **Not released yet:** the QRZ.com button in Tools turns green with a check
-  mark once QRZ.com accepts the logon, and a **Call lookup…** button next
-  to it looks one call up on QRZ.com (see Call lookup under QRZ.com logon).
+- **3.0.19** (2026-12-19): the QRZ.com button in Tools turns green with a
+  check mark once QRZ.com accepts the logon, and a **Call lookup…** button
+  next to it looks one call up on QRZ.com (see Call lookup under QRZ.com
+  logon). Every score and report is the same as 3.0.18.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.18 is the Latest release.** Whether a superseded release is deleted on
+**3.0.19 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -1213,7 +1214,7 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.19 -m "Contest Log Analyzer 3.0.19"`,
+2. Commit, push and tag it (`git tag -a v3.0.20 -m "Contest Log Analyzer 3.0.20"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
@@ -1228,7 +1229,7 @@ To make a release:
    installer still has them, unused. PDFsharp needs only the two
    `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.19 --verify-tag --latest --title "Contest Log Analyzer 3.0.19" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.20 --verify-tag --latest --title "Contest Log Analyzer 3.0.20" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
@@ -2097,7 +2098,7 @@ itself when the session key expires, and caches lookups for the run.
 - **Changing the account:** the **QRZ.com** button in Tools (it shows the
   logged-on call, for example `QRZ.com: W6OP`) opens the same dialog.
   Cancelling keeps the current logon.
-- **Logged on or not** (`MainForm.ShowQrzState`, 2026-12-19, after 3.0.18):
+- **Logged on or not** (`MainForm.ShowQrzState`, 2026-12-19, 3.0.19):
   once QRZ.com accepts a logon the button turns light green (#DFF6DD) with a
   green border and text and a check mark, `✓ QRZ.com: W6OP`, and its
   tooltip names the account. Before that it is the plain white
@@ -2105,7 +2106,7 @@ itself when the session key expires, and caches lookups for the run.
   stays green for the run, because the session logs on again by itself.
 - **Session key:** kept in memory only, never saved, as planned.
 
-### Call lookup (2026-12-19, after 3.0.18)
+### Call lookup (2026-12-19, 3.0.19)
 
 **Call lookup…** in Tools, next to the QRZ.com button, opens the Call
 sign lookup window (`CallLookupForm`, built in code), asked for by the user
