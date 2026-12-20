@@ -1464,6 +1464,46 @@ logged workbooks differ only in their random relationship IDs). In Session
 3 one log needs review, AA3B (one QSO sent `BUDNT4QX`), and the 7 with no
 `NAME:` (DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI, W0ABE) show the note.
 
+### A QSO with an exact match isn't taken by a looser search (2026-12-20, after 3.0.20)
+
+Found while checking DK9PY's QSOs with KU8E against the official run. When a
+station logs the same contact twice and the other station logs it once (or
+twice, with different serials), the QSO with no exact match went on to the
+search without serial numbers (`SearchWithoutSerialNumber`). That search
+could take the other station's good QSO, the exact match of the second QSO,
+and judge it against the wrong serial number. N3RD logged K5ZD once on 40 m
+at 2313 and copied it right; K5ZD logged N3RD at 2309 (received 387) and at
+2313. K5ZD's 2309 QSO took N3RD's 2313 QSO and rejected it as "69 --> 55".
+The official 2026-12-06 run had the same fault.
+
+Fix: before the looser CW Open searches, `CWOpenAnalyzer.NotExactlyMatchedElsewhere()`
+leaves out every candidate that exactly matches (calls, names, both serial
+numbers, band, within 10 minutes) another of the searching log's QSOs with
+that station. `LogAnalyzer.FullParameterSearch()` applies it; the HQP is
+unchanged.
+
+Tested with ScoreBench on copies of the 282 Session 3 logs and the 218 2026
+HQP logs, compared with 3.0.20: the HQP is identical. In Session 3 six logs
+go up and none go down:
+
+| Log | QSOs | Mults | Wrongly rejected QSO |
+|---|---|---|---|
+| N3RD | 442 → 443 | 261 | K5ZD, 40 m |
+| NJ3K | 218 → 219 | 183 → 184 | K6LL, 20 m (its only QSO with K6LL) |
+| VE3CT | 107 → 108 | 90 | G4PVM, 40 m |
+| K6LL | 359 → 360 | 246 | N3RD, 15 m |
+| K3AJ | 77 → 79 | 72 → 74 | SP5LST, 20 m, and K3WW, 40 m |
+| NM2A | 171 → 172 | 135 | W0AAE, 40 m |
+
+The other station's extra QSO no longer gets a wrong serial-number reason.
+If it isn't in the other log at all it now counts, as any unmatched CW
+Open QSO does (question 11), and the matched one is its dupe (K5ZD, G4PVM,
+W0AAE; same score). If it went to a different call, it is rejected as a
+busted call (AB5SE's K7RB for K6RB, WA2LMC's M5MOT for W5MOT; same score).
+KU8E's report no longer says DK9PY's 185 should have been 184: that QSO is
+now KU8E's dupe. Dupes listed in Session 3: 106 → 112. Scores: 6 logs up,
+QSOs +7, multipliers +3.
+
 ### Sent name must not change during a session (2026-12-07)
 
 > **Confirmed 2026-12-20** by the contest manager: this is the sent-name

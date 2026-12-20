@@ -811,8 +811,9 @@ namespace W6OP.ContestLogAnalyzer
                     switch (ActiveContest)
                     {
                         case ContestName.CW_OPEN:
-                            // match not found so lets search without serial number
-                            matchList = cwOpenAnalyzer.SearchWithoutSerialNumber(qsos, qso);
+                            // match not found so lets search without serial number, but
+                            // only among QSOs that aren't another QSO's exact match
+                            matchList = cwOpenAnalyzer.SearchWithoutSerialNumber(cwOpenAnalyzer.NotExactlyMatchedElsewhere(qsos, qso), qso);
                             break;
                         default:
                             // match not found so lets widen the search

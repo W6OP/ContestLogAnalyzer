@@ -318,3 +318,28 @@ Check for the Mac (2026 CW Open Session 3, 282 logs): 1 log needs review,
 AA3B, whose sent name changes (BUD, and one QSO sent `BUDNT4QX`). Seven
 logs show the missing-name note: DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI
 and W0ABE.
+
+## CW Open: a QSO with an exact match isn't taken by a looser search (after 3.0.20)
+
+Not part of Calls as logged. A bug found on 2026-12-20 that the Mac may share.
+
+When a station logs the same contact twice (K5ZD logged N3RD on 40 m at 2309,
+received 387, and at 2313, received 394) and the other station logs it once
+(N3RD at 2313, sent 394, copied right), the QSO with no exact match (K5ZD
+2309) went on to the search without serial numbers. That search found N3RD's
+2313 QSO, which already matches K5ZD's 2313 QSO exactly, and rejected it as
+"69 --> 55".
+
+**What to change on the Mac to match Windows:** in the looser CW Open
+searches (without serial numbers, names, band or time), leave out any QSO
+in the other log that exactly matches (calls, names, both serial numbers,
+band, within 10 minutes) another of the searching log's QSOs with that
+station.
+
+Check for the Mac (2026 CW Open Session 3): six logs go up and none down.
+N3RD 442 → 443 QSOs, NJ3K 218 → 219 QSOs and 183 → 184 multipliers, VE3CT
+107 → 108, K6LL 359 → 360, K3AJ 77 → 79 QSOs and 72 → 74 multipliers,
+NM2A 171 → 172. Dupes listed go from 106 to 112.
+
+Code on Windows: `CWOpenAnalyzer.NotExactlyMatchedElsewhere`, called from
+`LogAnalyzer.FullParameterSearch`.

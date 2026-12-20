@@ -209,6 +209,35 @@ namespace W6OP.ContestLogAnalyzer
 
 
         /// <summary>
+        /// The candidates that aren't the exact match (calls, names, both serial
+        /// numbers, band and time) of another of this log's QSOs with the same
+        /// station. A station that logged a contact twice has one QSO with no exact
+        /// match; the looser searches must not pair it with the other side of its
+        /// second QSO and judge that QSO against the wrong serial number (K5ZD's
+        /// 2309 QSO took N3RD's 2313 QSO, which matches K5ZD's 2313 QSO exactly,
+        /// and rejected it; 2026-12-20, after 3.0.20).
+        /// </summary>
+        /// <param name="candidates">the possible other sides of the QSO</param>
+        /// <param name="qso"></param>
+        /// <returns></returns>
+        internal IEnumerable<QSO> NotExactlyMatchedElsewhere(IEnumerable<QSO> candidates, QSO qso)
+        {
+            if (qso.ParentLog == null || !qso.ParentLog.QSODictionary.TryGetValue(qso.ContactCall, out List<QSO> mine))
+            {
+                return candidates;
+            }
+
+            List<QSO> myOthers = mine.Where(m => m != qso).ToList();
+
+            if (myOthers.Count == 0)
+            {
+                return candidates;
+            }
+
+            return candidates.Where(c => !RefineCWOpenMatch(myOthers, c, 1).Any()).ToList();
+        }
+
+        /// <summary>
         /// Remove the serial number check. If we get a hit then one or both
         /// serial numbers are incorrect.
         /// </summary>
