@@ -1214,7 +1214,7 @@ Each was published on GitHub with the installer and What's new attached.
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out, and deleted on 2026-12-20 after
-3.0.20 was released.
+3.0.20 was released; 3.0.5 and 3.0.6 were deleted after 3.0.21.
 
 Each published installer keeps its version: a change to what the installer
 contains, even the license, gets a new version and release rather than a
