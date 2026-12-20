@@ -188,8 +188,8 @@ static class MakeUserManual
         Table(new[] { 2400, 6960 },
             new[] { "Folder or file", "What it holds" },
             new[] { "Score", "The score sheets: a CSV file to open in Excel and a PDF to publish, such as 2026 Hawaii QSO Party .pdf." },
-            new[] { "Report", "One report for each log (AH7RF.rpt, for example): every rejected QSO with the reason and the other station's line, and the multipliers. Also Calls as logged workbooks you export." },
-            new[] { "Review", "Logs that need review and the lines to look at, and Review.rpt: QSOs that count but are worth a look." },
+            new[] { "Report", "One report for each log (AH7RF.txt, for example): every rejected QSO with the reason and the other station's line, and the multipliers. Also Calls as logged workbooks you export." },
+            new[] { "Review", "Logs that need review and the lines to look at, and Review.txt: QSOs that count but are worth a look." },
             new[] { "Inspect", "Logs that couldn't be read, each with a .txt file saying why." },
             new[] { "Corrected", "Logs you corrected in the editor. These are used instead of the originals." },
             new[] { "Run info.txt", "Which version scored the logs and when, which logs were used, left out or corrected, and which call lists. The PDF score sheet also shows the version and time at the foot of each page." });

@@ -1262,6 +1262,16 @@ AGPL: that clashed with the installer license and its "may not sell" term.
   table sits a point or two left of the title band; correcting that with
   `Rows.LeftIndent` overshot, so it was left as is.
 
+## Reject reports are .txt files (2026-12-20, after 3.0.19)
+
+At the contest manager's request, each log's reject report in the Report
+folder is named `<call>.txt` instead of `<call>.rpt` (`PrintManager.PrintLogSummaryReport`),
+for both contests, so it opens in Notepad. The content is unchanged. Two logs
+with one owner are `WD6T.txt` and `WD6T-KH6.txt`. The Report folder is
+emptied at the start of each run, so no old `.rpt` files are left beside
+the new ones. The Review folder's `Review.rpt` is now `Review.txt`, and the
+Inspect folder's `HawaiiGrid.rpt` is now `HawaiiGrid.txt`. Older notes in this file still say `.rpt`.
+
 ## Questions for the CW Open organizer
 
 Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):

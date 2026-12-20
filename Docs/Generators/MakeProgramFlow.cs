@@ -63,7 +63,7 @@ static class MakeProgramFlow
             new[] { "Cabrillo", "`ContestLog`, `LogHeader`, `QSO`", "The data model. `QSO`'s flag setters (`IsDuplicateMatch`, `CallIsBusted`, `IsInvalidEntity`...) also set `Status` and `ReasonRejected`." },
             new[] { "LogAnalyzerCommon", "`Utility`, `LevenshteinDistance`, enums", "Frequency to band, header text to enum, the edit distance used for busted calls; `QSOMode`, `HQPMults`, `RejectReason`, `QSOStatus`." },
             new[] { "ScoreEngine", "`ScoreHQP`, `ScoreCWOpen`", "Multipliers, points and the score of each log." },
-            new[] { "PrintEngine", "`PrintManager`, `PDFGenerator`", "Inspect reasons, the reject reports, Review.rpt, the CSV score sheet, the Calls as logged workbook and the PDF score sheets." },
+            new[] { "PrintEngine", "`PrintManager`, `PDFGenerator`", "Inspect reasons, the reject reports, Review.txt, the CSV score sheet, the Calls as logged workbook and the PDF score sheets." },
             new[] { "Support\\CallParser.dll", "`PrefixFileParser`, `CallLookUp`, `QrzSession`", "A separate repository, used as a DLL. Call sign prefix to country (`LookUpCall`, returning `Hit` objects with `Country`, `Province`, `Admin1`) and QRZ.com lookups (`LookUpQrz`, returning a `QrzRecord`, cached per call for the run). HQP only." });
 
         // 2 ---------------------------------------------------------------
@@ -74,7 +74,7 @@ static class MakeProgramFlow
         Number("**Load the logs** (background worker, `BackgroundWorkerLoadLogs`): one log at a time, in file name order, `LogProcessor.BuildContestLog` builds a `ContestLog`. A log that fails is excluded and copied to Inspect; a log that needs review is copied to Review. Log status shows the result.");
         Number("**Decide on the flagged logs** (UI thread): uncheck them, or correct them in the log editor (`ApplyCorrection` re-runs the load on the corrected copy). Analysis is blocked while a red or needs-review log is checked (`MainForm.BlockReason`).");
         Number("**Start log analysis** (background worker, `BackgroundWorkerAnalyzeLogs`): the included logs, sorted by owner, go to `LogAnalyzer.PreAnalyzeContestLogs`, which marks every QSO valid or rejected with a reason.");
-        Number("**Score contest logs** (background worker, `BackgroundWorkerScoreLogs`): `ScoreHQP` or `ScoreCWOpen`, then the reject reports, Review.rpt, the CSV and PDF score sheets and Run info.txt.");
+        Number("**Score contest logs** (background worker, `BackgroundWorkerScoreLogs`): `ScoreHQP` or `ScoreCWOpen`, then the reject reports, Review.txt, the CSV and PDF score sheets and Run info.txt.");
         Para("The three workers run one at a time; `MainForm.Busy` stops a second one starting. Within a worker everything is sequential: there is no parallelism, so the order of the logs matters in a few places (section 8.9).");
 
         // 3 ---------------------------------------------------------------
@@ -272,7 +272,7 @@ static class MakeProgramFlow
         Number("`MarkIncorrectOperatorCallSigns` (both contests): every valid QSO whose sent call (field 5, parsed) isn't the log's call is rejected, `InvalidCall` (\"sent call --> log call\"). Until 3.0.10 this did nothing (section 14).");
         Number("HQP: `MarkIncorrectSentEntity`. A one-QSO log's sent location must be DX, a state, a province or a district. Otherwise the most used sent location wins and every valid QSO sending another is rejected, `InvalidSentEntity`. (A log that sends more than one location is normally held back for review before this.)");
         Number("HQP: `MarkDuplicates` (8.6), before any matching.");
-        Number("For each QSO still valid, in file order: CW Open: `MarkIncorrectContactNames` (8.7), then, if still valid, `FindCWOpenMatchingQsos` (8.3). HQP: `CheckHQPQso`, which is `MarkCallDesignatorNotUsed` (8.4; a busted call stops here), then `MarkIncorrectContactEntities` (8.8), then, if still valid, `FindHQPMatchingQsos` (8.2), then a valid unique call that logged a grid not on QRZ.com becomes a review QSO, `UniqueCallNotOnQrz` (it scores, and is listed in Review.rpt).");
+        Number("For each QSO still valid, in file order: CW Open: `MarkIncorrectContactNames` (8.7), then, if still valid, `FindCWOpenMatchingQsos` (8.3). HQP: `CheckHQPQso`, which is `MarkCallDesignatorNotUsed` (8.4; a busted call stops here), then `MarkIncorrectContactEntities` (8.8), then, if still valid, `FindHQPMatchingQsos` (8.2), then a valid unique call that logged a grid not on QRZ.com becomes a review QSO, `UniqueCallNotOnQrz` (it scores, and is listed in Review.txt).");
         Number("The Analysis list gets the log's QSO count and the count that `CountsForScore`.");
         Para("After every log has been through the main pass:");
         Bullet("HQP: `PromoteDuplicates` for each log (8.6).");
@@ -402,8 +402,8 @@ static class MakeProgramFlow
             new[] { "Inspect\\<log>, <log>.txt", "`LogProcessor.CopyFileToInspectFolder`", "At load: a copy of each log that couldn't be read, and why." },
             new[] { "Review\\<log>, <log>.txt", "`MainForm.CopyLogToReviewFolder`", "At load: logs that need review, and the lines to look at." },
             new[] { "Corrected\\<log>", "The log editor", "Corrected copies, used in place of the originals." },
-            new[] { "Report\\<call>.rpt", "`PrintManager.PrintLogSummaryReports`", "At scoring: one per log, every rejected QSO with its reason and the other side, and the multipliers. Two logs with one owner are named from their CALLSIGN: lines (WD6T.rpt, WD6T-KH6.rpt)." },
-            new[] { "Review\\Review.rpt", "`PrintManager.PrintReviewReport`", "At scoring: review QSOs (unique calls that logged a grid and aren't on QRZ.com)." },
+            new[] { "Report\\<call>.txt", "`PrintManager.PrintLogSummaryReports`", "At scoring: one per log, every rejected QSO with its reason and the other side, and the multipliers. Two logs with one owner are named from their CALLSIGN: lines (WD6T.rpt, WD6T-KH6.rpt)." },
+            new[] { "Review\\Review.txt", "`PrintManager.PrintReviewReport`", "At scoring: review QSOs (unique calls that logged a grid and aren't on QRZ.com)." },
             new[] { "Score\\ CSV and PDF score sheets", "`PrintManager`, `PDFGenerator`", "At scoring. The PDFs (PDFsharp-MigraDoc 6.2.4) carry the version and time on each page." },
             new[] { "Run info.txt (base folder)", "`MainForm.WriteRunInfo`", "At scoring: version, time, logs used, left out and corrected, call lists, failed QRZ.com lookups." },
             new[] { "Report\\Calls as logged.xlsx (CW Open: Calls as logged <session>.xlsx)", "`PrintManager.CollectCallsAsLogged`, `WriteCallsAsLogged`", "On request, before or after analysis: the Calls as logged tab lists every call and the name or location copied for it, with counts; Export spreadsheet writes the workbook (the Report folder unless another is chosen). Called the Pre-analysis report until 3.0.14." });
@@ -416,7 +416,7 @@ static class MakeProgramFlow
 
         // 13 --------------------------------------------------------------
         H1("13. QSO status and reasons");
-        Para("`QSO.Status` is `ValidQSO`, `InvalidQSO`, `ReviewQSO` (counts, but listed in Review.rpt) or `IncompleteQSO` (fails the log at load). `ReasonRejected` holds one reason and starts at `None`; the flag setters on `QSO` set both, and setting a flag back to false restores the QSO only if its reason is still that flag's. A later check can overwrite an earlier reason, which is why most checks look at `Status` first.");
+        Para("`QSO.Status` is `ValidQSO`, `InvalidQSO`, `ReviewQSO` (counts, but listed in Review.txt) or `IncompleteQSO` (fails the log at load). `ReasonRejected` holds one reason and starts at `None`; the flag setters on `QSO` set both, and setting a flag back to false restores the QSO only if its reason is still that flag's. A later check can overwrite an earlier reason, which is why most checks look at `Status` first.");
         Table(new[] { 2700, 6660 },
             new[] { "Set at", "Reasons" },
             new[] { "Load", "`InvalidCall`, `InvalidEntity`, `EntityName`, `InvalidBand`, `InvalidMode`, `InvalidSession` (CW Open; those QSOs are taken out of the log)." },

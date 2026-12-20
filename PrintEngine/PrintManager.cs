@@ -238,8 +238,8 @@ namespace W6OP.PrintEngine
         /// <summary>
         /// Each log's report is normally named after its owner. When an operator sends
         /// more than one log (WD6T and WD6T/KH6 both have the owner WD6T), each of those
-        /// is named after the call in its header instead, with "/" as "-" (WD6T.rpt and
-        /// WD6T-KH6.rpt), so one report doesn't overwrite the other. If that still isn't
+        /// is named after the call in its header instead, with "/" as "-" (WD6T.txt and
+        /// WD6T-KH6.txt), so one report doesn't overwrite the other. If that still isn't
         /// unique, the log's file name is added.
         /// Returns null for a log that keeps the usual name.
         /// </summary>
@@ -324,7 +324,7 @@ namespace W6OP.PrintEngine
         /// </summary>
         /// <param name="contestLog"></param>
         /// <param name="callsign">The call shown in the report title.</param>
-        /// <param name="reportName">The report file name without ".rpt"; null to use the call.</param>
+        /// <param name="reportName">The report file name without ".txt"; null to use the call.</param>
         public void PrintLogSummaryReport(ContestLog contestLog, string callsign, string reportName)
         {
             string reportFileName = null;
@@ -332,7 +332,7 @@ namespace W6OP.PrintEngine
             var value = "";
             int session = contestLog.Session;
 
-            reportFileName = Path.Combine(ReportFolder, (reportName ?? callsign) + ".rpt");
+            reportFileName = Path.Combine(ReportFolder, (reportName ?? callsign) + ".txt");
 
             // only look at invalid QSOs
             List<QSO> inValidQsoList = contestLog.QSOCollection.Where(q => q.Status == QSOStatus.InvalidQSO).ToList();
@@ -668,7 +668,7 @@ namespace W6OP.PrintEngine
         /// <param name="rawQsos"></param>
         public void PrintHHawaiiQSOStoInspect(List<string> rawQsos)
         {
-            string reportFileName = Path.Combine(InspectionFolder, "HawaiiGrid.rpt");
+            string reportFileName = Path.Combine(InspectionFolder, "HawaiiGrid.txt");
 
             try
             {
@@ -704,7 +704,7 @@ namespace W6OP.PrintEngine
             //var value = "";
             int session = 1;
 
-            reportFileName = Path.Combine(ReviewFolder, "Review.rpt");
+            reportFileName = Path.Combine(ReviewFolder, "Review.txt");
 
             try
             {
