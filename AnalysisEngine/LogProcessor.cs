@@ -149,8 +149,7 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Flag header lines whose value is not a valid Cabrillo value. A missing or
         /// empty line keeps its default (SINGLE-OP, ASSISTED) and is not flagged.
-        /// A missing operator name (NAME:) is noted in the HQP; in the CW Open the
-        /// log needs review (contest manager, 2026-12-20).
+        /// A missing operator name is noted but does not need review.
         /// </summary>
         /// <param name="contestLog"></param>
         /// <param name="lineList"></param>
@@ -164,22 +163,9 @@ namespace W6OP.ContestLogAnalyzer
             CheckHeaderValue(contestLog, file, "CATEGORY-ASSISTED:", ValidAssistedValues);
 
             string name = contestLog.LogHeader.PrimaryName;
-            bool noName = name == "NONE" || name == "UNKNOWN" || name == "[BLANK]";
-
-            contestLog.HeaderNameMissing = false;
-
-            if (noName)
+            if (name == "NONE" || name == "UNKNOWN" || name == "[BLANK]")
             {
-                if (ActiveContest == ContestName.CW_OPEN)
-                {
-                    // the contest manager, 2026-12-20: in the CW Open a log with no NAME:
-                    // needs review (the sent name needn't match it)
-                    contestLog.HeaderNameMissing = true;
-                }
-                else
-                {
-                    contestLog.HeaderNotes.Add("No operator name (NAME:) in the header");
-                }
+                contestLog.HeaderNotes.Add("No operator name (NAME:) in the header");
             }
         }
 

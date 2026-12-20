@@ -296,31 +296,25 @@ Checks for the Mac (2026 HQP logs open, logged on):
 Code on Windows: `CallLookupForm.cs`, and `ShowQrzState` and
 `ButtonCallLookup_Click` in `MainForm.cs`.
 
-## CW Open: a missing NAME: needs review (after 3.0.19)
+## CW Open: the operator name (decided 2026-12-20)
 
 Not part of Calls as logged. The contest manager decided on 2026-12-20 how
-the CW Open treats the operator name. Windows does this since then (not yet
-in a release); the HQP is unchanged.
-
-**What to change on the Mac to match Windows:**
+the CW Open treats the operator name. Windows works this way already, and
+nothing needs to change on the Mac if it matches 3.0.19:
 
 1. **A log with no `NAME:` line** (missing, empty, NONE, UNKNOWN or
-   [BLANK]) **needs review** in the CW Open: it loads, analysis waits until
-   it is unchecked or the name is added, and a copy and `<log>.txt` go to
-   Review. The Log status note reads `No operator name (NAME:) in the
-   header`. Until now it was only a note; in the HQP it still is.
+   [BLANK]) **is only noted**, as in the HQP: the Log status note reads
+   `No operator name (NAME:) in the header`, and the log is not held or
+   copied to Review. (For a few hours on 2026-12-20 Windows made such a CW
+   Open log need review; that was dropped and never released.)
 2. **The sent name doesn't have to match `NAME:`.** `NAME:` is usually the
    full name and QSOs send one word, often a nickname (MICHAEL FALK sends
    MIKE). Don't compare them.
 3. **The sent name must not change during the session** (the name sent on
-   the first QSO, on every QSO, X-QSOs included), as before.
-4. **Scores don't change.** A log that needs review is scored the same once
-   it is included.
+   the first QSO, on every QSO, X-QSOs included). A log that breaks this
+   needs review.
 
-Checks for the Mac (2026 CW Open Session 3, 282 logs): 8 logs need review.
-Seven have no `NAME:`: DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI and
-W0ABE. AA3B's sent name changes (BUD, and one QSO sent `BUDNT4QX`).
-
-Code on Windows: `CheckHeaderValues` in `LogProcessor.cs` sets
-`ContestLog.HeaderNameMissing`; `LoadEntry`, `CopyLogToReviewFolder` and
-`ProblemLines` in `MainForm.cs` show it.
+Check for the Mac (2026 CW Open Session 3, 282 logs): 1 log needs review,
+AA3B, whose sent name changes (BUD, and one QSO sent `BUDNT4QX`). Seven
+logs show the missing-name note: DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI
+and W0ABE.

@@ -139,7 +139,7 @@ static class MakeUserManual
         Bullet("**Status:** what was found. A log with no problem says so. A log in **amber** has something to note or review; a log in **red** has a problem that must be corrected, or the log left out, before analysis can start.");
         Bullet("A log that **can't be read** at all is left out automatically. It is copied to the Inspect folder with a .txt file saying why.");
         Bullet("A **check log** (CATEGORY-OPERATOR: CHECKLOG) is used to check the other logs but isn't scored.");
-        Picture("Ready to analyze.png", "Log status for the 2026 HQP logs. KE8FT was corrected in the editor, so it loads from the Corrected folder; KN6BAZ-KH6 is amber because its header has no NAME: line, which in the HQP is only noted. Start log analysis is ready.");
+        Picture("Ready to analyze.png", "Log status for the 2026 HQP logs. KE8FT was corrected in the editor, so it loads from the Corrected folder; KN6BAZ-KH6 is amber because its header has no NAME: line, which is only noted. Start log analysis is ready.");
         H2("Why Start log analysis stays disabled");
         Para("A yellow banner above the steps, and the line at the bottom of the window, give the reason. Usually a log that needs review is still included: correct it or clear its Include box. If most logs aren't for the HQP or the CW Open, or no contest or session is clear from the logs, correct the CONTEST: lines or the logs and reload.");
         Picture("Logs loaded, analysis blocked.png", "After loading: one log needs review, so the banner says analysis can't start yet and step 2 is blocked.");
@@ -225,7 +225,6 @@ static class MakeUserManual
             new[] { "Problem", "What to do" },
             new[] { "Start log analysis stays disabled", "Read the line at the bottom of the window. Correct the logs in red (double-click one) or clear their Include boxes." },
             new[] { "A log isn't listed, or says it couldn't be read", "Look in the Inspect folder: the .txt file next to the log says why. Correct the log, put it back in the log folder and click Reload logs." },
-            new[] { "A CW Open log needs review: No operator name (NAME:) in the header", "Double-click the log and add its NAME: line, or clear its Include box. The sent name doesn't have to match NAME:." },
             new[] { "The HQP logs won't load", "Choose the Hawaii call list when asked (a file like 2026_HiCalls.csv), and log on to QRZ.com." },
             new[] { "QRZ.com lookups failed", "Check the internet connection and the logon: the QRZ.com button in Tools is green when logged on. Then run the analysis again. Run info.txt lists the failed lookups." },
             new[] { "A station's grid, country or county is in doubt", "Click Call lookup… in Tools, type the call and press Enter to see what QRZ.com has for it." },

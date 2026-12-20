@@ -1291,8 +1291,8 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
 5. **Missing operator name.** 7 logs have no `NAME:` line. The app only notes
    it, because the sent name comes from the QSOs. Is a name required on the
    header? **Decided 2026-12-20 by the contest manager:** the sent name
-   needn't match `NAME:`, but a log with no `NAME:` needs review (see "A
-   missing NAME: needs review" under CW Open).
+   needn't match `NAME:`, and a log with no `NAME:` is only noted, as in
+   the HQP (see "A missing NAME: is only noted" under CW Open).
 6. **Check logs.** 6 logs are `CHECKLOG`. They are loaded and used to match
    other logs' QSOs but not scored. Is that right?
 7. **Sent name rule details.** The app compares names ignoring upper and lower
@@ -1301,7 +1301,7 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
 8. **Must every QSO's sent name match the header `NAME:`? (2026-12-08)**
    **Decided 2026-12-20 by the contest manager: no.** It was built that day
    and taken out again; the first-QSO rule stays (see "A missing NAME:
-   needs review" under CW Open). As first relayed, the rule replaced the
+   is only noted" under CW Open). As first relayed, the rule replaced the
    first-QSO rule below. `NAME:` is usually the
    operator's full name, while QSOs send one word, often a nickname. Cabrillo 3 logs have no separate "name
    sent" line; all 282 Session 3 logs have only `NAME:`. Comparing the sent
@@ -1333,8 +1333,8 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
    use it, for example to spot busted calls or wrong names before scoring? If
    not, it could be removed; if so, is there anything they want added?
 10. **Should a missing name hold up analysis? (2026-12-08)** **Decided
-    2026-12-20 by the contest manager: yes**, the log needs review (see
-    "A missing NAME: needs review"). How it worked until then:
+    2026-12-20 by the contest manager: no**, it stays a note, as in the
+    HQP (see "A missing NAME: is only noted"). How it works:
     a log with no `NAME:` line, or an empty one, loads and is scored like
     any other. Log status shows "No operator name (NAME:) in the
     header", but the log is not copied to Review and analysis does not wait
@@ -1422,7 +1422,7 @@ The rules also say the contest is on one day, and the analyzer checks only
 the time; that, and the other differences, are in section 9 of the CW Open
 log checking document.
 
-### A missing NAME: needs review; the sent name needn't match it (2026-12-20)
+### A missing NAME: is only noted; the sent name needn't match it (2026-12-20)
 
 The organizer's rule relayed on 2026-12-08 (question 8) was that every
 QSO's sent name must match the header `NAME:`. It was built on 2026-12-20
@@ -1433,26 +1433,20 @@ contest manager decided:
 - **The sent name doesn't need to match `NAME:`.** That check was taken out
   again.
 - **A log with no `NAME:` line** (missing, empty, NONE, UNKNOWN or
-  [BLANK]) **needs review** in the CW Open: Log status shows `No operator
-  name (NAME:) in the header`, a copy and a `.txt` go to Review, and
-  analysis waits until the log is unchecked or the name is added in the log
-  editor, which selects an empty `NAME:` line if there is one. Until then it
-  was only a note. In the HQP it is still only a note.
+  [BLANK]) was then made to need review in the CW Open (commit 69eefe6).
+  Later that day the contest manager decided to treat it **as in the HQP**:
+  Log status shows `No operator name (NAME:) in the header` (amber), and the
+  log is not held or copied to Review. The code is back to how it was before
+  b2ecace, so both contests share it.
 - **The sent name must not change during the session** (below) still
-  applies.
-
-Code: `CheckHeaderValues()` sets `ContestLog.HeaderNameMissing`, which
-`NeedsReview` includes; `MainForm.LoadEntry()`, `CopyLogToReviewFolder()`
-and `ProblemLines()` show it. Scores don't change: a log that needs review is
-scored the same once included.
+  applies; a log that breaks it needs review.
 
 Tested with ScoreBench on copies of the 282 Session 3 logs and the 218
-2026 HQP logs, against the "var" baseline: every score, reject, QSO and
-report file is the same in both contests (the Calls as logged workbooks
-differ only in their random relationship IDs), and the HQP's review flags
-are all unchanged. In Session 3, 8 logs now need review instead of 1: the
-7 with no `NAME:` (DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI, W0ABE) and
-AA3B, whose sent name changes (one QSO sent `BUDNT4QX`).
+2026 HQP logs, against the "var" baseline: both contests are identical to
+it (every score, reject, review flag, QSO and report file; the Calls as
+logged workbooks differ only in their random relationship IDs). In Session
+3 one log needs review, AA3B (one QSO sent `BUDNT4QX`), and the 7 with no
+`NAME:` (DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI, W0ABE) show the note.
 
 ### Sent name must not change during a session (2026-12-07)
 

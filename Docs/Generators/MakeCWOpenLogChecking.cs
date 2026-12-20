@@ -61,7 +61,7 @@ static class MakeCWOpenLogChecking
         Bullet("**CALLSIGN: missing.** The log isn't loaded. A copy goes to the Inspect folder.");
         Bullet("**CATEGORY-OPERATOR: missing.** SINGLE-OP is used. A value the analyzer doesn't recognize makes the log need review.");
         Bullet("**CATEGORY-ASSISTED: missing or empty.** ASSISTED is used. A value other than ASSISTED or NON-ASSISTED makes the log need review.");
-        Bullet("**NAME: missing or empty.** The log needs review (your decision, December 2026). Add the NAME: line in the log editor, or uncheck the log. The sent name doesn't have to match NAME:; it is taken from the QSOs (section 3).");
+        Bullet("**NAME: missing or empty.** Only a note on the Log status list, as in the HQP (your decision, December 2026). It never holds up the analysis. The sent name doesn't have to match NAME:; it is taken from the QSOs (section 3).");
         Bullet("**A log that can't be read** is left out, with a copy in the Inspect folder and the reason on Log status (section 3 lists the QSO lines that do this).");
         Bullet("**A log that needs review** is copied to the Review folder with a .txt file listing the problems. Analysis can't start until the log is corrected, or unchecked to leave it out.");
         Bullet("**Correcting a log in the analyzer.** Double-click the log on Log status, or right-click it and choose Edit, to open it in the analyzer's log editor. The problems are shown above the log and the first line to fix is selected.", 1);
@@ -147,7 +147,7 @@ static class MakeCWOpenLogChecking
         Number("**Name ties.** When a call was copied with two names equally often, which name is right isn't decided by any rule. Should such a QSO be accepted, or listed for you to look at?");
         Number("**Missing assisted category.** 26 of the 282 Session 3 logs don't say whether they were assisted, and are taken as ASSISTED. The rules make saying so voluntary and give awards by region and power, not by assisted. Should a log that doesn't say be shown as not assisted?");
         Number("**Sent name rule.** The analyzer checks that the name sent doesn't change during the session, ignoring case and including X-QSOs. This rule isn't in the published rules. A rule relayed on 8 December 2026 said every QSO must send the header NAME:; we decided on 20 December 2026 that the sent name doesn't have to match NAME:, since NAME: is usually the full name while QSOs send one word, often a nickname (MICHAEL FALK sends MIKE). Is that how you want it?");
-        Number("**Missing name.** A log with no NAME: line (7 in Session 3) now needs review, and the sent name doesn't have to match NAME: (decided 20 December 2026). Is that right?");
+        Number("**Missing name.** A log with no NAME: line (7 in Session 3) is only noted, as in the HQP, and the sent name doesn't have to match NAME: (decided 20 December 2026). Is that right?");
         Number("**Check logs.** 6 Session 3 logs are CHECKLOG. They are used to confirm other stations' QSOs but aren't scored. Is that right?");
         Number("**The date.** Should a QSO whose date isn't the contest day be rejected, as the HQP rejects QSOs outside its contest period?");
     }

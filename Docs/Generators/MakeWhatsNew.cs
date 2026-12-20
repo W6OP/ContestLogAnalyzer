@@ -69,7 +69,7 @@ static class MakeWhatsNew
         Bullet("**Include check box for each log** on Log status, to leave a log out of the analysis.");
         Bullet("**Clearer notes on Log status.** A log with a problem is shown in amber or red, with the reason.");
         Bullet("**Analysis waits for flagged logs.** Start log analysis stays disabled while a log with a header problem, or a log that needs review, is included. Correct the log in the log editor (below), or uncheck it.");
-        Bullet("**Stricter header checks**, for example on CALLSIGN:, CATEGORY-OPERATOR: and CATEGORY-ASSISTED:. In the HQP a missing NAME: is only noted and never holds up the analysis; in the CW Open the log needs review (added after 3.0.19). The sent name doesn't have to match NAME:.");
+        Bullet("**Stricter header checks**, for example on CALLSIGN:, CATEGORY-OPERATOR: and CATEGORY-ASSISTED:. A missing NAME: is only noted and never holds up the analysis.");
         Bullet("**CW Open: a sent name that changes during a session** flags the log for review.");
         Bullet("**Two logs with the same owner** each get their own reject report instead of sharing one.");
         Bullet("**The part of a call before or after its / is checked.** Calls are looked up without it, so a QSO with W1AW/KH used to count as a QSO with W1AW/KH6. Now a call logged with a different part than the other station sent is rejected as a busted call, for both contests. In the 2026 logs this rejects one QSO in AA1AO's log (156 to 138). Added in 3.0.11.");
