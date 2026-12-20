@@ -106,6 +106,23 @@ namespace W6OP.ContestLogAnalyzer
         public List<QSO> SentNameMismatchQSOs { get; set; } = new List<QSO>();
 
         /// <summary>
+        /// CW Open: the header NAME: line, upper case, or null when the log has none.
+        /// </summary>
+        public string HeaderName { get; set; }
+
+        /// <summary>
+        /// CW Open: the log has no NAME: line, or an empty one, so its sent name
+        /// can't be checked. The log needs review.
+        /// </summary>
+        public bool HeaderNameMissing { get; set; }
+
+        /// <summary>
+        /// CW Open: QSOs in the session whose sent name is neither the whole
+        /// header NAME: nor one word of it.
+        /// </summary>
+        public List<QSO> HeaderNameMismatchQSOs { get; set; } = new List<QSO>();
+
+        /// <summary>
         /// HQP: the entity (district, state, province or DX) the log sends most often.
         /// A log covers one location, so every QSO should send it.
         /// </summary>
@@ -132,7 +149,8 @@ namespace W6OP.ContestLogAnalyzer
         /// The app does not exclude it or change its score, but analysis waits
         /// until the log is excluded or corrected and reloaded.
         /// </summary>
-        public bool NeedsReview => SentNameMismatchQSOs.Count > 0 || SentEntityMismatchQSOs.Count > 0 || HeaderProblems.Count > 0;
+        public bool NeedsReview => SentNameMismatchQSOs.Count > 0 || HeaderNameMissing || HeaderNameMismatchQSOs.Count > 0
+            || SentEntityMismatchQSOs.Count > 0 || HeaderProblems.Count > 0;
 
         /// <summary>
         /// Indicates the log meets the criteria necessary to be analysed.

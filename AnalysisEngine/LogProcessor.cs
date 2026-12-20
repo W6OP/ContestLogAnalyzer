@@ -149,7 +149,8 @@ namespace W6OP.ContestLogAnalyzer
         /// <summary>
         /// Flag header lines whose value is not a valid Cabrillo value. A missing or
         /// empty line keeps its default (SINGLE-OP, ASSISTED) and is not flagged.
-        /// A missing operator name is noted but does not need review.
+        /// A missing operator name (NAME:) is noted in the HQP; in the CW Open the
+        /// log needs review, because the sent name is checked against it.
         /// </summary>
         /// <param name="contestLog"></param>
         /// <param name="lineList"></param>
@@ -163,9 +164,23 @@ namespace W6OP.ContestLogAnalyzer
             CheckHeaderValue(contestLog, file, "CATEGORY-ASSISTED:", ValidAssistedValues);
 
             string name = contestLog.LogHeader.PrimaryName;
-            if (name == "NONE" || name == "UNKNOWN" || name == "[BLANK]")
+            bool noName = name == "NONE" || name == "UNKNOWN" || name == "[BLANK]";
+
+            contestLog.HeaderName = noName ? null : name;
+            contestLog.HeaderNameMissing = false;
+
+            if (noName)
             {
-                contestLog.HeaderNotes.Add("No operator name (NAME:) in the header");
+                if (ActiveContest == ContestName.CW_OPEN)
+                {
+                    // every QSO's sent name is checked against NAME: (organizer, 2026-12-08),
+                    // so without it the log needs review; see CheckSentNameAgainstHeader()
+                    contestLog.HeaderNameMissing = true;
+                }
+                else
+                {
+                    contestLog.HeaderNotes.Add("No operator name (NAME:) in the header");
+                }
             }
         }
 
@@ -355,6 +370,7 @@ namespace W6OP.ContestLogAnalyzer
                     if (ActiveContest == ContestName.CW_OPEN)
                     {
                         CheckSentNameConsistency(contestLog);
+                        CheckSentNameAgainstHeader(contestLog);
                         MarkContestBand(contestLog.QSOCollection);
                         MarkCWOpenMode(contestLog.QSOCollection);
                     }
@@ -666,6 +682,53 @@ namespace W6OP.ContestLogAnalyzer
                 .Where(q => !string.Equals((q.OperatorName ?? "").Trim(), contestLog.SessionSentName, StringComparison.OrdinalIgnoreCase))
                 .OrderBy(q => q.QSODateTime)
                 .ToList();
+        }
+
+        /// <summary>
+        /// CW Open: every QSO's sent name must match the header NAME: (organizer,
+        /// 2026-12-08). A name matches when it is the whole NAME: or one word of it,
+        /// ignoring upper and lower case, dots, quotes and brackets (NormalizeName):
+        /// NAME: TOM SMITH accepts TOM, SMITH
+        /// and TOM SMITH. A nickname that isn't a word of NAME: (MIKE for MICHAEL)
+        /// doesn't match. Collect the QSOs that don't match, X-QSOs included, so the
+        /// contest manager can review the log. A log with no NAME: is flagged by
+        /// CheckHeaderValues() instead. The log is still loaded and scored.
+        /// Must run after CheckQSOCollection() has removed the out of session QSOs.
+        /// </summary>
+        /// <param name="contestLog"></param>
+        private void CheckSentNameAgainstHeader(ContestLog contestLog)
+        {
+            contestLog.HeaderNameMismatchQSOs = new List<QSO>();
+
+            if (contestLog.HeaderNameMissing || string.IsNullOrEmpty(contestLog.HeaderName))
+            {
+                return;
+            }
+
+            string wholeName = NormalizeName(contestLog.HeaderName);
+            HashSet<string> accepted = new HashSet<string>(
+                wholeName.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                wholeName
+            };
+
+            contestLog.HeaderNameMismatchQSOs = contestLog.QSOCollection
+                .Where(q => !accepted.Contains(NormalizeName(q.OperatorName)))
+                .OrderBy(q => q.QSODateTime)
+                .ToList();
+        }
+
+        /// <summary>
+        /// A name for comparing: upper case, without dots and quotes, brackets
+        /// turned into spaces, single spaces, trimmed. So NAME: RALPH 'GATOR' BOWEN
+        /// and WILLIAM (BILL) JOHNSON have GATOR and BILL as words, and O'BRIEN
+        /// matches OBRIEN.
+        /// </summary>
+        private static string NormalizeName(string name)
+        {
+            string cleaned = Regex.Replace(name ?? "", "[.'\"`]", "");
+            cleaned = Regex.Replace(cleaned, @"[()\[\]]", " ");
+            return Regex.Replace(cleaned.ToUpperInvariant(), @"\s+", " ").Trim();
         }
 
         /// <summary>

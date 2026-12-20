@@ -1290,16 +1290,18 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
    being silently replaced. Is that what the organizer wants?
 5. **Missing operator name.** 7 logs have no `NAME:` line. The app only notes
    it, because the sent name comes from the QSOs. Is a name required on the
-   header?
+   header? Since 2026-12-20 such a log needs review (see question 10).
 6. **Check logs.** 6 logs are `CHECKLOG`. They are loaded and used to match
    other logs' QSOs but not scored. Is that right?
 7. **Sent name rule details.** The app compares names ignoring upper and lower
    case, checks X-QSOs too, and ignores the `Name Sent:` header line. Is that
    how the organizer reads the rule?
-8. **Must every QSO's sent name match the header `NAME:`? (2026-12-08)** This
-   was relayed as the rule, replacing the first-QSO rule below. The app has not
-   been changed yet. `NAME:` is usually the operator's full name, while QSOs
-   send one word, often a nickname. Cabrillo 3 logs have no separate "name
+8. **Must every QSO's sent name match the header `NAME:`? (2026-12-08)**
+   **Built on 2026-12-20** (see "Sent name must match the header NAME:"
+   under CW Open): the whole name or one word of it, with the first-QSO rule
+   kept as well; whether nicknames count is question 15. As first relayed,
+   the rule replaced the first-QSO rule below. `NAME:` is usually the
+   operator's full name, while QSOs send one word, often a nickname. Cabrillo 3 logs have no separate "name
    sent" line; all 282 Session 3 logs have only `NAME:`. Comparing the sent
    name with `NAME:`:
 
@@ -1328,9 +1330,11 @@ Findings from the 282 logs of 2026 CW Open Session 3 (all Cabrillo 3.0):
    2026-12-08 it left out the first call in sort order. Does the organizer
    use it, for example to spot busted calls or wrong names before scoring? If
    not, it could be removed; if so, is there anything they want added?
-10. **Should a missing name hold up analysis? (2026-12-08)** How it works
-    now: a log with no `NAME:` line, or an empty one, loads and is scored
-    like any other. Log status shows "No operator name (NAME:) in the
+10. **Should a missing name hold up analysis? (2026-12-08)** **Decided
+    2026-12-20 by the contest manager: yes**, the log needs review (see
+    "Sent name must match the header NAME:"). How it worked until then:
+    a log with no `NAME:` line, or an empty one, loads and is scored like
+    any other. Log status shows "No operator name (NAME:) in the
     header", but the log is not copied to Review and analysis does not wait
     for it. Nothing in the scoring uses the header name: the name a station
     sent comes from its QSOs, and the sent-name check compares each QSO with
@@ -1370,6 +1374,18 @@ for the CW Open log checking document (2026-12-11). They are questions 1 to
     When two names are tied, the name counted most recently wins, so the
     choice follows no rule. Should a QSO with a tied name be accepted, or
     listed for the organizer to look at?
+15. **Nicknames and `NAME:`. (2026-12-20)** Since 2026-12-20 every QSO
+    must send the whole `NAME:` or one word of it, ignoring case, dots,
+    quotes and brackets (so `WILLIAM (BILL) JOHNSON` accepts BILL). Of the
+    282 Session 3 logs, 201 do, 7 have no `NAME:`, and 74 have QSOs that
+    send a name that isn't a word of `NAME:`, usually a nickname on every
+    QSO: MICHAEL FALK sends MIKE, THOMAS MARTIN sends TOM, ANDREW L. FABER
+    sends ANDY, FOLDI LASZLO sends LACI, TODD BENDTSEN sends ED, PETER LOCK
+    sends DOC. Those 74 need review (AA3B only for its one `BUDNT4QX`).
+    Should a nickname count as a match, or is the whole name or one word of
+    it what the organizer wants? Counting nicknames would need a nickname
+    list, and still wouldn't cover names like ED for TODD or DOC for PETER.
+    This is question 5 in the CW Open log checking document.
 
 ## CW Open
 
@@ -1416,11 +1432,64 @@ The rules also say the contest is on one day, and the analyzer checks only
 the time; that, and the other differences, are in section 9 of the CW Open
 log checking document.
 
+### Sent name must match the header NAME: (2026-12-20)
+
+The organizer's rule relayed on 2026-12-08 (question 8): every QSO's sent
+name must match the header `NAME:`. Built on 2026-12-20 with the contest
+manager's four choices, alongside the first-QSO rule below, which stays:
+
+1. **A match** is the whole `NAME:` or any one word of it, ignoring upper and
+   lower case and dots. `NAME: TOM SMITH` accepts TOM, SMITH and TOM SMITH;
+   `NAME: ANDREW L. FABER` accepts ANDREW, L, FABER and ANDREW L FABER.
+   Commas also separate words (`NAME: SMITH, TOM`). Quotes are dropped and
+   brackets separate words, so `WILLIAM (BILL) JOHNSON` accepts BILL,
+   `RALPH 'GATOR' BOWEN` accepts GATOR and O'BRIEN matches OBRIEN (added
+   after the first Session 3 run, where those two logs were flagged). A nickname that isn't a
+   word of `NAME:` (MIKE for MICHAEL) doesn't match. Whether nicknames
+   should count is organizer question 15.
+2. **A log that breaks it needs review**, like a sent name that changes:
+   it loads and stays checked, Log status shows `Sent name not in NAME:
+   <name>, <n> QSOs sent <names>`, a copy and a `.txt` listing the QSOs go
+   to Review, and analysis waits until the log is unchecked or corrected.
+   Every in-session QSO is compared, X-QSOs included.
+3. **The first-QSO rule stays**, so a name that changes partway through is
+   still caught even when both names are words of `NAME:`.
+4. **A log with no `NAME:` line** (missing, empty, NONE, UNKNOWN or
+   [BLANK]) needs review too: `No operator name (NAME:) in the header, so
+   the sent name can't be checked`. Until now it was only a note. In the
+   HQP it is still only a note.
+
+In the log editor the `NAME:` line is selected first, since either it or
+the QSOs may be what's wrong.
+
+Code: `LogProcessor.CheckSentNameAgainstHeader()` and `NormalizeName()`,
+`CheckHeaderValues()` (the missing name), `ContestLog.HeaderName`,
+`HeaderNameMissing` and `HeaderNameMismatchQSOs`, and in `MainForm`
+`HeaderNameNote()`, `CopyLogToReviewFolder()` and `ProblemLines()`. Scores
+don't change: a log that needs review is scored the same once included.
+
+Tested with ScoreBench on copies of the 282 Session 3 logs and the 218
+2026 HQP logs, against the "var" baseline: every score, reject, QSO and
+report file is the same in both contests (the Calls as logged workbooks
+differ only in their random relationship IDs). The HQP's review flags are
+all unchanged. In Session 3, 81 logs now need review instead of 1:
+
+| Why | Logs |
+|---|---|
+| No `NAME:` line (DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI, W0ABE) | 7 |
+| QSOs that send a name that isn't a word of `NAME:` | 74 |
+
+The 74 include AA3B, the one log flagged before (one QSO sent
+`BUDNT4QX`). Most of the rest send a nickname on every QSO (AA9RK
+MICHAEL FALK sends MIKE, M0RYB PETER LOCK sends DOC), and W2CDO's
+`NAME: PETERALTERMAN` is missing its space. The Log status notes, Review
+files and log editor selection were checked on all 81 by calling
+`MainForm.LoadEntry()` and `ProblemLines()` through reflection.
+
 ### Sent name must not change during a session (2026-12-07)
 
-> **Under question (2026-12-08):** the rule may instead be that every QSO's
-> sent name must match the header `NAME:`. See organizer question 8. The app
-> still applies the first-QSO rule described here.
+> **Since 2026-12-20** the sent name must also match the header `NAME:`
+> (above). This rule still applies as well.
 
 From the contest organizer: the name a contestant sends on their first QSO is
 the name they must send for the whole session. If any QSO in the log sends a

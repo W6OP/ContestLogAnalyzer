@@ -142,12 +142,12 @@ static class MakeProgramFlow
             new[] { "CATEGORY-ASSISTED:", "ASSISTED", "" },
             new[] { "CATEGORY-BAND:, -POWER:, -MODE:, -STATION:, -TRANSMITTER:", "ALL, HIGH, MIXED, UNKNOWN, UNKNOWN", "Used only on the score sheets." },
             new[] { "CLAIMED-SCORE:", "0", "Commas removed; anything not a number becomes 999999." },
-            new[] { "NAME:", "NONE", "The operator's name. A missing one is only a note." },
+            new[] { "NAME:", "NONE", "The operator's name. A missing one is a note in the HQP; in the CW Open the log needs review (5.9)." },
             new[] { "Name Sent:", "NONE", "Cabrillo 2 only. With none, the name comes from the first QSO (5.7)." },
             new[] { "CONTEST:, LOCATION:, CLUB:, CREATED-BY:, SOAPBOX:, OPERATORS:, ADDRESS-STATE-PROVINCE:, ADDRESS-COUNTRY:", "", "Kept for the reports; not checked." });
         Bullet("Text is turned into an enum value by `Utility.GetValueFromDescription<T>`: tabs become spaces, runs of spaces become one, then the value must equal a `[Description]` (or the member name) exactly. A value that matches nothing gives the enum's first member.");
         Bullet("`AnalyzeHeader` fails the log if the call is UNKNOWN (no CALLSIGN: line) or the Name Sent: value is UNKNOWN or [BLANK].");
-        Bullet("`CheckHeaderValues` records **header problems** (the log needs review, shown in red): a CATEGORY-OPERATOR: (or CATEGORY:) value that isn't one of the app's categories, or a CATEGORY-ASSISTED: value other than ASSISTED or NON-ASSISTED. The value is compared after the same whitespace clean-up and upper-casing; an empty or missing line is not a problem. A NAME: that is missing, NONE, UNKNOWN or [BLANK] is a **header note** only.");
+        Bullet("`CheckHeaderValues` records **header problems** (the log needs review, shown in red): a CATEGORY-OPERATOR: (or CATEGORY:) value that isn't one of the app's categories, or a CATEGORY-ASSISTED: value other than ASSISTED or NON-ASSISTED. The value is compared after the same whitespace clean-up and upper-casing; an empty or missing line is not a problem. A NAME: that is missing, NONE, UNKNOWN or [BLANK] is a **header note** only in the HQP; in the CW Open it sets `HeaderNameMissing`, which makes the log need review (since 2026-12-20). Otherwise the NAME: value is kept in `HeaderName`.");
 
         H2("5.3 The QSO lines: CollectQSOs");
         Para("`CollectQSOs` runs once for the QSO lines and once for the X-QSO lines. For each line:");
@@ -206,6 +206,7 @@ static class MakeProgramFlow
 
         H2("5.9 CW Open only");
         Bullet("`CheckSentNameConsistency`: the first QSO is the earliest non-X-QSO by `QSODateTime` (a stable sort, so file order breaks ties). Its sent name, trimmed, is `SessionSentName`. Every QSO, X-QSOs included, whose sent name differs from it (ignoring case and surrounding spaces) goes into `SentNameMismatchQSOs`, which makes the log need review.");
+        Bullet("`CheckSentNameAgainstHeader` (since 2026-12-20): every QSO, X-QSOs included, whose sent name is neither the whole `HeaderName` (the NAME: line) nor one word of it goes into `HeaderNameMismatchQSOs`, which makes the log need review. Both sides go through `NormalizeName`: upper case, dots and quotes removed, brackets turned into spaces, single spaces; words are split at spaces and commas. A log with no NAME: has `HeaderNameMissing` set by `CheckHeaderValues` instead, and is skipped here.");
         Bullet("`MarkContestBand`: a valid QSO not on 160, 80, 40, 20, 15 or 10 m is rejected, `InvalidBand`.");
         Bullet("`MarkCWOpenMode`: a valid QSO whose mode isn't CW is rejected, `InvalidMode`.");
 
@@ -241,7 +242,7 @@ static class MakeProgramFlow
         H2("5.12 A log that fails, and what Log status shows");
         Bullet("Any exception while building a log goes to `HandleExceptions`. The file read (the original or the corrected copy) is copied to Inspect, and `PrintManager.PrintInspectionReport` writes `Inspect\\<file>.txt` with `FailReason` (the reason and the failing lines). The log is not added to the list.");
         Bullet("`LoadEntry` then marks the entry excluded automatically, with the first line of the reason.");
-        Bullet("A loaded log's Log status line lists, in order: QSOs outside the CW Open session, header problems, the sent-name note, the sent-location note and header notes. A log that needs review (`ContestLog.NeedsReview`: a header problem, a sent-name mismatch or a sent-location mismatch) is copied to Review with `<file>.txt` listing the QSOs to look at.");
+        Bullet("A loaded log's Log status line lists, in order: QSOs outside the CW Open session, header problems, the sent-name note, the CW Open missing-NAME: note, the NAME: note, the sent-location note and header notes. A log that needs review (`ContestLog.NeedsReview`: a header problem, a sent-name mismatch, a CW Open log with no NAME: or a sent name that isn't in it, or a sent-location mismatch) is copied to Review with `<file>.txt` listing the QSOs to look at.");
         Bullet("**Correcting a log** (`LogEditorForm`, then `ApplyCorrection`) saves `Corrected\\<file>`, removes the log's old Review and Inspect copies, loads the corrected copy alone through `LoadEntry`, and rebuilds the dictionaries from every loaded log. If the analysis has already started, the whole folder is reloaded instead.");
 
         // 6 ---------------------------------------------------------------
@@ -373,6 +374,7 @@ static class MakeProgramFlow
             new[] { "CW Open name (matching)", "Exact, upper case.", "Search levels 1, 2, 4, 5." },
             new[] { "CW Open name (logged for the contact)", "Exact against the majority name.", "`MarkIncorrectContactNames`" },
             new[] { "CW Open sent name", "Ignoring case and surrounding spaces, against the first QSO's.", "`CheckSentNameConsistency`" },
+            new[] { "CW Open sent name against NAME:", "The whole NAME: or one word of it, ignoring case, dots, quotes and brackets.", "`CheckSentNameAgainstHeader`" },
             new[] { "Serial numbers", "Exact integers, from the first run of digits in the field.", "CW Open search levels." },
             new[] { "HQP locations (matching)", "Exact strings, after county codes become OH and KS and grids become entities.", "HQP search levels." },
             new[] { "HQP locations (entity check)", "Against the other side: exact, ignoring case. Against the vote or lookup: the expected value must contain the logged one, ignoring case.", "`MarkIncorrectContactEntities`" },

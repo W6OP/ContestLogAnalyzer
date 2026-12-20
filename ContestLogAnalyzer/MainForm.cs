@@ -1224,6 +1224,16 @@ namespace W6OP.ContestLogAnalyzer
                 notes.Add(SentNameNote(entry.Log));
             }
 
+            if (entry.Log.HeaderNameMissing)
+            {
+                notes.Add("No operator name (NAME:) in the header, so the sent name can't be checked");
+            }
+
+            if (entry.Log.HeaderNameMismatchQSOs.Count > 0)
+            {
+                notes.Add(HeaderNameNote(entry.Log));
+            }
+
             if (entry.Log.SentEntityMismatchQSOs.Count > 0)
             {
                 notes.Add(SentEntityNote(entry.Log));
@@ -1255,6 +1265,21 @@ namespace W6OP.ContestLogAnalyzer
 
             return "Sent name not consistent: first QSO sent " + contestLog.SessionSentName + ", "
                 + mismatches.Count.ToString() + (mismatches.Count == 1 ? " QSO sent " : " QSOs sent ") + otherNames;
+        }
+
+        /// <summary>
+        /// The Log status note for a CW Open log whose sent name is not the header
+        /// NAME: or a word of it.
+        /// </summary>
+        private static string HeaderNameNote(ContestLog contestLog)
+        {
+            List<QSO> mismatches = contestLog.HeaderNameMismatchQSOs;
+            string sentNames = string.Join(", ", mismatches
+                .Select(q => q.OperatorName)
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+
+            return "Sent name not in NAME: " + contestLog.HeaderName + ", "
+                + mismatches.Count.ToString() + (mismatches.Count == 1 ? " QSO sent " : " QSOs sent ") + sentNames;
         }
 
         /// <summary>
@@ -1305,6 +1330,25 @@ namespace W6OP.ContestLogAnalyzer
                     lines.Add(contestLog.SentNameMismatchQSOs.Count.ToString()
                         + (contestLog.SentNameMismatchQSOs.Count == 1 ? " QSO sent" : " QSOs sent") + " a different name:");
                     lines.AddRange(contestLog.SentNameMismatchQSOs.Select(q => q.RawQSO));
+                    lines.Add("");
+                }
+
+                if (contestLog.HeaderNameMissing)
+                {
+                    lines.Add("The log has no operator name (NAME:) in the header.");
+                    lines.Add("Every QSO's sent name must be the NAME: in the header, or one word of it, so without NAME: the sent name can't be checked.");
+                    lines.Add("Add the NAME: line to the header.");
+                    lines.Add("");
+                }
+
+                if (contestLog.HeaderNameMismatchQSOs.Count > 0)
+                {
+                    lines.Add("Every QSO's sent name must be the NAME: in the header, or one word of it.");
+                    lines.Add("NAME: " + contestLog.HeaderName);
+                    lines.Add("");
+                    lines.Add(contestLog.HeaderNameMismatchQSOs.Count.ToString()
+                        + (contestLog.HeaderNameMismatchQSOs.Count == 1 ? " QSO sent" : " QSOs sent") + " another name:");
+                    lines.AddRange(contestLog.HeaderNameMismatchQSOs.Select(q => q.RawQSO));
                     lines.Add("");
                 }
 
@@ -1572,6 +1616,17 @@ namespace W6OP.ContestLogAnalyzer
             if (contestLog.SentNameMismatchQSOs.Count > 0)
             {
                 lines.Add(contestLog.SentNameMismatchQSOs[0].RawQSO);
+            }
+
+            if (contestLog.HeaderNameMissing || contestLog.HeaderNameMismatchQSOs.Count > 0)
+            {
+                // an empty NAME: line, or the one whose name the QSOs don't send
+                lines.Add("NAME:");
+            }
+
+            if (contestLog.HeaderNameMismatchQSOs.Count > 0)
+            {
+                lines.Add(contestLog.HeaderNameMismatchQSOs[0].RawQSO);
             }
 
             if (contestLog.SentEntityMismatchQSOs.Count > 0)

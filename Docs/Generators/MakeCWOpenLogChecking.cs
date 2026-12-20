@@ -61,7 +61,7 @@ static class MakeCWOpenLogChecking
         Bullet("**CALLSIGN: missing.** The log isn't loaded. A copy goes to the Inspect folder.");
         Bullet("**CATEGORY-OPERATOR: missing.** SINGLE-OP is used. A value the analyzer doesn't recognize makes the log need review.");
         Bullet("**CATEGORY-ASSISTED: missing or empty.** ASSISTED is used. A value other than ASSISTED or NON-ASSISTED makes the log need review.");
-        Bullet("**NAME: missing.** Only a note on the Log status list. It never holds up the analysis: the name a station sent is taken from its QSOs, not from the header.");
+        Bullet("**NAME: missing or empty.** The log needs review, because every QSO's sent name is checked against NAME: (section 3). Add the NAME: line in the log editor, or uncheck the log. (Until December 2026 this was only a note.)");
         Bullet("**A log that can't be read** is left out, with a copy in the Inspect folder and the reason on Log status (section 3 lists the QSO lines that do this).");
         Bullet("**A log that needs review** is copied to the Review folder with a .txt file listing the problems. Analysis can't start until the log is corrected, or unchecked to leave it out.");
         Bullet("**Correcting a log in the analyzer.** Double-click the log on Log status, or right-click it and choose Edit, to open it in the analyzer's log editor. The problems are shown above the log and the first line to fix is selected.", 1);
@@ -85,6 +85,8 @@ static class MakeCWOpenLogChecking
         Bullet("**The session.** Only QSOs in the session's four hours count: 0000-0359 UTC for Session 1, 1200-1559 for Session 2 and 2000-2359 for Session 3. QSOs outside it get no credit and are listed at the top of the log's reject report; Log status says how many. They don't hold up the analysis. A log with no QSOs in the session is left out.");
         Bullet("**The sent name must not change during the session** (your rule, December 2026). The name sent on the first QSO of the session is compared with every other QSO, X-QSOs included, ignoring upper and lower case. A log that sends another name needs review: Log status shows the first name and the others, and the .txt file in the Review folder lists the QSOs that differ.");
         Bullet("The first QSO is the earliest in the session by date and time; when two share the earliest time, the one earlier in the file. X-QSOs aren't used to pick it.", 1);
+        Bullet("**The sent name must match the header NAME:** (your rule, relayed on 8 December 2026; checked since 20 December 2026). Every QSO in the session, X-QSOs included, must send the whole NAME: or one word of it, ignoring upper and lower case, dots, quotes and brackets: NAME: TOM SMITH accepts TOM, SMITH or TOM SMITH, and NAME: WILLIAM (BILL) JOHNSON accepts BILL. A nickname that isn't a word of NAME:, such as MIKE for MICHAEL, doesn't match (question 5). A log that sends another name needs review: Log status shows NAME: and the names sent, and the .txt file in the Review folder lists the QSOs. In the log editor the NAME: line is selected first.");
+        Bullet("Both name rules apply, so a name that changes partway through is caught even when both names are words of NAME:.", 1);
         Bullet("**X-QSO lines** are loaded so that the other station still gets credit for the QSO. They earn the log that marked them nothing (section 7).");
 
         H1("4. Names");
@@ -124,7 +126,7 @@ static class MakeCWOpenLogChecking
         Bullet("**Score:** QSO points × multipliers.");
 
         H1("8. What the analyzer produces");
-        Bullet("**Log status:** one line per log, with notes such as QSOs outside the session, a header problem, a sent name that changes or a missing name.");
+        Bullet("**Log status:** one line per log, with notes such as QSOs outside the session, a header problem, a sent name that changes or isn't in NAME:, or a missing name.");
         Bullet("**Inspect folder:** copies of logs that couldn't be read, with the reason.");
         Bullet("**Review folder:** copies of logs that need review, each with a .txt file listing what to look at.");
         Bullet("**Corrected folder:** the logs corrected in the log editor. The analyzer uses these copies in place of the originals, which aren't changed.");
@@ -146,8 +148,8 @@ static class MakeCWOpenLogChecking
         Number("**Unique calls.** A call in no other log is accepted unless it is on the bad call list. Is that how you want unique calls scored?");
         Number("**Name ties.** When a call was copied with two names equally often, which name is right isn't decided by any rule. Should such a QSO be accepted, or listed for you to look at?");
         Number("**Missing assisted category.** 26 of the 282 Session 3 logs don't say whether they were assisted, and are taken as ASSISTED. The rules make saying so voluntary and give awards by region and power, not by assisted. Should a log that doesn't say be shown as not assisted?");
-        Number("**Sent name rule.** The analyzer checks that the name sent doesn't change during the session, ignoring case and including X-QSOs. This rule isn't in the published rules. A rule relayed on 8 December 2026 says every QSO must send the header NAME: instead; the analyzer hasn't been changed. NAME: is usually the full name while QSOs send one word, often a nickname (MICHAEL FALK sends MIKE), so which rule do you want, and how must the names match?");
-        Number("**Missing name.** Should a log with no NAME: line (7 in Session 3) hold up the analysis instead of only being noted?");
+        Number("**Nicknames and NAME:.** Every QSO must now send the whole NAME: or one word of it. Of the 282 Session 3 logs, 201 do. 74 have QSOs that send a name that isn't a word of NAME:, usually a nickname on every QSO: MICHAEL FALK sends MIKE, THOMAS MARTIN sends TOM, ANDREW L. FABER sends ANDY, FOLDI LASZLO sends LACI, TODD BENDTSEN sends ED. Those logs need review. Should a nickname count as a match, or is the whole name or one word of it what you want?");
+        Number("**Missing name.** A log with no NAME: line (7 in Session 3) now needs review, since there is nothing to check its sent name against. Is that right?");
         Number("**Check logs.** 6 Session 3 logs are CHECKLOG. They are used to confirm other stations' QSOs but aren't scored. Is that right?");
         Number("**The date.** Should a QSO whose date isn't the contest day be rejected, as the HQP rejects QSOs outside its contest period?");
     }
