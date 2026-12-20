@@ -319,7 +319,7 @@ AA3B, whose sent name changes (BUD, and one QSO sent `BUDNT4QX`). Seven
 logs show the missing-name note: DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI
 and W0ABE.
 
-## CW Open: a QSO with an exact match isn't taken by a looser search (after 3.0.20)
+## CW Open: a QSO with an exact match isn't taken by a looser search (3.0.21)
 
 Not part of Calls as logged. A bug found on 2026-12-20 that the Mac may share.
 

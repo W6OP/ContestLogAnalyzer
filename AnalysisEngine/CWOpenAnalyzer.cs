@@ -215,7 +215,7 @@ namespace W6OP.ContestLogAnalyzer
         /// match; the looser searches must not pair it with the other side of its
         /// second QSO and judge that QSO against the wrong serial number (K5ZD's
         /// 2309 QSO took N3RD's 2313 QSO, which matches K5ZD's 2313 QSO exactly,
-        /// and rejected it; 2026-12-20, after 3.0.20).
+        /// and rejected it; 2026-12-20, 3.0.21).
         /// </summary>
         /// <param name="candidates">the possible other sides of the QSO</param>
         /// <param name="qso"></param>
