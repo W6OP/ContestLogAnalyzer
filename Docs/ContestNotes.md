@@ -1198,9 +1198,14 @@ the screen the main window is on, side by side; one is centered on it.
   check mark once QRZ.com accepts the logon, and a **Call lookup…** button
   next to it looks one call up on QRZ.com (see Call lookup under QRZ.com
   logon). Every score and report is the same as 3.0.18.
+- **3.0.20** (2026-12-20): each log's reject report is `<call>.txt`
+  instead of `<call>.rpt`, and `Review.rpt` is `Review.txt`, so they open
+  in Notepad (see "Reject reports are .txt files"). Every score and report
+  is the same as 3.0.19 apart from the file names. What's new also says what
+  the CW Open dupe and X-QSO rules replaced.
 
 Each was published on GitHub with the installer and What's new attached.
-**3.0.19 is the Latest release.** Whether a superseded release is deleted on
+**3.0.20 is the Latest release.** Whether a superseded release is deleted on
 GitHub is decided each time; its tag is always kept. 3.0.1 and 3.0.2 were
 deleted on 2026-12-11, because they have bugs that later versions fix; 3.0.3
 and 3.0.4 were kept when 3.0.5 came out.
@@ -1215,7 +1220,7 @@ To make a release:
    Cabrillo, ContestLogAnalyzer, LogAnalyzerCommon, PrintEngine, ScoreEngine)
    and `ProductVersion` in `ContestLogAnalyzerSetup\Product.wxs`. The installer
    keeps the same upgrade code, so it replaces any earlier version.
-2. Commit, push and tag it (`git tag -a v3.0.20 -m "Contest Log Analyzer 3.0.20"`,
+2. Commit, push and tag it (`git tag -a v3.0.21 -m "Contest Log Analyzer 3.0.21"`,
    then push the tag).
 3. Build the solution in Release. The installer project copies
    `ContestLogAnalyzerSetup.msi` into `Setup` at the top of the repository.
@@ -1230,7 +1235,7 @@ To make a release:
    installer still has them, unused. PDFsharp needs only the two
    `.Abstractions` DLLs, which the build copies.
 4. Create the GitHub release from the tag and attach the msi. With `gh`:
-   `gh release create v3.0.20 --verify-tag --latest --title "Contest Log Analyzer 3.0.20" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
+   `gh release create v3.0.21 --verify-tag --latest --title "Contest Log Analyzer 3.0.21" --notes-file notes.md Setup\ContestLogAnalyzerSetup.msi`.
    GitHub doesn't allow apostrophes or spaces in file names: it changes
    `What's new in 3.0.docx` to `What.s.new.in.3.0.docx`, so rename it on the
    release page (3.0.1 has it as `Whats-new-in-3.0.docx`).
@@ -1262,7 +1267,7 @@ AGPL: that clashed with the installer license and its "may not sell" term.
   table sits a point or two left of the title band; correcting that with
   `Rows.LeftIndent` overshot, so it was left as is.
 
-## Reject reports are .txt files (2026-12-20, after 3.0.19)
+## Reject reports are .txt files (2026-12-20, 3.0.20)
 
 At the contest manager's request, each log's reject report in the Report
 folder is named `<call>.txt` instead of `<call>.rpt` (`PrintManager.PrintLogSummaryReport`),
