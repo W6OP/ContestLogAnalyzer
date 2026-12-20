@@ -225,7 +225,7 @@ static class MakeUserManual
             new[] { "Problem", "What to do" },
             new[] { "Start log analysis stays disabled", "Read the line at the bottom of the window. Correct the logs in red (double-click one) or clear their Include boxes." },
             new[] { "A log isn't listed, or says it couldn't be read", "Look in the Inspect folder: the .txt file next to the log says why. Correct the log, put it back in the log folder and click Reload logs." },
-            new[] { "A CW Open log needs review: Sent name not in NAME:, or No operator name (NAME:)", "Every QSO must send the header NAME: or one word of it. Double-click the log and correct the NAME: line or the QSOs, or clear its Include box. The .txt file in the Review folder lists the QSOs." },
+            new[] { "A CW Open log needs review: No operator name (NAME:) in the header", "Double-click the log and add its NAME: line, or clear its Include box. The sent name doesn't have to match NAME:." },
             new[] { "The HQP logs won't load", "Choose the Hawaii call list when asked (a file like 2026_HiCalls.csv), and log on to QRZ.com." },
             new[] { "QRZ.com lookups failed", "Check the internet connection and the logon: the QRZ.com button in Tools is green when logged on. Then run the analysis again. Run info.txt lists the failed lookups." },
             new[] { "A station's grid, country or county is in doubt", "Click Call lookup… in Tools, type the call and press Enter to see what QRZ.com has for it." },

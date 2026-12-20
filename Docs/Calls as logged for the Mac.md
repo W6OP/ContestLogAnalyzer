@@ -296,49 +296,31 @@ Checks for the Mac (2026 HQP logs open, logged on):
 Code on Windows: `CallLookupForm.cs`, and `ShowQrzState` and
 `ButtonCallLookup_Click` in `MainForm.cs`.
 
-## CW Open: the sent name must match NAME: (after 3.0.19)
+## CW Open: a missing NAME: needs review (after 3.0.19)
 
-Not part of Calls as logged. The CW Open organizer's rule, relayed on
-2026-12-08: every QSO's sent name must match the header `NAME:`. Windows
-checks it since 2026-12-20 (not yet in a release), alongside the older rule
-that the name sent on the first QSO is sent on every QSO, which stays. The
-HQP is unchanged.
+Not part of Calls as logged. The contest manager decided on 2026-12-20 how
+the CW Open treats the operator name. Windows does this since then (not yet
+in a release); the HQP is unchanged.
 
 **What to change on the Mac to match Windows:**
 
-1. **A match** is the whole `NAME:` or any one word of it. Both sides are
-   compared upper case, with dots and quotes (`'`, `"`, `` ` ``) removed,
-   brackets (`( ) [ ]`) turned into spaces and runs of spaces made one;
-   the words of `NAME:` are split at spaces and commas. So `NAME: TOM
-   SMITH` accepts TOM, SMITH and TOM SMITH, `NAME: ANDREW L. FABER`
-   accepts ANDREW, L, FABER and ANDREW L FABER, `NAME:
-   WILLIAM (BILL) JOHNSON` accepts BILL, and O'BRIEN matches OBRIEN. A
-   nickname that isn't a word of `NAME:` (MIKE for MICHAEL) doesn't match;
-   whether it should is a question for the organizer.
-2. **Every QSO in the session is checked,** X-QSOs included. QSOs outside
-   the session are not.
-3. **A log that breaks it needs review,** like a sent name that changes:
-   it loads, analysis waits until it is unchecked or corrected, and a copy
-   and `<log>.txt` go to Review. The Log status note reads `Sent name not
-   in NAME: <NAME:>, <n> QSOs sent <names>`, for example `Sent name not in
-   NAME: TODD BENDTSEN, 282 QSOs sent ED`.
-4. **A log with no `NAME:` line** (missing, empty, NONE, UNKNOWN or
-   [BLANK]) also needs review in the CW Open: `No operator name (NAME:) in
-   the header, so the sent name can't be checked`. Until now it was only a
-   note; in the HQP it still is.
-5. **Scores don't change.** A log that needs review is scored the same once
+1. **A log with no `NAME:` line** (missing, empty, NONE, UNKNOWN or
+   [BLANK]) **needs review** in the CW Open: it loads, analysis waits until
+   it is unchecked or the name is added, and a copy and `<log>.txt` go to
+   Review. The Log status note reads `No operator name (NAME:) in the
+   header`. Until now it was only a note; in the HQP it still is.
+2. **The sent name doesn't have to match `NAME:`.** `NAME:` is usually the
+   full name and QSOs send one word, often a nickname (MICHAEL FALK sends
+   MIKE). Don't compare them.
+3. **The sent name must not change during the session** (the name sent on
+   the first QSO, on every QSO, X-QSOs included), as before.
+4. **Scores don't change.** A log that needs review is scored the same once
    it is included.
 
-Checks for the Mac (2026 CW Open Session 3, 282 logs): 81 logs need review
-instead of 1. Seven have no `NAME:` (DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG,
-N4HAI, W0ABE). 74 send a name that isn't a word of `NAME:`, for example
-AA9RK (MICHAEL FALK sends MIKE), AA4RY (TODD BENDTSEN sends ED), M0RYB
-(PETER LOCK sends DOC) and W2CDO (`NAME: PETERALTERMAN`, no space, sends
-PETER); AA3B (BUD TRENCH) is flagged for one QSO that sent `BUDNT4QX`.
-KB4DE (`WILLIAM (BILL) JOHNSON`, sends BILL) and N5RZ (`RALPH 'GATOR'
-BOWEN`, sends GATOR) are not flagged.
+Checks for the Mac (2026 CW Open Session 3, 282 logs): 8 logs need review.
+Seven have no `NAME:`: DL5AXX, G0MFR, G4BFG, K8GB, KM4JEG, N4HAI and
+W0ABE. AA3B's sent name changes (BUD, and one QSO sent `BUDNT4QX`).
 
-Code on Windows: `CheckSentNameAgainstHeader` and `NormalizeName` in
-`LogProcessor.cs`, the missing name in `CheckHeaderValues`, and
-`HeaderNameNote`, `CopyLogToReviewFolder` and `ProblemLines` in
-`MainForm.cs`.
+Code on Windows: `CheckHeaderValues` in `LogProcessor.cs` sets
+`ContestLog.HeaderNameMissing`; `LoadEntry`, `CopyLogToReviewFolder` and
+`ProblemLines` in `MainForm.cs` show it.
